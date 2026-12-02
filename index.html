@@ -78,9 +78,13 @@
 
   .tool[aria-pressed="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
 
-  .size { width: calc(var(--u) * 2.3); height: 100%; }
-  .size i { display: block; width: var(--d); height: var(--d); border-radius: 50%; background: #b8bcc3; transition: background-color .12s, box-shadow .12s; }
+  /* the eraser's sizes: a dot of that size, and its word (dot on the right of the word on the Arabic board) */
+  .size { height: 100%; padding: 0 calc(var(--u) * 0.4); gap: calc(var(--u) * 0.45); color: var(--muted); }
+  body.ar .size { direction: rtl; }
+  .size i { display: block; flex: none; width: var(--d); height: var(--d); border-radius: 50%; background: #b8bcc3; transition: background-color .12s, box-shadow .12s; }
+  .size span { font-size: calc(var(--u) * 0.8); font-weight: 600; line-height: 1; white-space: nowrap; }
   .size[aria-pressed="true"] i { background: var(--accent); }
+  .size[aria-pressed="true"] span { color: var(--accent); }
   .group.on .size[aria-pressed="true"] i { box-shadow: 0 0 0 calc(var(--u) * 0.18) #fff, 0 0 0 calc(var(--u) * 0.18 + 2px) var(--accent); }
 
   .label { height: calc(var(--u) * 1.2); display: flex; align-items: center; font-size: calc(var(--u) * 0.95); font-weight: 700; color: var(--muted); line-height: 1; }
@@ -147,6 +151,17 @@
   }
   #fs svg { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); }
   #fs span { font-size: calc(var(--u) * 0.85); font-weight: 600; line-height: 1; white-space: nowrap; }
+
+  /* full screen hides the computer's clock: a small one next to the full-screen button (it takes no clicks) */
+  #clock {
+    position: fixed; z-index: 1; pointer-events: none;
+    bottom: calc(var(--u) * 0.9 + env(safe-area-inset-bottom));
+    height: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 0.8);
+    display: flex; align-items: center;
+    font-size: calc(var(--u) * 0.95); font-weight: 600; letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
+    color: var(--muted); background: rgba(245, 244, 240, 0.94); border: 1px solid var(--bar-line); border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); white-space: nowrap; direction: ltr;
+  }
 
   /* the one small button that holds every extra */
   #more {
@@ -346,9 +361,9 @@
       <span lang="ar" data-ar="ممحاة" data-en="Eraser">ممحاة</span>
     </button>
     <div class="row">
-      <button class="size" type="button" data-size="s" aria-label="ممحاة صغيرة" data-ar-aria="ممحاة صغيرة" data-en-aria="Small eraser" aria-pressed="false"><i style="--d: calc(var(--u) * 0.5)"></i></button>
-      <button class="size" type="button" data-size="m" aria-label="ممحاة متوسطة" data-ar-aria="ممحاة متوسطة" data-en-aria="Medium eraser" aria-pressed="true"><i style="--d: calc(var(--u) * 0.9)"></i></button>
-      <button class="size" type="button" data-size="l" aria-label="ممحاة كبيرة" data-ar-aria="ممحاة كبيرة" data-en-aria="Large eraser" aria-pressed="false"><i style="--d: calc(var(--u) * 1.4)"></i></button>
+      <button class="size" type="button" data-size="s" aria-label="ممحاة صغيرة" data-ar-aria="ممحاة صغيرة" data-en-aria="Small eraser" aria-pressed="false"><i style="--d: calc(var(--u) * 0.5)"></i><span lang="ar" data-ar="صغيرة" data-en="Small">صغيرة</span></button>
+      <button class="size" type="button" data-size="m" aria-label="ممحاة متوسطة" data-ar-aria="ممحاة متوسطة" data-en-aria="Medium eraser" aria-pressed="true"><i style="--d: calc(var(--u) * 0.9)"></i><span lang="ar" data-ar="متوسطة" data-en="Medium">متوسطة</span></button>
+      <button class="size" type="button" data-size="l" aria-label="ممحاة كبيرة" data-ar-aria="ممحاة كبيرة" data-en-aria="Large eraser" aria-pressed="false"><i style="--d: calc(var(--u) * 1.4)"></i><span lang="ar" data-ar="كبيرة" data-en="Large">كبيرة</span></button>
     </div>
   </div>
 
@@ -401,6 +416,7 @@
   </div>
 </main>
 
+<div id="clock" aria-hidden="true" hidden></div>
 <button id="fs" type="button" aria-label="ملء الشاشة">
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
     <path id="fsIcon" d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>
@@ -1983,10 +1999,54 @@
   // (hovering, or lifted less than 0.8 s ago), and a touch that came first gives way when the pen lands.
   const penIds = new Set();
   let lastPenAt = -1e9;
+  // The Arabic board: one finger writes at a time. A wrist or palm that touches while a finger writes draws
+  // nothing (until it lifts); a hand that lands wrist first gives way as soon as the finger starts to write.
+  const waitTouch = new Map();           // touches that came while another one was writing: id -> where they went
+  const farOf = (p) => { let f = 0; for (let i = 2; i < p.length; i += 2) f = Math.max(f, Math.hypot(p[i] - p[0], p[i + 1] - p[1])); return f; };
+  function touchWaits(e, pt) {           // true: this touch doesn't write (another finger is writing)
+    let busy = false;
+    live.forEach((st) => { if (st.touch) busy = true; });
+    if (!busy) return false;
+    if (tool === 'pen' || tool === 'hl') {
+      waitTouch.set(e.pointerId, { p: [pt.x, pt.y], size: (e.width || 0) * (e.height || 0) });
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    return true;
+  }
+  function waitMove(e, w) {
+    const pt = pos(e);
+    w.p.push(pt.x, pt.y);
+    if (farOf(w.p) < 15) return;
+    let wid = null, ws = null;
+    live.forEach((st, id) => { if (st.touch && !st.erase) { wid = id; ws = st; } });
+    if (!ws) return;                     // the finger has lifted: this one is a resting hand, it stays out
+    const sized = w.size > 1 && ws.size > 1;
+    if (sized && w.size > ws.size * 1.5) return;                          // the bigger touch is the palm
+    if (farOf(ws.p) >= 10 && !(sized && w.size * 1.5 < ws.size)) return;  // the other one really writes
+    live.delete(wid);                    // the other one was a resting wrist: it gives way
+    waitTouch.delete(e.pointerId);
+    startInk(e, { x: w.p[0], y: w.p[1] }, false);
+    const s = live.get(e.pointerId);
+    if (s) { s.size = w.size; for (let i = 2; i < w.p.length; i += 2) extend(s, w.p[i], w.p[i + 1]); }
+    renderLive();
+  }
+  function waitTap(e, w) {               // a waiting touch lifted where it landed: the finger's dot, if the one
+    if (e.type !== 'pointerup' || farOf(w.p) >= 15) return false;          // drawing is a resting wrist
+    let wid = null, ws = null;
+    live.forEach((st, id) => { if (st.touch && !st.erase) { wid = id; ws = st; } });
+    if (!ws || farOf(ws.p) >= 10) return false;
+    if (w.size > 1 && ws.size > 1 && w.size > ws.size * 1.5) return false;  // the tap is the bigger touch: the palm
+    live.delete(wid);
+    startInk(e, { x: w.p[0], y: w.p[1] }, false);
+    const s = live.get(e.pointerId);
+    if (s) { s.size = w.size; for (let i = 2; i < w.p.length; i += 2) extend(s, w.p[i], w.p[i + 1]); }
+    return true;
+  }
   function dropTouches() {
     let n = 0;
     live.forEach((st, id) => { if (st.touch && !st.erase) { live.delete(id); n++; } });
     if (n) renderLive();
+    waitTouch.clear();
     if (gesture && gesture.touch) cancelGesture();
   }
   const penGone = (e) => { if (e.pointerType === 'pen') { penIds.delete(e.pointerId); lastPenAt = performance.now(); } };
@@ -1999,6 +2059,10 @@
     if ((e.pointerType === 'mouse' || (e.pointerType === 'pen' && mode === 'math')) && e.button === 2) { rightSelect(e); return; }   // (pen side button = right button)
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    if (mode === 'ar' && e.pointerType === 'touch') {         // (a wrist that waits changes nothing)
+      rect = board.getBoundingClientRect();
+      if (touchWaits(e, pos(e))) return;
+    }
     lastPointer = e.pointerType || 'mouse';
     lastPress = { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), page: cur };
     textKeysOff = false; keyRun = null;
@@ -2030,7 +2094,12 @@
     if (tool === 'text' && !stylusEraser) { textDown(e, pt); return; }
     finishText();
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-    if (tool === 'pen' || tool === 'hl' || tool === 'eraser' || stylusEraser) { startInk(e, pt, stylusEraser || tool === 'eraser'); return; }
+    if (tool === 'pen' || tool === 'hl' || tool === 'eraser' || stylusEraser) {
+      startInk(e, pt, stylusEraser || tool === 'eraser');
+      const st = live.get(e.pointerId);
+      if (st) st.size = (e.width || 0) * (e.height || 0);
+      return;
+    }
     if (gesture) return;                          // one finger at a time for the other tools
     if (tool === 'select') selectDown(e, pt);
     else if (tool === 'laser') { gesture = { type: 'laser' }; laserAdd(pt); board.style.cursor = 'none'; }
@@ -2040,6 +2109,8 @@
   }
 
   canvas.addEventListener('pointermove', (e) => {
+    const w = waitTouch.get(e.pointerId);
+    if (w) { waitMove(e, w); return; }
     const s = live.get(e.pointerId);
     if (s) {
       let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
@@ -2064,6 +2135,8 @@
   });
 
   function onUp(e) {
+    const w = waitTouch.get(e.pointerId);
+    if (w) { waitTouch.delete(e.pointerId); if (!waitTap(e, w)) return; }
     const s = live.get(e.pointerId);
     if (s) { endInk(e, s); return; }
     if (gesture && gesture.id === e.pointerId) gestureUp(e, gesture);
@@ -2071,6 +2144,7 @@
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('lostpointercapture', onUp);
   canvas.addEventListener('pointercancel', (e) => {
+    waitTouch.delete(e.pointerId);
     const s = live.get(e.pointerId);
     if (s) { endInk(e, s); return; }
     if (gesture && gesture.id === e.pointerId) cancelGesture();
@@ -4337,7 +4411,31 @@
     fsIcon.setAttribute('d', on ? ICON_EXIT : ICON_ENTER);
     fsLabel.textContent = mode === 'ar' ? (on ? 'إنهاء ملء الشاشة' : 'ملء الشاشة') : (on ? 'Exit full screen' : 'Full screen');
     fsBtn.setAttribute('aria-label', fsLabel.textContent);
+    showClock();
   }
+  // In full screen the computer's own clock is hidden: show the time, left of the full-screen button.
+  const clockEl = $('clock');
+  let clockTimer = 0, clockFmt = null;
+  function tickClock() {
+    try { clockFmt = clockFmt || new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (_) { clockFmt = null; }
+    const now = new Date();
+    const t = clockFmt ? clockFmt.format(now) : String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    if (clockEl.textContent !== t) clockEl.textContent = t;
+  }
+  function placeClock() {
+    if (clockEl.hidden) return;
+    const r = fsBtn.getBoundingClientRect();
+    clockEl.style.right = Math.round(window.innerWidth - r.left + uPx * 0.45) + 'px';
+  }
+  function showClock() {
+    const on = isFs() && !fsBtn.hidden;
+    clockEl.hidden = !on;
+    clearInterval(clockTimer);
+    if (on) { tickClock(); placeClock(); clockTimer = setInterval(tickClock, 1000); }
+  }
+  window.addEventListener('resize', placeClock);
+  if (window.ResizeObserver) new ResizeObserver(placeClock).observe(fsBtn);   // its label's font arrives late
+  else if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', placeClock);
   if (!reqFs) fsBtn.hidden = true;
   else {
     fsBtn.addEventListener('click', () => {
