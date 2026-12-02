@@ -92,6 +92,43 @@
   .pen { width: calc(var(--u) * 3.8); height: 100%; }
   .pen svg { width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); transition: transform .12s; }
   .pen[aria-pressed="true"] svg { transform: translateY(calc(var(--u) * -0.18)); }
+  /* the math board's colour pen: a fourth pen (a small rainbow dot on it), its colour picked from a palette */
+  .cpen { position: relative; }
+  .cpen::after {
+    content: ''; position: absolute; right: calc(var(--u) * 0.32); bottom: calc(var(--u) * 0.42);
+    width: calc(var(--u) * 0.85); height: calc(var(--u) * 0.85); border-radius: 50%;
+    background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899, #ef4444);
+    box-shadow: 0 0 0 2px var(--bar);
+  }
+  body.ar .cpen, body.ar .c4 { display: none !important; }
+  body.math .pens { gap: calc(var(--u) * 0.2); }          /* four pens on the math board: a bit narrower, so the bar still fits */
+  body.math .pen { width: calc(var(--u) * 3.4); }
+  #cpal {
+    position: fixed; z-index: 21; display: flex; flex-direction: column; gap: calc(var(--u) * 0.55);
+    padding: calc(var(--u) * 0.6) calc(var(--u) * 0.7); background: #fff; border: 1px solid var(--bar-line);
+    border-radius: calc(var(--u) * 0.9); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.16);
+  }
+  #cpal[hidden], #cpal .cmore[hidden] { display: none; }
+  #cpal .ctop { display: flex; align-items: stretch; gap: calc(var(--u) * 0.45); }
+  #cpal .cset { display: grid; grid-template-columns: repeat(5, auto); gap: calc(var(--u) * 0.2); }
+  #cpal .cvs { width: 1px; background: var(--bar-line); flex: none; }
+  #cpal .csw { width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); min-width: 32px; min-height: 32px; padding: 0; border-radius: 50%; }
+  #cpal .csw i, #cpal .csm i, #cpal .cmine i { display: block; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
+  #cpal .csw i { width: 76%; height: 76%; }
+  #cpal .csw.on i, #cpal .csm.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  #cpal .cmine { flex-direction: column; gap: calc(var(--u) * 0.3); padding: 0 calc(var(--u) * 0.45); border-radius: calc(var(--u) * 0.6); }
+  #cpal .cmine b {
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; padding: 3px;
+    background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899, #ef4444);
+  }
+  #cpal .cmine i { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); min-width: 26px; min-height: 26px; box-shadow: 0 0 0 2px #fff; display: flex; align-items: center; justify-content: center; }
+  #cpal .cmine.none i { background: #fff; }
+  #cpal .cmine.none i::after { content: '+'; color: var(--muted); font-weight: 700; font-size: calc(var(--u) * 1.3); line-height: 1; }
+  #cpal .cmine span { font-size: calc(var(--u) * 0.72); font-weight: 700; color: var(--muted); white-space: nowrap; line-height: 1.1; text-align: center; }
+  #cpal .cmine.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  #cpal .cmore { display: grid; grid-template-columns: repeat(12, auto); gap: calc(var(--u) * 0.12); justify-content: center; padding-top: calc(var(--u) * 0.45); border-top: 1px solid var(--bar-line); }
+  #cpal .csm { width: calc(var(--u) * 1.85); height: calc(var(--u) * 1.85); min-width: 25px; min-height: 25px; padding: 0; border-radius: 50%; }
+  #cpal .csm i { width: 82%; height: 82%; }
   @keyframes penpulse { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
   .pens.pulse .pen svg { animation: penpulse 0.6s ease-in-out 2; }
 
@@ -376,9 +413,20 @@
       <button class="pen tool" type="button" data-color="#16181d" aria-label="قلم أسود" data-ar-aria="قلم أسود" data-en-aria="Black pen" data-en-title="Black pen (P)" aria-pressed="true" style="color:#16181d"></button>
       <button class="pen tool" type="button" data-color="#16a34a" aria-label="قلم أخضر" data-ar-aria="قلم أخضر" data-en-aria="Green pen" data-en-title="Green pen" aria-pressed="false" style="color:#16a34a"></button>
       <button class="pen tool" type="button" data-color="#dc2626" aria-label="قلم أحمر" data-ar-aria="قلم أحمر" data-en-aria="Red pen" data-en-title="Red pen" aria-pressed="false" style="color:#dc2626"></button>
+      <button class="pen tool cpen" type="button" data-color="#2563eb" aria-label="Colour pen" data-en-title="Colour pen (4): press it again to change its colour" aria-pressed="false" aria-haspopup="true" aria-expanded="false" style="color:#2563eb"></button>
     </div>
   </div>
 </header>
+
+<!-- math mode: the colour pen's colours (10 to pick from, and any colour from the big grid) -->
+<div id="cpal" role="dialog" aria-label="Colour pen" hidden>
+  <div class="ctop">
+    <div class="cset"><button type="button" class="csw" data-sw="#1e3a8a" title="Navy" aria-label="Navy"><i style="--c:#1e3a8a"></i></button><button type="button" class="csw" data-sw="#2563eb" title="Blue" aria-label="Blue"><i style="--c:#2563eb"></i></button><button type="button" class="csw" data-sw="#0ea5e9" title="Sky blue" aria-label="Sky blue"><i style="--c:#0ea5e9"></i></button><button type="button" class="csw" data-sw="#0d9488" title="Teal" aria-label="Teal"><i style="--c:#0d9488"></i></button><button type="button" class="csw" data-sw="#7c3aed" title="Purple" aria-label="Purple"><i style="--c:#7c3aed"></i></button><button type="button" class="csw" data-sw="#ec4899" title="Pink" aria-label="Pink"><i style="--c:#ec4899"></i></button><button type="button" class="csw" data-sw="#f97316" title="Orange" aria-label="Orange"><i style="--c:#f97316"></i></button><button type="button" class="csw" data-sw="#ca8a04" title="Gold" aria-label="Gold"><i style="--c:#ca8a04"></i></button><button type="button" class="csw" data-sw="#92400e" title="Brown" aria-label="Brown"><i style="--c:#92400e"></i></button><button type="button" class="csw" data-sw="#6b7280" title="Grey" aria-label="Grey"><i style="--c:#6b7280"></i></button></div>
+    <span class="cvs"></span>
+    <button type="button" class="cmine none" title="Any colour: press to use your own colour and pick it from the big grid" aria-label="Any colour"><b><i></i></b><span>Any<br>colour</span></button>
+  </div>
+  <div class="cmore" hidden><button type="button" class="csm" data-sw="#780008" aria-label="Colour #780008"><i style="--c:#780008"></i></button><button type="button" class="csm" data-sw="#632a00" aria-label="Colour #632a00"><i style="--c:#632a00"></i></button><button type="button" class="csm" data-sw="#543600" aria-label="Colour #543600"><i style="--c:#543600"></i></button><button type="button" class="csm" data-sw="#463d00" aria-label="Colour #463d00"><i style="--c:#463d00"></i></button><button type="button" class="csm" data-sw="#2e4600" aria-label="Colour #2e4600"><i style="--c:#2e4600"></i></button><button type="button" class="csm" data-sw="#004b19" aria-label="Colour #004b19"><i style="--c:#004b19"></i></button><button type="button" class="csm" data-sw="#00483e" aria-label="Colour #00483e"><i style="--c:#00483e"></i></button><button type="button" class="csm" data-sw="#004552" aria-label="Colour #004552"><i style="--c:#004552"></i></button><button type="button" class="csm" data-sw="#003e70" aria-label="Colour #003e70"><i style="--c:#003e70"></i></button><button type="button" class="csm" data-sw="#2b09ac" aria-label="Colour #2b09ac"><i style="--c:#2b09ac"></i></button><button type="button" class="csm" data-sw="#550089" aria-label="Colour #550089"><i style="--c:#550089"></i></button><button type="button" class="csm" data-sw="#6f004f" aria-label="Colour #6f004f"><i style="--c:#6f004f"></i></button><button type="button" class="csm" data-sw="#a8000f" aria-label="Colour #a8000f"><i style="--c:#a8000f"></i></button><button type="button" class="csm" data-sw="#8b3f00" aria-label="Colour #8b3f00"><i style="--c:#8b3f00"></i></button><button type="button" class="csm" data-sw="#774f00" aria-label="Colour #774f00"><i style="--c:#774f00"></i></button><button type="button" class="csm" data-sw="#655900" aria-label="Colour #655900"><i style="--c:#655900"></i></button><button type="button" class="csm" data-sw="#446400" aria-label="Colour #446400"><i style="--c:#446400"></i></button><button type="button" class="csm" data-sw="#006b28" aria-label="Colour #006b28"><i style="--c:#006b28"></i></button><button type="button" class="csm" data-sw="#00675a" aria-label="Colour #00675a"><i style="--c:#00675a"></i></button><button type="button" class="csm" data-sw="#006374" aria-label="Colour #006374"><i style="--c:#006374"></i></button><button type="button" class="csm" data-sw="#005a9d" aria-label="Colour #005a9d"><i style="--c:#005a9d"></i></button><button type="button" class="csm" data-sw="#3f39cf" aria-label="Colour #3f39cf"><i style="--c:#3f39cf"></i></button><button type="button" class="csm" data-sw="#761ab7" aria-label="Colour #761ab7"><i style="--c:#761ab7"></i></button><button type="button" class="csm" data-sw="#9b0070" aria-label="Colour #9b0070"><i style="--c:#9b0070"></i></button><button type="button" class="csm" data-sw="#d8151e" aria-label="Colour #d8151e"><i style="--c:#d8151e"></i></button><button type="button" class="csm" data-sw="#b65400" aria-label="Colour #b65400"><i style="--c:#b65400"></i></button><button type="button" class="csm" data-sw="#9c6900" aria-label="Colour #9c6900"><i style="--c:#9c6900"></i></button><button type="button" class="csm" data-sw="#857500" aria-label="Colour #857500"><i style="--c:#857500"></i></button><button type="button" class="csm" data-sw="#5b8300" aria-label="Colour #5b8300"><i style="--c:#5b8300"></i></button><button type="button" class="csm" data-sw="#008d36" aria-label="Colour #008d36"><i style="--c:#008d36"></i></button><button type="button" class="csm" data-sw="#008777" aria-label="Colour #008777"><i style="--c:#008777"></i></button><button type="button" class="csm" data-sw="#008399" aria-label="Colour #008399"><i style="--c:#008399"></i></button><button type="button" class="csm" data-sw="#0077cc" aria-label="Colour #0077cc"><i style="--c:#0077cc"></i></button><button type="button" class="csm" data-sw="#565cf2" aria-label="Colour #565cf2"><i style="--c:#565cf2"></i></button><button type="button" class="csm" data-sw="#9442d9" aria-label="Colour #9442d9"><i style="--c:#9442d9"></i></button><button type="button" class="csm" data-sw="#c52091" aria-label="Colour #c52091"><i style="--c:#c52091"></i></button><button type="button" class="csm" data-sw="#fc4540" aria-label="Colour #fc4540"><i style="--c:#fc4540"></i></button><button type="button" class="csm" data-sw="#e36b00" aria-label="Colour #e36b00"><i style="--c:#e36b00"></i></button><button type="button" class="csm" data-sw="#c38400" aria-label="Colour #c38400"><i style="--c:#c38400"></i></button><button type="button" class="csm" data-sw="#a69300" aria-label="Colour #a69300"><i style="--c:#a69300"></i></button><button type="button" class="csm" data-sw="#73a500" aria-label="Colour #73a500"><i style="--c:#73a500"></i></button><button type="button" class="csm" data-sw="#00b046" aria-label="Colour #00b046"><i style="--c:#00b046"></i></button><button type="button" class="csm" data-sw="#00aa95" aria-label="Colour #00aa95"><i style="--c:#00aa95"></i></button><button type="button" class="csm" data-sw="#00a4bf" aria-label="Colour #00a4bf"><i style="--c:#00a4bf"></i></button><button type="button" class="csm" data-sw="#0095fe" aria-label="Colour #0095fe"><i style="--c:#0095fe"></i></button><button type="button" class="csm" data-sw="#7484ff" aria-label="Colour #7484ff"><i style="--c:#7484ff"></i></button><button type="button" class="csm" data-sw="#b264fb" aria-label="Colour #b264fb"><i style="--c:#b264fb"></i></button><button type="button" class="csm" data-sw="#e849b0" aria-label="Colour #e849b0"><i style="--c:#e849b0"></i></button><button type="button" class="csm" data-sw="#ff8b7f" aria-label="Colour #ff8b7f"><i style="--c:#ff8b7f"></i></button><button type="button" class="csm" data-sw="#ff8f4b" aria-label="Colour #ff8f4b"><i style="--c:#ff8f4b"></i></button><button type="button" class="csm" data-sw="#eba000" aria-label="Colour #eba000"><i style="--c:#eba000"></i></button><button type="button" class="csm" data-sw="#c9b200" aria-label="Colour #c9b200"><i style="--c:#c9b200"></i></button><button type="button" class="csm" data-sw="#8cc700" aria-label="Colour #8cc700"><i style="--c:#8cc700"></i></button><button type="button" class="csm" data-sw="#00d456" aria-label="Colour #00d456"><i style="--c:#00d456"></i></button><button type="button" class="csm" data-sw="#00cdb4" aria-label="Colour #00cdb4"><i style="--c:#00cdb4"></i></button><button type="button" class="csm" data-sw="#00c6e6" aria-label="Colour #00c6e6"><i style="--c:#00c6e6"></i></button><button type="button" class="csm" data-sw="#6eb6ff" aria-label="Colour #6eb6ff"><i style="--c:#6eb6ff"></i></button><button type="button" class="csm" data-sw="#9aaaff" aria-label="Colour #9aaaff"><i style="--c:#9aaaff"></i></button><button type="button" class="csm" data-sw="#c896ff" aria-label="Colour #c896ff"><i style="--c:#c896ff"></i></button><button type="button" class="csm" data-sw="#ff7ccb" aria-label="Colour #ff7ccb"><i style="--c:#ff7ccb"></i></button><button type="button" class="csm" data-sw="#ffbfb6" aria-label="Colour #ffbfb6"><i style="--c:#ffbfb6"></i></button><button type="button" class="csm" data-sw="#ffc1a0" aria-label="Colour #ffc1a0"><i style="--c:#ffc1a0"></i></button><button type="button" class="csm" data-sw="#ffc673" aria-label="Colour #ffc673"><i style="--c:#ffc673"></i></button><button type="button" class="csm" data-sw="#edd200" aria-label="Colour #edd200"><i style="--c:#edd200"></i></button><button type="button" class="csm" data-sw="#a7ea1a" aria-label="Colour #a7ea1a"><i style="--c:#a7ea1a"></i></button><button type="button" class="csm" data-sw="#4bf677" aria-label="Colour #4bf677"><i style="--c:#4bf677"></i></button><button type="button" class="csm" data-sw="#00f2d5" aria-label="Colour #00f2d5"><i style="--c:#00f2d5"></i></button><button type="button" class="csm" data-sw="#6ee4ff" aria-label="Colour #6ee4ff"><i style="--c:#6ee4ff"></i></button><button type="button" class="csm" data-sw="#aed5ff" aria-label="Colour #aed5ff"><i style="--c:#aed5ff"></i></button><button type="button" class="csm" data-sw="#c3ceff" aria-label="Colour #c3ceff"><i style="--c:#c3ceff"></i></button><button type="button" class="csm" data-sw="#dec3ff" aria-label="Colour #dec3ff"><i style="--c:#dec3ff"></i></button><button type="button" class="csm" data-sw="#ffb8df" aria-label="Colour #ffb8df"><i style="--c:#ffb8df"></i></button><button type="button" class="csm" data-sw="#000000" aria-label="Colour #000000"><i style="--c:#000000"></i></button><button type="button" class="csm" data-sw="#161616" aria-label="Colour #161616"><i style="--c:#161616"></i></button><button type="button" class="csm" data-sw="#2e2e2e" aria-label="Colour #2e2e2e"><i style="--c:#2e2e2e"></i></button><button type="button" class="csm" data-sw="#484848" aria-label="Colour #484848"><i style="--c:#484848"></i></button><button type="button" class="csm" data-sw="#636363" aria-label="Colour #636363"><i style="--c:#636363"></i></button><button type="button" class="csm" data-sw="#808080" aria-label="Colour #808080"><i style="--c:#808080"></i></button><button type="button" class="csm" data-sw="#989898" aria-label="Colour #989898"><i style="--c:#989898"></i></button><button type="button" class="csm" data-sw="#b1b1b1" aria-label="Colour #b1b1b1"><i style="--c:#b1b1b1"></i></button><button type="button" class="csm" data-sw="#cacaca" aria-label="Colour #cacaca"><i style="--c:#cacaca"></i></button><button type="button" class="csm" data-sw="#e1e1e1" aria-label="Colour #e1e1e1"><i style="--c:#e1e1e1"></i></button><button type="button" class="csm" data-sw="#f2f2f2" aria-label="Colour #f2f2f2"><i style="--c:#f2f2f2"></i></button><button type="button" class="csm" data-sw="#ffffff" aria-label="Colour #ffffff"><i style="--c:#ffffff"></i></button></div>
+</div>
 
 <!-- math mode: every extra tool in a second bar (filled in from the tray by the script) -->
 <nav id="bar2" aria-label="Math tools" hidden></nav>
@@ -399,6 +447,7 @@
     <button type="button" class="dotc" data-ec="#16181d" title="Black"><i style="--c:#16181d"></i></button>
     <button type="button" class="dotc" data-ec="#16a34a" title="Green"><i style="--c:#16a34a"></i></button>
     <button type="button" class="dotc" data-ec="#dc2626" title="Red"><i style="--c:#dc2626"></i></button>
+    <button type="button" class="dotc c4" data-ec="#2563eb" title="The colour pen's colour"><i style="--c:#2563eb"></i></button>
     <span class="vsep"></span>
   </div>
   <div id="selbar" class="pop" hidden>
@@ -406,6 +455,7 @@
     <button type="button" class="dotc" data-c="#16181d" title="Make black"><i style="--c:#16181d"></i></button>
     <button type="button" class="dotc" data-c="#16a34a" title="Make green"><i style="--c:#16a34a"></i></button>
     <button type="button" class="dotc" data-c="#dc2626" title="Make red"><i style="--c:#dc2626"></i></button>
+    <button type="button" class="dotc c4" data-c="#2563eb" title="Make it the colour pen's colour"><i style="--c:#2563eb"></i></button>
     <span class="vsep" data-part="csep"></span>
     <button type="button" data-sb="edit" data-icon="edit" title="Edit (double-click)" aria-label="Edit"></button>
     <button type="button" data-sb="dup" data-icon="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"></button>
@@ -499,6 +549,7 @@
       <button type="button" class="dotc" data-dc="#16181d" title="Black"><i style="--c:#16181d"></i></button>
       <button type="button" class="dotc" data-dc="#16a34a" title="Green"><i style="--c:#16a34a"></i></button>
       <button type="button" class="dotc" data-dc="#dc2626" title="Red"><i style="--c:#dc2626"></i></button>
+      <button type="button" class="dotc c4" data-dc="#2563eb" title="The colour pen's colour"><i style="--c:#2563eb"></i></button>
     </span>
     <span class="grow"></span>
     <button id="dCancel" class="btn" type="button">Cancel</button>
@@ -623,6 +674,16 @@
   // The math board's second bar holds the same buttons as the tray (copied once, groups split by a line),
   // after three colour dots: the colour of the next pen stroke, shape or text, without leaving the tool.
   const PICK_COLORS = ['#16181d', '#16a34a', '#dc2626'];
+  // The colour pen (math board): its colour, and "your own" colour from the big grid; kept on this computer.
+  const CPEN_KEY = 'math-board-colour-pen', CPEN_DEFAULT = '#2563eb';
+  const cpenBtn = document.querySelector('.cpen'), cpal = $('cpal'), cmore = cpal.querySelector('.cmore'), cmine = cpal.querySelector('.cmine');
+  const cpen = { c: CPEN_DEFAULT, u: '', seen: false };
+  try {
+    const o = JSON.parse(localStorage.getItem(CPEN_KEY) || 'null'), hex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+    if (o && hex(o.c)) cpen.c = o.c.toLowerCase();
+    if (o && hex(o.u)) cpen.u = o.u.toLowerCase();
+    if (o && o.seen) cpen.seen = true;
+  } catch (_) {}
   (() => {
     const picks = document.createElement('div');
     picks.className = 'trow pickrow';
@@ -634,6 +695,12 @@
       b.innerHTML = '<i style="--c:' + c + '"></i>';
       picks.appendChild(b);
     });
+    const b4 = document.createElement('button');
+    b4.type = 'button'; b4.className = 'cpick c4'; b4.dataset.pick = cpen.c;
+    b4.title = 'Colour for the next pen, shape or text: the colour pen\'s colour (4)';
+    b4.setAttribute('aria-label', 'The colour pen\'s colour');
+    b4.innerHTML = '<i style="--c:' + cpen.c + '"></i>';
+    picks.appendChild(b4);
     bar2.appendChild(picks);
     tray.querySelectorAll('.trow:not(.only-tray)').forEach((row) => {
       const sep = document.createElement('div'); sep.className = 'gsep'; bar2.appendChild(sep);
@@ -2954,6 +3021,7 @@
     if (t !== 'select') sel.clear();          // Select keeps whatever was just added or grabbed
     gesture = null;
     if (t !== 'eraser') hideRing();
+    if (t !== 'pen') closeCpal();
     if (t === 'pen' || t === 'eraser') toastEl.classList.remove('show');
     if (t !== 'laser') laser.dot = null;
     syncToolUI();
@@ -2962,7 +3030,9 @@
   }
   function syncToolUI() {
     eraserBtn.setAttribute('aria-pressed', String(tool === 'eraser'));
-    penBtns.forEach((b) => b.setAttribute('aria-pressed', String(tool === 'pen' && b.dataset.color === color)));
+    const fixedPen = penBtns.some((b) => b !== cpenBtn && b.dataset.color === color);
+    penBtns.forEach((b) => b.setAttribute('aria-pressed', String(tool === 'pen' && b.dataset.color === color && (b !== cpenBtn || !fixedPen))));
+    if (!cpal.hidden) markCpal();
     eraserGroup.classList.toggle('on', tool === 'eraser');
     all('.tb[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
     all('.cpick').forEach((b) => b.classList.toggle('on', b.dataset.pick === color));
@@ -2981,7 +3051,86 @@
       setTool('eraser');
     });
   });
-  penBtns.forEach((b) => b.addEventListener('click', () => { color = b.dataset.color; setTool('pen'); }));
+  penBtns.forEach((b) => { if (b !== cpenBtn) b.addEventListener('click', () => { color = b.dataset.color; setTool('pen'); }); });
+  // The colour pen: a press picks it in its colour; pressing it again (while it's the pen) opens its colours.
+  // The very first time it opens them straight away.
+  cpenBtn.addEventListener('click', () => {
+    const was = tool === 'pen' && color === cpen.c && cpenBtn.getAttribute('aria-pressed') === 'true';
+    color = cpen.c;
+    setTool('pen');
+    if (was || !cpen.seen) { if (cpal.hidden) openCpal(); else closeCpal(); }
+    else closeCpal();
+  });
+  function saveCpen() { try { localStorage.setItem(CPEN_KEY, JSON.stringify(cpen)); } catch (_) {} }
+  function paintCpen() {
+    cpenBtn.dataset.color = cpen.c;
+    cpenBtn.style.color = cpen.c;
+    all('.c4').forEach((b) => {
+      ['pick', 'c', 'ec', 'dc'].forEach((k) => { if (b.dataset[k] !== undefined) b.dataset[k] = cpen.c; });
+      const i = b.querySelector('i');
+      if (i) i.style.setProperty('--c', cpen.c);
+    });
+    cmine.classList.toggle('none', !cpen.u);
+    cmine.querySelector('i').style.setProperty('--c', cpen.u || '#fff');
+  }
+  function markCpal() {
+    const inSet = !!cpal.querySelector('.cset [data-sw="' + color + '"]');
+    cpal.querySelectorAll('.csw').forEach((b) => b.classList.toggle('on', b.dataset.sw === color));
+    cpal.querySelectorAll('.csm').forEach((b) => b.classList.toggle('on', b.dataset.sw === cpen.u));
+    cmine.classList.toggle('on', !!cpen.u && color === cpen.u && !inSet);
+  }
+  function placeCpal() {
+    if (cpal.hidden) return;
+    const r = cpenBtn.getBoundingClientRect(), top = $('bar').getBoundingClientRect().bottom + 6;
+    const w = cpal.offsetWidth;
+    cpal.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 8, Math.max(8, window.innerWidth - w - 8))) + 'px';
+    cpal.style.top = Math.round(top) + 'px';
+  }
+  function openCpal() {
+    if (mode !== 'math') return;
+    closeTray();
+    if (!cpen.seen) { cpen.seen = true; saveCpen(); }
+    cmore.hidden = !(cpen.u && color === cpen.u);
+    markCpal();
+    cpal.hidden = false;
+    cpenBtn.setAttribute('aria-expanded', 'true');
+    placeCpal();
+  }
+  function closeCpal() {
+    if (cpal.hidden) return;
+    cpal.hidden = true;
+    cpenBtn.setAttribute('aria-expanded', 'false');
+  }
+  function useCpen(c, own) {              // the colour pen takes this colour (and stays the pen)
+    cpen.c = c;
+    if (own) cpen.u = c;
+    saveCpen();
+    paintCpen();
+    color = c;
+    if (tool !== 'pen') setTool('pen'); else syncToolUI();
+  }
+  cpal.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b === cmine) {                    // your own colour: use it, and show the big grid to change it
+      if (cpen.u) useCpen(cpen.u, true);
+      cmore.hidden = false;
+      markCpal();
+      placeCpal();
+      return;
+    }
+    if (!b.dataset.sw) return;
+    useCpen(b.dataset.sw, !!b.closest('.cmore'));
+    closeCpal();
+  });
+  // A press anywhere else closes the colours. On the board a stroke still writes; a plain tap only closes them.
+  document.addEventListener('pointerdown', (e) => {
+    if (cpal.hidden || cpal.contains(e.target) || cpenBtn.contains(e.target)) return;
+    closeCpal();
+    if (e.target === canvas && (tool === 'pen' || tool === 'hl')) closeTapId = e.pointerId;
+  }, true);
+  window.addEventListener('resize', placeCpal);
+  paintCpen();
   // a mouse click should not leave a button focused (Space / Enter would press it again)
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('button');
@@ -3131,7 +3280,7 @@
     document.title = m === 'ar' ? 'السبورة' : 'Math board';
     favicon.setAttribute('href', m === 'ar' ? FAV_AR : FAV_MATH);
     bar2.hidden = m !== 'math';
-    closeTray();
+    closeTray(); closeCpal();
     moreBtn.innerHTML = m === 'ar' ? '<span class="glyph" aria-hidden="true">π</span>' : '<span class="glyph ar" lang="ar" aria-hidden="true">ع</span>';
     moreBtn.setAttribute('aria-label', m === 'ar' ? 'Math tools' : 'Back to the Arabic board');
     if (m === 'ar') moreBtn.removeAttribute('title'); else moreBtn.title = 'Back to the Arabic board';
@@ -3469,6 +3618,7 @@
       return;
     }
     if (e.key === 'Escape') {
+      if (!cpal.hidden) { e.preventDefault(); closeCpal(); return; }
       if (dlg) { e.preventDefault(); closeDialog(); return; }
       if (editing) { e.preventDefault(); finishText(); return; }
       if (!tray.hidden) { closeTray(); return; }
@@ -3482,7 +3632,7 @@
     // Typing straight on the math board: keys that come within 0.4 s of each other are a typed word, and what
     // the first keys did as shortcuts (tool, colour, new page, formula / graph window) is taken back first.
     // So the shortcuts still work when pressed quickly:
-    // - a tool letter, then a colour (R 3) or a tool letter (P P, R O): both keys work as shortcuts; a third quick
+    // - a tool letter, then a colour (R 3, P 4) or a tool letter (P P, R O): both keys work as shortcuts; a third quick
     //   key makes it a word after all ("a1 = 3", "area", "length");
     // - F / G open their window and what is typed next goes into it, unless it starts a word ("find", "given", "f(x)");
     // - T picks the Text tool and what is typed next is the text, unless it starts a word ("two", "tick").
@@ -3492,7 +3642,7 @@
       const r = keyRun, c = e.key, first = r.keys.toLowerCase();
       keyRun = null;
       let word = true;
-      if (r.keys.length === 1 && !r.inText && KEYS[first] && (KEYS[c.toLowerCase()] || '123'.indexOf(c) >= 0)) { word = false; combo = r; }
+      if (r.keys.length === 1 && !r.inText && KEYS[first] && (KEYS[c.toLowerCase()] || '1234'.indexOf(c) >= 0)) { word = false; combo = r; }
       else if (r.keys.length === 1 && r.dlg && !/^[aeioulr('’]$/i.test(c)) word = false;                     // F, then x^2 + 1
       else if (r.keys.length === 1 && first === 't' && !r.inText && tool === 'text' && !/^[iuyw]$/.test(c)) word = false;   // T, then Find x
       if (word) {
@@ -3565,6 +3715,7 @@
     }
     if (k === 'n') { e.preventDefault(); newPageAfter(); if (run) run.page = pages[cur]; keyRun = run; return; }
     if (k === '1' || k === '2' || k === '3') { e.preventDefault(); pickColor(PICK_COLORS[+k - 1]); keyRun = run; return; }
+    if (k === '4') { e.preventDefault(); pickColor(cpen.c); keyRun = run; return; }
     if (k === 'f' || k === 'g') {                        // preventDefault: don't type the letter into the window
       e.preventDefault();
       if (k === 'f') openFormula(null); else openGraph(null);
@@ -3760,7 +3911,7 @@
   let prevTimer = 0, prevSeq = 0;
   function showDialog(kind, edit) {
     if (dlg) closeDialog(true);                           // the other window (or this one again): keep what was typed
-    finishText(); closeTray(); cancelGesture();
+    finishText(); closeTray(); closeCpal(); cancelGesture();
     keyRun = null;
     dlg = { kind, edit: edit || null, c: edit && edit.c ? edit.c : color };
     dlgEl.hidden = false;
@@ -4493,6 +4644,7 @@
       mode, tool, color, grid, page: cur, pages: pages.length,
       undo: P().past.length, redo: P().future.length, sel: Array.from(sel),
       editing: !!editing, dialog: dlg ? dlg.kind : null, tray: !tray.hidden,
+      cpen: cpen.c, cmine: cpen.u, cpal: !cpal.hidden, cmore: !cmore.hidden,
       items: P().items.map((it) => Object.assign({}, it, it.p ? { p: undefined, n: it.p.length / 2 } : null, it.svg ? { svg: it.svg.length } : null, { box: bbox(it).map(r1) })),
     }),
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
