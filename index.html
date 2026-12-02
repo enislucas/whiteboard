@@ -1466,20 +1466,21 @@
       setGrid(g); updateButtons();
       return;
     }
-    if (boardTrash) {                        // right after "Replace" when opening a lesson
+    if (pageAdded && pages[cur] === pageAdded.page && (pageAdded.dup || !P().items.length) && !P().past.length && !P().future.length && pages.length > 1) {
+      pages.splice(cur, 1);                  // a page just added (also among a lesson's pages): only it goes
+      pageAdded = null;
+      goPage(Math.max(0, cur - 1));
+      return;
+    }
+    if (boardTrash) {                        // right after "Replace" / "Add" when opening a lesson
       const t = boardTrash;
       boardTrash = null;
       pages.splice(0, pages.length, ...t.pages);
       cur = clamp(t.cur, 0, pages.length - 1);
-      if (t.grid && t.grid !== grid) setGrid(t.grid);
+      if (t.grid && mode === 'math') { if (t.grid !== grid) setGrid(t.grid); }
+      else if (t.grid) mathGrid = t.grid;                 // the Arabic board keeps plain paper
       sel.clear(); renderNow(); updateButtons(); scheduleSave();
       toast('The board from before the lesson is back.', 2200);
-      return;
-    }
-    if (pageAdded && pages[cur] === pageAdded.page && (pageAdded.dup || !P().items.length) && !P().past.length && !P().future.length && pages.length > 1) {
-      pages.splice(cur, 1);
-      pageAdded = null;
-      goPage(Math.max(0, cur - 1));
       return;
     }
     if (pageTrash) {
@@ -1829,27 +1830,30 @@
   // Whole screen pixels keep pictures crisp. Used for a new picture's spot and for drag distances
   // (the same snapped distance for every selected item, so a group stays lined up).
   const snapPx = (v) => Math.round(v * dpr) / dpr;
-  function scaleItem(it, ax, ay, sx, sy) {
-    const X = (v) => r1(ax + (v - ax) * sx), Y = (v) => r1(ay + (v - ay) * sy);
+  // ym (writing on a graph that is resized): its own y mapping, so marks stay on the curve (k = its y factor).
+  function scaleItem(it, ax, ay, sx, sy, ym) {
+    const X = (v) => r1(ax + (v - ax) * sx), Y = ym ? (v) => r1(ym.f(v)) : (v) => r1(ay + (v - ay) * sy);
+    if (ym) sy = ym.k;
     switch (it.k) {
       case 'ink': {
         const p = new Array(it.p.length);
         for (let i = 0; i < p.length; i += 2) { p[i] = X(it.p[i]); p[i + 1] = Y(it.p[i + 1]); }
         // stretching one way keeps the line thickness; scaling both ways scales it (never below 1px)
-        return Object.assign({}, it, { p, w: sx === sy ? r1(clamp(it.w * sx, Math.min(1, it.w), 300)) : it.w });
+        return Object.assign({}, it, { p, w: Math.abs(sx - sy) < 1e-6 ? r1(clamp(it.w * sx, Math.min(1, it.w), 300)) : it.w });
       }
       case 'line': return Object.assign({}, it, { x1: X(it.x1), y1: Y(it.y1), x2: X(it.x2), y2: Y(it.y2) });
       case 'text': {
-        if (Math.abs(sx - sy) > 1e-6) {                    // on a picture stretched one way: its middle follows
-          const k = clamp(Math.min(sx, sy), 6 / it.s, 800 / it.s), b = bbox(it), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+        if (ym || Math.abs(sx - sy) > 1e-6) {              // on a picture stretched one way: its middle follows
+          // (the size changes by the average factor, so stretching out and back again gives the same size)
+          const k = clamp(Math.sqrt(sx * sy), 6 / it.s, 800 / it.s), b = bbox(it), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
           return Object.assign({}, it, { x: r1(X(cx) - (cx - it.x) * k), y: r1(Y(cy) - (cy - it.y) * k), s: r1(it.s * k) });
         }
         const k = clamp(Math.sqrt(sx * sy), 6 / it.s, 800 / it.s);   // same factor for size and position
         return Object.assign({}, it, { x: r1(ax + (it.x - ax) * k), y: r1(ay + (it.y - ay) * k), s: r1(it.s * k) });
       }
       case 'math': {
-        if (Math.abs(sx - sy) <= 1e-6) break;
-        const k = Math.min(sx, sy), cx = it.x + it.W / 2, cy = it.y + it.H / 2, W = r1(Math.max(1, it.W * k)), H = r1(Math.max(1, it.H * k));
+        if (!ym && Math.abs(sx - sy) <= 1e-6) break;
+        const k = Math.sqrt(sx * sy), cx = it.x + it.W / 2, cy = it.y + it.H / 2, W = r1(Math.max(1, it.W * k)), H = r1(Math.max(1, it.H * k));
         return Object.assign({}, it, { x: r1(X(cx) - W / 2), y: r1(Y(cy) - H / 2), W, H });
       }
     }
@@ -1881,7 +1885,17 @@
     g.sx = sx; g.sy = sy;
     g.scale = Math.max(sx, sy);
     if (!g.ids) g.ids = movingIds(g.base);
-    g.preview = g.base.map((it) => (g.ids.has(it.id) ? scaleItem(it, ax, ay, sx, sy) : it));
+    // a graph keeps equal scales, so stretching it changes its y range: marks on it follow the curve, not the box
+    const gr = g.info.single && g.info.single.k === 'graph' && g.ids.size > 1 ? g.info.single : null;
+    let ym = null;
+    if (gr && gr.H > 4 && gr.W > 4) {
+      const g1 = scaleItem(gr, ax, ay, sx, sy), v0 = graphView(gr), v1 = graphView(g1);
+      if (v0.yb > v0.ya && v1.yb > v1.ya) {
+        ym = { f: (py) => g1.y + (v1.yb - (v0.yb - (py - gr.y) / gr.H * (v0.yb - v0.ya))) / (v1.yb - v1.ya) * g1.H,
+               k: (g1.H * (v0.yb - v0.ya)) / (gr.H * (v1.yb - v1.ya)) };
+      }
+    }
+    g.preview = g.base.map((it) => (g.ids.has(it.id) ? scaleItem(it, ax, ay, sx, sy, gr && it.id !== gr.id ? ym : null) : it));
   }
   function snapAngle(ox, oy, x, y) {
     const a = Math.atan2(y - oy, x - ox), L = Math.hypot(x - ox, y - oy);
@@ -1992,7 +2006,7 @@
       const kind = dlg.kind, edit = dlg.edit;
       const had = kind === 'formula' ? !!fIn.value.trim() : gIns.some((inp) => inp.value.trim());
       closeDialog(true);
-      if (had && !edit) toast((kind === 'formula' ? 'Formula' : 'Graph') + ' not added yet. Press ' + (kind === 'formula' ? 'Formula (F)' : 'Graph (G)') + ' again: what you typed is still there.', 3500);
+      if (had && !edit) toast((kind === 'formula' ? 'Formula' : 'Graph') + ' not added yet. Press ' + (tool === 'text' ? 'the ' + (kind === 'formula' ? 'Formula' : 'Graph') + ' button' : kind === 'formula' ? 'Formula (F)' : 'Graph (G)') + ' again: what you typed is still there.', 3500);
       return;
     }
     if (performance.now() - askClosedAt < 450 && Math.hypot(e.clientX - askClosedPt.x, e.clientY - askClosedPt.y) < 40) return;   // 2nd click of a double-click on Yes / No
@@ -2070,7 +2084,7 @@
   // ----- pen, highlighter, eraser (several fingers at once) -----
   function startInk(e, pt, erasing) {
     if (erasing) {
-      const s = { erase: true, w: r1(eraserWidth()), last: pt, mode: null, touch: e.pointerType === 'touch' };
+      const s = { erase: true, w: r1(eraserWidth()), last: pt, x0: pt.x, y0: pt.y, far: 0, mode: null, touch: e.pointerType === 'touch' };
       live.set(e.pointerId, s);
       beginErase();
       eraseAt(pt, pt, s);
@@ -2093,6 +2107,7 @@
     if (dx * dx + dy * dy < 0.64) return;
     eraseAt(s.last, pt, s);
     s.last = pt;
+    s.far = Math.max(s.far, Math.hypot(pt.x - s.x0, pt.y - s.y0));
   }
   function endInk(e, s) {
     live.delete(e.pointerId);
@@ -2101,6 +2116,7 @@
       endErase();
       if (e.pointerType === 'touch' || tool !== 'eraser') hideRing();   // also after a stylus's eraser end
       flushArea();
+      if (s.guarded) guardEnd(s, null);
       return;
     }
     if (closeTapId === e.pointerId) {      // it closed the tray: a plain tap draws nothing
@@ -2114,7 +2130,7 @@
     const it = { id: nid++, k: 'ink', c: s.c, w: s.w, p: densify(s.p) };
     if (s.hl) it.hl = 1;
     const pg = P();
-    if (dirtyMain || (gesture && gesture.preview)) { commit(pg.items.concat([it])); noteDot(); return; }
+    if (dirtyMain || (gesture && gesture.preview)) { commit(pg.items.concat([it])); noteDot(); if (s.guarded) guardEnd(s, it); return; }
     // the usual case: the new line goes on top, so paint only it (fast even on a full board)
     pushPast(pg);
     pg.items = pg.items.concat([it]);
@@ -2122,6 +2138,7 @@
     flushArea();
     updateButtons(); scheduleSave();
     noteDot();
+    if (s.guarded) guardEnd(s, it);
   }
   // A double-click / double-tap with the pen (two dots) on a formula, graph or text opens it for editing,
   // as in the Select tool; the two dots go away again.
@@ -2132,10 +2149,10 @@
     const p = s.p, lim = e.pointerType === 'mouse' ? 3 : 6;
     for (let i = 2; i < p.length; i += 2) if (Math.hypot(p[i] - p[0], p[i + 1] - p[1]) > lim) return false;
     const pt = { x: p[0], y: p[1] }, now = performance.now(), pg = P();
-    const hit = hitTest(pg.items.filter((q) => q.k === 'math' || q.k === 'text' || (q.k === 'graph' && e.pointerType === 'mouse')), pt, tolFor(e.pointerType));
+    const hit = hitTest(pg.items.filter((q) => q.k === 'math' || q.k === 'text' || (q.k === 'graph' && e.pointerType === 'mouse')), pt, Math.min(7, tolFor(e.pointerType)));
     if (!hit) return false;
     if (lastDot && lastDot.id === hit.id && lastDot.items === pg.items && lastDot.page === pg && now - lastDot.t < 450 &&
-        Math.hypot(pt.x - lastDot.x, pt.y - lastDot.y) < 7 && pg.past.length) {
+        Math.hypot(pt.x - lastDot.x, pt.y - lastDot.y) < (e.pointerType === 'touch' ? 14 : 7) && pg.past.length) {   // a finger lands less precisely
       lastDot = null;
       pg.items = pg.past.pop();                          // the first dot goes again
       sel.clear();
@@ -2209,27 +2226,48 @@
   // being moved, the same things ride along (a picture slid under a label doesn't pick it up).
   let riderCache = null;
   const selKey = () => Array.from(sel).sort((a, b) => a - b).join(',');
-  function movingIds(base) {
-    const ids = new Set(sel);
-    if (riderCache && riderCache.key === selKey() && riderCache.after === base) return new Set(riderCache.ids);
-    const pics = [];
+  // Which picture or graph each thing lies on: the topmost one below it (in drawing order) that contains it.
+  function ownersOf(base) {
+    const pics = [], own = new Map();
     base.forEach((it, i) => { if (it.k === 'img' || it.k === 'graph') pics.push(i); });
-    if (!pics.some((i) => sel.has(base[i].id) && !base[i].pin)) return ids;
+    if (!pics.length) return own;
     const inside = (q, b) => q[0] >= b[0] - 6 && q[1] >= b[1] - 6 && q[2] <= b[2] + 6 && q[3] <= b[3] + 6;
     for (let j = 0; j < base.length; j++) {
       const o = base[j];
-      if (ids.has(o.id) || o.pin) continue;
+      if (o.pin) continue;
       const q = geomBox([o]);
       for (let n = pics.length - 1; n >= 0; n--) {
         const i = pics[n];
         if (i >= j) continue;
-        const u = base[i];
-        if (inside(q, bbox(u))) { if (ids.has(u.id) && !u.pin) ids.add(o.id); break; }
+        if (inside(q, bbox(base[i]))) { own.set(o.id, base[i]); break; }
       }
+    }
+    return own;
+  }
+  // picture id -> writing it was slid or stretched under: that writing isn't "on" it, and stays put when it moves
+  const notOn = new Map();
+  function movingIds(base) {
+    const ids = new Set(sel);
+    if (riderCache && riderCache.key === selKey() && riderCache.after === base) return new Set(riderCache.ids);
+    if (!base.some((it) => (it.k === 'img' || it.k === 'graph') && sel.has(it.id) && !it.pin)) return ids;
+    const own = ownersOf(base);
+    for (const o of base) {                               // in drawing order: writing on a picture on a picture comes too
+      if (ids.has(o.id) || o.pin) continue;
+      const u = own.get(o.id);
+      if (u && ids.has(u.id) && !u.pin && !(notOn.get(u.id) && notOn.get(u.id).has(o.id))) ids.add(o.id);
     }
     return ids;
   }
-  function keepRiders(ids) { riderCache = ids ? { key: selKey(), ids: Array.from(ids), after: P().items } : null; }
+  function keepRiders(ids) {
+    riderCache = ids ? { key: selKey(), ids: Array.from(ids), after: P().items } : null;
+    if (!ids) return;
+    sel.forEach((id) => notOn.forEach((set) => set.delete(id)));    // put somewhere by hand: it may ride again
+    ownersOf(P().items).forEach((u, oid) => {
+      if (!ids.has(u.id) || u.pin || ids.has(oid)) return;           // the picture moved under writing that stayed
+      if (!notOn.has(u.id)) notOn.set(u.id, new Set());
+      notOn.get(u.id).add(oid);
+    });
+  }
   // Things dragged to an edge keep at least 40px on the board, so they can't be lost off-screen.
   function keepOnBoard(b, dx, dy) {
     const m = 40;
@@ -2436,12 +2474,20 @@
     for (let i = 0; i < li; i++) idx += lines[i].length + 1;
     return idx;
   }
+  // Where typing starts: under the last text, unless the mouse / pen has gone somewhere else since; else at the
+  // mouse; else (a finger) where the board was last touched.
   function textSpot() {
-    const s = textSize(textSizeKey), lh = s * LH;
-    if (lastText && lastText.page === cur && lastText.y + lh < rect.height - 4) return { x: lastText.x, y: lastText.y };
-    if (hover && performance.now() - hover.t < 120000 && hover.x < rect.width - 20 && hover.y < rect.height - lh) return { x: hover.x, y: r1(hover.y - lh / 2) };
+    const s = textSize(textSizeKey), lh = s * LH, now = performance.now();
+    const lt = lastText && lastText.page === cur && lastText.y + lh < rect.height - 4 ? lastText : null;
+    const hv = hover && now - hover.t < 120000 && hover.x < rect.width - 20 && hover.y < rect.height - lh ? hover : null;
+    const moved = lt && hv && hv.t > (lt.t || 0) && Math.hypot(hv.x - (lt.hx == null ? lt.x : lt.hx), hv.y - (lt.hy == null ? lt.y : lt.hy)) > 60;
+    if (lt && !moved) return { x: lt.x, y: lt.y };
+    if (hv) return { x: hv.x, y: r1(hv.y - lh / 2) };
+    if (lastPress && lastPress.page === cur && now - lastPress.t < 120000 && lastPress.y < rect.height - lh) return { x: r1(lastPress.x), y: r1(lastPress.y - lh / 2) };
     return { x: Math.round(rect.width * 0.04), y: Math.round(rect.height * 0.05) };
   }
+  // remember where the next typing goes, and where the pointer was then
+  const textAfter = (x, y) => ({ page: cur, x, y, t: performance.now(), hx: hover ? hover.x : null, hy: hover ? hover.y : null });
   function openEditor(orig, x, y, initial, caret) {
     textKeysOff = false;
     const s = orig ? orig.s : textSize(textSizeKey);
@@ -2557,7 +2603,7 @@
     } else if (e.key === 'Tab') {
       e.preventDefault(); insertInEditor('    ');
     } else if (e.key === 'Enter' && mode === 'math' && editing && !isRtl(ed.value) && ed.selectionStart === ed.selectionEnd &&
-               /[0-9)=+\-*/×−(^]\s*pi$/.test(ed.value.slice(0, ed.selectionStart))) {
+               PI_END.test(ed.value.slice(0, ed.selectionStart))) {
       const at = ed.selectionStart;                       // "2pi" + Enter -> "2π"
       converting = true;
       ed.setSelectionRange(at - 2, at);
@@ -2587,17 +2633,21 @@
       if (editing && document.activeElement !== ed && document.hasFocus()) finishText();
     }, 0);
   });
+  // "pi" at the end of a line becomes π after a number, bracket, operator, comparison, comma or sin/cos/tan,
+  // or alone on its line; after a word or ':' it stays ("It is read: pi").
+  const PI_BEFORE = '(^|\\n|[0-9)=+\\-*/×−(^<>≤≥≠±∓→,;|]|\\b(?:sin|cos|tan|sec|csc|cot))(\\s*)pi';
+  const PI_END = new RegExp(PI_BEFORE + '$'), PI_ENDS = new RegExp(PI_BEFORE + '(?=\\n|$)', 'g');
   function finishText() {
     if (!editing) return;
     const e = editing;
     editing = null;
     let t = ed.value.replace(/\s+$/, '');
-    if (mode === 'math' && !isRtl(t) && t !== (e.orig ? e.orig.t : '')) t = t.replace(/([0-9)=+\-*/×−(^]\s*)pi(?=\n|$)/g, '$1π');   // "2pi" at a line end
+    if (mode === 'math' && !isRtl(t) && t !== (e.orig ? e.orig.t : '')) t = t.replace(PI_ENDS, '$1$2π');   // "2pi", "< pi", "0, pi" at a line end
     ed.hidden = true; edbar.hidden = true; edMove.hidden = true; edSize.hidden = true;
     ed.value = '';
     if (document.activeElement === ed) ed.blur();
     const items = P().items;
-    if (t) lastText = { page: cur, x: e.x, y: r1(e.y + t.split('\n').length * e.s * LH + e.s * 0.35) };
+    if (t) lastText = textAfter(e.x, r1(e.y + t.split('\n').length * e.s * LH + e.s * 0.35));
     if (e.orig) {
       if (!items.some((it) => it.id === e.orig.id)) { renderNow(); return; }
       if (!t) commit(items.filter((it) => it.id !== e.orig.id));
@@ -2897,29 +2947,55 @@
   // The same for the other buttons in the bottom corners (full screen, the Arabic page buttons). Pressing the
   // same button again within 3 s means the button: the dot that first press made goes again, and it works.
   let lastInkEnd = -1e9, guard = null;
+  // Within 2 s after writing, a press on a corner button (π, the Arabic page buttons, full screen) is writing:
+  // a letter's dot or stroke that lands there. Pressing the same button again a moment later (0.7 to 3 s after;
+  // a letter's dots come faster) with a plain tap does press it, and the stray dots it left go away again.
+  // A palm (a touch while the pen is writing) does nothing at all.
   function writingGuard(el, when) {
     el.addEventListener('pointerdown', (e) => {
       const now = performance.now();
-      if (guard && guard.el === el && now - guard.t < 3000) {
-        const g = guard, pg = P(), last = pg.items[pg.items.length - 1];
-        guard = null;
-        if (g.page === pg && last && last.k === 'ink' && last.id >= g.nid && pg.past.length) {
-          const q = bbox(last);
-          if (q[2] - q[0] < 16 && q[3] - q[1] < 16) { pg.items = pg.past.pop(); renderNow(); updateButtons(); scheduleSave(); }
-        }
-        return;                                          // the button's own click goes ahead
-      }
-      if (when() && now - lastInkEnd < 2000 && (tool === 'pen' || tool === 'eraser' || tool === 'hl')) {
-        e.preventDefault(); e.stopPropagation();
-        guard = { el, t: now, nid, page: P() };
-        boardDown(e);
-        const st = live.get(e.pointerId);
-        if (st) st.guarded = true;                       // this dot doesn't count as new writing
-      }
+      el._eat = false;
+      if (e.pointerType === 'touch' && (penIds.size || now - lastPenAt < 800)) { e.preventDefault(); e.stopPropagation(); el._eat = true; return; }
+      const chain = guard && guard.el === el && guard.page === P() && now - guard.t < 3000 ? guard : null;
+      if (!(when() && (tool === 'pen' || tool === 'eraser' || tool === 'hl') && (chain || now - lastInkEnd < 2000))) return;
+      e.preventDefault(); e.stopPropagation(); el._eat = true;
+      const retry = !!chain && now - chain.t >= 700;
+      if (chain) chain.t = now; else guard = { el, t: now, page: P(), dots: [] };
+      boardDown(e);
+      const st = live.get(e.pointerId);
+      if (st) { st.guarded = guard; st.retry = retry; st.btn = (e.target.closest && e.target.closest('button')) || el; }   // (doesn't count as new writing)
     }, true);
-    el.addEventListener('click', (e) => {
-      if (guard && guard.el === el && performance.now() - guard.t < 1500) { e.preventDefault(); e.stopImmediatePropagation(); }
+    el.addEventListener('click', (e) => {                 // the browser's own click after a guarded press (not ours: detail 0)
+      if (el._eat && e.detail > 0) { el._eat = false; e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+  }
+  function guardEnd(s, it) {                             // a guarded press ended: writing, or the second tap
+    const g = s.guarded;
+    let far = s.far || 0;
+    if (s.p) for (let i = 2; i < s.p.length; i += 2) far = Math.max(far, Math.hypot(s.p[i] - s.p[0], s.p[i + 1] - s.p[1]));
+    if (far >= 8) return;                                // a stroke: it stays writing
+    if (s.retry && guard === g) {
+      guard = null;
+      const ids = new Set(g.dots);
+      if (it) ids.add(it.id);
+      if (ids.size) dropItems(g.page, ids);
+      s.btn.click();
+      return;
+    }
+    if (it) g.dots.push(it.id);
+  }
+  // Take things off a page as if they had never been put there (no undo step left behind).
+  function dropItems(pg, ids) {
+    const f = (list) => (list.some((q) => ids.has(q.id)) ? list.filter((q) => !ids.has(q.id)) : list);
+    const same = (a, b) => a.length === b.length && a.every((q, i) => q === b[i]);
+    pg.items = f(pg.items);
+    const out = [];
+    for (const st of pg.past.map(f)) if (!(out.length && same(out[out.length - 1], st))) out.push(st);
+    while (out.length && same(out[out.length - 1], pg.items)) out.pop();
+    pg.past = out;
+    pg.future = pg.future.map(f);
+    ids.forEach((id) => sel.delete(id));
+    if (pg === P()) { renderNow(); updateButtons(); scheduleSave(); }
   }
   writingGuard(moreBtn, () => mode === 'ar' && tray.hidden);
   writingGuard(fsBtn, () => true);
@@ -3046,6 +3122,7 @@
   function doSwitch(to) {
     if (to === mode) return;
     if (dlg) closeDialog();
+    boardTrash = null; gridChange = null;                 // Undo on the other board is only for its own work
     if (to === 'ar') { snapshot(true); mathGrid = grid; mathColor = color; }
     setMode(to);
     rememberMode();
@@ -3144,8 +3221,10 @@
   // A new page can be taken back with Undo while it is still empty (a stray tap must not "lose" the board).
   function newPageAfter() {
     finishText();
-    boardTrash = null;
-    pages.splice(cur + 1, 0, newPage());
+    const page = newPage();
+    if (boardTrash && boardTrash.fresh && boardTrash.fresh.has(P())) boardTrash.fresh.add(page);   // still among the lesson's pages
+    else boardTrash = null;
+    pages.splice(cur + 1, 0, page);
     goPage(cur + 1);
     pageAdded = { page: pages[cur] };
     updateButtons();
@@ -3326,23 +3405,33 @@
     }
     const mod = e.ctrlKey || e.metaKey;
     const k = (e.key || '').toLowerCase();
-    // A word typed straight on the board (two keys within 0.4 s) becomes text: whatever the first key did as
-    // a shortcut (tool, colour, new page, formula / graph window) is taken back first.
-    // Quick tool-letter sequences stay shortcuts: a tool letter then a digit = tool + colour; the same letter
-    // twice = that tool. F / G open their window and T the Text tool as always (outside the Text tool).
+    // Typing straight on the math board: keys that come within 0.4 s of each other are a typed word, and what
+    // the first keys did as shortcuts (tool, colour, new page, formula / graph window) is taken back first.
+    // So the shortcuts still work when pressed quickly:
+    // - a tool letter, then a colour (R 3) or a tool letter (P P, R O): both keys work as shortcuts; a third quick
+    //   key makes it a word after all ("a1 = 3", "area", "length");
+    // - F / G open their window and what is typed next goes into it, unless it starts a word ("find", "given", "f(x)");
+    // - T picks the Text tool and what is typed next is the text, unless it starts a word ("two", "tick").
     const typed = mode === 'math' && !mod && !e.altKey && !e.repeat && e.key.length === 1 && !editing;
-    if (typed && keyRun && performance.now() - keyRun.t <= keyRun.ms && (dlg ? dlg === keyRun.dlg : !typingIn(e.target)) &&
-        !(keyRun.kind === 'tool' && !keyRun.inText && (/^[0-9]$/.test(e.key) || e.key.toLowerCase() === keyRun.keys.toLowerCase()))) {
-      e.preventDefault();
-      const r = keyRun;
+    let combo = null;
+    if (typed && keyRun && performance.now() - keyRun.t <= 400 && (dlg ? dlg === keyRun.dlg : !typingIn(e.target))) {
+      const r = keyRun, c = e.key, first = r.keys.toLowerCase();
       keyRun = null;
-      takeBackKey(r);
-      const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
-      openEditor(null, spot.x, spot.y, r.keys + e.key);
-      return;
+      let word = true;
+      if (r.keys.length === 1 && !r.inText && KEYS[first] && (KEYS[c.toLowerCase()] || '123'.indexOf(c) >= 0)) { word = false; combo = r; }
+      else if (r.keys.length === 1 && r.dlg && !/^[aeioulr('’]$/i.test(c)) word = false;                     // F, then x^2 + 1
+      else if (r.keys.length === 1 && first === 't' && !r.inText && tool === 'text' && !/^[iuyw]$/.test(c)) word = false;   // T, then Find x
+      if (word) {
+        e.preventDefault();
+        takeBackKey(r);
+        const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
+        openEditor(null, spot.x, spot.y, r.keys + c);
+        return;
+      }
+      if (combo) { combo.keys += c; combo.t = performance.now(); }
     }
-    const run = typed && e.key !== ' ' && !dlg && !typingIn(e.target)
-      ? { keys: e.key, t: performance.now(), toolBefore: tool, selBefore: new Set(sel), colorBefore: color, pageBefore: cur, inText: tool === 'text', kind: 'plain', ms: 400 } : null;
+    const run = combo || (typed && e.key !== ' ' && !dlg && !typingIn(e.target)
+      ? { keys: e.key, t: performance.now(), toolBefore: tool, selBefore: new Set(sel), colorBefore: color, pageBefore: cur, inText: tool === 'text' } : null);
     if (!/^(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key)) keyRun = null;
     if (mod && !e.altKey && !e.shiftKey && k === 'p') { e.preventDefault(); if (!e.repeat && !printing) printAll(); return; }   // print = every page
     if (mod && !e.altKey && (k === 's' || k === 'o') && mode === 'math') {  // save / open a lesson, even while typing
@@ -3367,7 +3456,7 @@
       return;                                             // Ctrl+C / X / V arrive as copy / cut / paste
     }
     if (e.altKey) return;
-    if (tool === 'text' && !editing && e.key.length === 1) {
+    if (tool === 'text' && !editing && e.key.length === 1 && !combo) {
       // After Esc finished a text, the letter keys are shortcuts again (P = pen ...); any other key types.
       const isShortcut = mode === 'math' && (KEYS[k] || 'fgn123'.indexOf(k) >= 0);
       const asKey = textKeysOff && isShortcut;
@@ -3397,7 +3486,6 @@
     if (KEYS[k]) {
       e.preventDefault(); closeTray(); setTool(KEYS[k]);
       if (!hint(KEYS[k])) toast(TOOL_NAMES[KEYS[k]] + ' (' + k.toUpperCase() + ')', 1000);
-      if (run && !run.inText) { run.kind = 'tool'; run.ms = 250; }   // a word is typed fast; a deliberate next key comes later
       keyRun = run;
       return;
     }
@@ -3407,13 +3495,13 @@
       e.preventDefault();
       if (k === 'f') openFormula(null); else openGraph(null);
       if (dlg) dlg.key = k;
-      if (run && run.inText) { run.dlg = dlg; keyRun = run; }   // only right after a text: "factor ..." goes on typing
+      if (run) { run.dlg = dlg; keyRun = run; }            // "find x", "f(x) = ..." go on as a typed word
       return;
     }
     keyRun = run;                                         // any other key may start a word
   });
   function takeBackKey(r) {                              // undo what a first key did as a shortcut
-    if (r.dlg && dlg === r.dlg) closeDialog();
+    if (r.dlg && dlg === r.dlg) closeDialog(true);       // a draft that was in the window stays for next time
     if (r.page) {
       const i = pages.indexOf(r.page);
       if (i >= 0 && pages.length > 1 && !r.page.items.length && !r.page.past.length && !r.page.future.length) {
@@ -3597,6 +3685,7 @@
 
   let prevTimer = 0, prevSeq = 0;
   function showDialog(kind, edit) {
+    if (dlg) closeDialog(true);                           // the other window (or this one again): keep what was typed
     finishText(); closeTray(); cancelGesture();
     keyRun = null;
     dlg = { kind, edit: edit || null, c: edit && edit.c ? edit.c : color };
@@ -3625,7 +3714,8 @@
     dlgTitle.textContent = edit ? 'Edit formula' : 'Formula';
     fIn.value = edit ? edit.src : fDraft;
     fPrev.textContent = 'Preview';
-    fIn.focus(); fIn.select();
+    fIn.focus();
+    if (edit) fIn.select(); else fIn.setSelectionRange(fIn.value.length, fIn.value.length);   // a draft: go on typing
     if (fIn.value) previewFormula();
     loadMathJax().catch(() => { if (dlg && dlg.kind === 'formula') dErr.textContent = 'Formulas need an internet connection (they load a maths font the first time).'; });
   }
@@ -3682,7 +3772,7 @@
         const W = r1(r.w * k), H = r1(r.h * k);
         const spot = insertSpot(W, H);
         const it = { id: nid++, k: 'math', c: d.c, src, svg: r.svg, bw: r.w, bh: r.h, W, H, x: spot.x, y: spot.y };
-        lastText = { page: cur, x: it.x, y: r1(it.y + H + textSize('m') * 0.35) };   // typing next goes under it
+        lastText = textAfter(it.x, r1(it.y + H + textSize('m') * 0.35));   // typing next goes under it
         if (k < 1) it.fit = 1;
         color = d.c;
         sel = new Set([it.id]);
@@ -3714,7 +3804,8 @@
     gy0.value = rx ? rx[2] : edit && typeof edit.y0 === 'number' ? fmtNum(edit.y0) : '';
     gy1.value = rx ? rx[3] : edit && typeof edit.y1 === 'number' ? fmtNum(edit.y1) : '';
     if (!edit && gDraft) [gx0.value, gx1.value, gy0.value, gy1.value] = gDraft.r;
-    gIns[0].focus(); gIns[0].select();
+    gIns[0].focus();
+    if (edit) gIns[0].select(); else gIns[0].setSelectionRange(gIns[0].value.length, gIns[0].value.length);
     previewGraph();
   }
   const fmtNum = (v) => String(Math.round(v * 1e6) / 1e6);
@@ -3776,7 +3867,7 @@
     const W = Math.round(Math.min(rect.width * 0.42, 760)), H = Math.round(Math.min(W * 0.75, rect.height * 0.72));
     const spot = insertSpot(W, H);
     const it = Object.assign({ id: nid++, k: 'graph' }, spec, { W, H, x: spot.x, y: spot.y });
-    lastText = { page: cur, x: it.x, y: r1(it.y + H + textSize('m') * 0.35) };
+    lastText = textAfter(it.x, r1(it.y + H + textSize('m') * 0.35));
     sel = new Set([it.id]);
     commit(P().items.concat([it]));
     toast('Graph added. ' + (tool === 'select' ? 'Drag to move' : 'Drag ✥ in its bar to move it') + '; double-' + (lastPointer === 'touch' ? 'tap' : 'click') + ' to change it.', 3000);
