@@ -2543,7 +2543,7 @@
   //  laser pointer
   // ======================================================================
   const laser = { pts: [], dot: null };
-  const LASER_MS = 750;
+  const LASER_MS = 1875;                 // how long the laser trail stays (Enis: 2.5 times longer than 750 ms)
   function laserAdd(pt) {
     laser.pts.push(pt.x, pt.y, performance.now());
     laser.dot = pt;
