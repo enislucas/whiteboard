@@ -88,6 +88,8 @@
   .pen { width: calc(var(--u) * 3.8); height: 100%; }
   .pen svg { width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); transition: transform .12s; }
   .pen[aria-pressed="true"] svg { transform: translateY(calc(var(--u) * -0.18)); }
+  @keyframes penpulse { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
+  .pens.pulse .pen svg { animation: penpulse 0.6s ease-in-out 2; }
 
   /* ---------- board ---------- */
   /* overflow: clip, not hidden: a text box near the edge must never scroll the board */
@@ -119,6 +121,8 @@
   .pop button { min-width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); padding: 0 calc(var(--u) * 0.35); border-radius: calc(var(--u) * 0.45); color: var(--ink); font-weight: 700; }
   .pop button svg { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); }
   .pop button.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  .pop button.grip { background: var(--accent); color: #fff; cursor: move; touch-action: none; }
+  @media (hover: hover) { .pop button.grip:hover { background: #1d4fd8 !important; } }
   .pop .dotc i { display: block; width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%; background: var(--c); }
   .pop .dotc.on { background: transparent; box-shadow: none; }
   .pop .dotc.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
@@ -178,6 +182,7 @@
   .tb[aria-pressed="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   .tb:disabled { opacity: 0.3; cursor: default; }
   .tb.narrow { width: calc(var(--u) * 2.6); }
+  .tgap { display: inline-block; width: calc(var(--u) * 0.9); flex: none; }   /* keeps Delete page away from New page */
   .pageLbl { min-width: calc(var(--u) * 3.6); text-align: center; font-weight: 700; font-size: calc(var(--u) * 0.9); white-space: nowrap; }
 
   /* ---------- formula / graph window ---------- */
@@ -229,6 +234,9 @@
   #bar2 .tb { width: calc(var(--u) * 3.95); height: calc(var(--u) * 3.1); min-height: 34px; min-width: 44px; }
   #bar2 .tb span { font-size: max(9px, calc(var(--u) * 0.68)); }   /* readable on laptops too */
   #bar2 .tb.narrow { width: calc(var(--u) * 2.2); }
+  #bar2 .cpick { width: calc(var(--u) * 1.75); min-width: 24px; height: calc(var(--u) * 3.1); min-height: 34px; padding: 0; }
+  #bar2 .cpick i { display: block; width: calc(var(--u) * 1.15); height: calc(var(--u) * 1.15); min-width: 14px; min-height: 14px; border-radius: 50%; background: var(--c); }
+  #bar2 .cpick.on i { box-shadow: 0 0 0 2px #fbfaf7, 0 0 0 4px var(--accent); }
   #bar2 .gsep { width: 1px; align-self: stretch; background: var(--bar-line); margin: calc(var(--u) * 0.35) 0; }
   #bar2 .pageLbl { min-width: calc(var(--u) * 2.8); }
   .tb.wide { width: auto; flex-direction: row; gap: calc(var(--u) * 0.5); padding: 0 calc(var(--u) * 0.8); height: calc(var(--u) * 2.6); color: var(--accent); }
@@ -252,6 +260,15 @@
   .ask-btns .btn [lang="ar"] { font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; font-size: 1.1em; }
   .ask-btns .btn [lang="en"] { font-family: var(--font-en); opacity: 0.85; }
 
+  #printArea { display: none; }
+  @media print {
+    @page { size: landscape; margin: 8mm; }
+    html, body { height: auto !important; overflow: visible !important; position: static !important; display: block !important; background: #fff; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block !important; }
+    #printArea img { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; }
+    #printArea img:last-child { break-after: auto; page-break-after: auto; }
+  }
   #toast {
     position: fixed; z-index: 40; left: 50%; bottom: calc(var(--u) * 1.1 + env(safe-area-inset-bottom));
     transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
@@ -352,6 +369,7 @@
     <span class="vsep"></span>
   </div>
   <div id="selbar" class="pop" hidden>
+    <button type="button" class="grip" data-sb="grip" title="Drag to move it" aria-label="Move"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
     <button type="button" class="dotc" data-c="#16181d" title="Make black"><i style="--c:#16181d"></i></button>
     <button type="button" class="dotc" data-c="#16a34a" title="Make green"><i style="--c:#16a34a"></i></button>
     <button type="button" class="dotc" data-c="#dc2626" title="Make red"><i style="--c:#dc2626"></i></button>
@@ -360,6 +378,7 @@
     <button type="button" data-sb="dup" data-icon="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"></button>
     <button type="button" data-sb="front" data-icon="front" title="Bring to front" aria-label="Bring to front"></button>
     <button type="button" data-sb="back" data-icon="back" title="Send to back" aria-label="Send to back"></button>
+    <button type="button" data-sb="pin" data-icon="pinb" title="Pin as background: stays put while you write and select" aria-label="Pin"></button>
     <button type="button" data-sb="del" data-icon="del" title="Delete (Del)" aria-label="Delete"></button>
   </div>
 </main>
@@ -380,7 +399,7 @@
   </div>
   <div class="thead">Tools</div>
   <div class="trow">
-    <button class="tb" type="button" data-tool="select" data-icon="select" title="Select: drag a box around things, then drag them (V)"><span>Select</span></button>
+    <button class="tb" type="button" data-tool="select" data-icon="select" title="Select: drag a box around things, then drag them (V). Alt + drag = a box even over a picture"><span>Select</span></button>
     <button class="tb" type="button" data-tool="text" data-icon="text" title="Text: click and type (T)"><span>Text</span></button>
     <button class="tb" type="button" data-tool="hl" data-icon="hl" title="Highlighter (H)"><span>Highlight</span></button>
     <button class="tb" type="button" data-tool="laser" data-icon="laser" title="Laser pointer: hold the mouse button and move; the red trail fades (K)"><span>Laser</span></button>
@@ -392,10 +411,10 @@
   </div>
   <div class="thead">Shapes</div>
   <div class="trow">
-    <button class="tb" type="button" data-tool="rect" data-icon="rect" title="Rectangle / square (R). Shift = perfect square"><span>Rectangle</span></button>
-    <button class="tb" type="button" data-tool="ellipse" data-icon="ellipse" title="Ellipse / circle (O). Shift = perfect circle"><span>Ellipse</span></button>
-    <button class="tb" type="button" data-tool="line" data-icon="line" title="Straight line (L). Shift = snap the angle"><span>Line</span></button>
-    <button class="tb" type="button" data-tool="arrow" data-icon="arrow" title="Arrow (A). Shift = snap the angle"><span>Arrow</span></button>
+    <button class="tb" type="button" data-tool="rect" data-icon="rect" title="Rectangle / square (R). Close to square becomes a square; Alt = as drawn"><span>Rectangle</span></button>
+    <button class="tb" type="button" data-tool="ellipse" data-icon="ellipse" title="Ellipse / circle (O). Close to round becomes a circle; Alt = as drawn"><span>Ellipse</span></button>
+    <button class="tb" type="button" data-tool="line" data-icon="line" title="Straight line (L). Close to level, upright or 45 degrees snaps; Alt = as drawn"><span>Line</span></button>
+    <button class="tb" type="button" data-tool="arrow" data-icon="arrow" title="Arrow (A). Close to level, upright or 45 degrees snaps; Alt = as drawn"><span>Arrow</span></button>
   </div>
   <div class="thead">Math</div>
   <div class="trow">
@@ -409,15 +428,18 @@
     <button class="tb narrow" type="button" data-act="prev" data-icon="prev" title="Previous page (Page Up)" aria-label="Previous page"></button>
     <div class="pageLbl">1 / 1</div>
     <button class="tb narrow" type="button" data-act="next" data-icon="next" title="Next page (Page Down)" aria-label="Next page"></button>
-    <button class="tb" type="button" data-act="newpage" data-icon="newpage" title="Add an empty page after this one"><span>New page</span></button>
+    <button class="tb" type="button" data-act="newpage" data-icon="newpage" title="Add an empty page after this one (N)"><span>New page</span></button>
+    <button class="tb narrow" type="button" data-act="duppage" data-icon="duppage" title="Copy this page as a new page after it" aria-label="Duplicate page"></button>
+    <span class="tgap"></span>
     <button class="tb" type="button" data-act="delpage" data-icon="delpage" title="Delete this page (Undo right after brings it back)"><span>Delete page</span></button>
   </div>
   <div class="thead">Save</div>
   <div class="trow">
     <button class="tb" type="button" data-act="png" data-icon="png" title="Save this page as a picture (PNG)"><span>Save PNG</span></button>
-    <button class="tb" type="button" data-act="copy" data-icon="copy" title="Copy this page as a picture, to paste in a chat"><span>Copy</span></button>
+    <button class="tb" type="button" data-act="copy" data-icon="copy" title="Copy this page as a picture, to paste in a chat"><span>Copy page</span></button>
     <button class="tb" type="button" data-act="save" data-icon="save" title="Save all pages as a lesson file you can open again (Ctrl+S)"><span>Save lesson</span></button>
     <button class="tb" type="button" data-act="open" data-icon="open" title="Open a saved lesson file (Ctrl+O)"><span>Open lesson</span></button>
+    <button class="tb" type="button" data-act="pdf" data-icon="pdf" title="Save all pages as one PDF (choose &quot;Save as PDF&quot; in the print window)"><span>PDF</span></button>
   </div>
 </div>
 
@@ -434,7 +456,7 @@
     <div class="gfn"><i style="background:#16a34a"></i><span>y =</span><input data-g="2" type="text" spellcheck="false" autocomplete="off" placeholder="(optional)"></div>
     <div class="grange">x from <input id="gx0" type="text" value="-10"> to <input id="gx1" type="text" value="10"> &nbsp; y from <input id="gy0" type="text" placeholder="auto"> to <input id="gy1" type="text" placeholder="auto"></div>
     <canvas id="gPrev"></canvas>
-    <div class="hint">Leave the lines empty for blank axes. Write <code>x^2</code>, <code>sqrt(x)</code>, <code>sin(x)</code>, <code>|x|</code>, <code>ln(x)</code>, <code>e^x</code>, <code>1/x</code>, <code>pi</code>. With y on auto, both axes use the same scale.</div>
+    <div class="hint">Leave the lines empty for blank axes. Write <code>x^2</code>, <code>sqrt(x)</code>, <code>sin(x)</code>, <code>|x|</code>, <code>ln(x)</code>, <code>e^x</code>, <code>1/x</code>, <code>pi</code>. With y on auto the curves are fitted (same scale on both axes when they fit).</div>
   </div>
   <div id="dErr" class="err"></div>
   <div class="dlg-foot">
@@ -517,16 +539,19 @@
     prev: S('<path d="m14.5 18-6-6 6-6"/>'),
     next: S('<path d="m9.5 18 6-6-6-6"/>'),
     newpage: S('<path d="M6 3h8l4 4v14H6z"/><path d="M12 10.5v6.5M8.8 13.75h6.4"/>'),
+    pdf: S('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 18h3.5"/>'),
+    duppage: S('<path d="M8 6h7.5L19 9.5V21H8z"/><path d="M5 17.5V3h7"/><path d="M13.5 12v6M10.5 15h6"/>'),
     delpage: S('<path d="M6 3h8l4 4v14H6z"/><path d="M8.8 13.75h6.4"/>'),
     png: S('<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/>'),
     copy: S('<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/>'),
     save: S('<path d="M5 3.5h11l3.5 3.5v13.5H5z"/><path d="M8.5 3.5v5h7v-5M8.5 20.5v-6h8v6"/>'),
     open: S('<path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
-    dup: S('<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/>'),
+    dup: S('<rect x="3.5" y="3.5" width="11" height="11" rx="1.5"/><rect x="9.5" y="9.5" width="11" height="11" rx="1.5"/><path d="M15 12.5v5M12.5 15h5"/>'),
     front: S('<rect x="3.5" y="3.5" width="11" height="11" rx="1.5" stroke-dasharray="2.6 2.2"/><rect x="9.5" y="9.5" width="11" height="11" rx="1.5" fill="currentColor"/>'),
     back: S('<rect x="3.5" y="3.5" width="11" height="11" rx="1.5" fill="currentColor"/><rect x="9.5" y="9.5" width="11" height="11" rx="1.5" fill="#fff" stroke-dasharray="2.6 2.2"/>'),
     del: S('<path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/>'),
     edit: S('<path d="M4 20h4.5L19.5 9 15 4.5 4 15.5z"/><path d="m13 6.5 4.5 4.5"/>'),
+    pinb: S('<path d="M14.5 3.5l6 6-2.5 1-4.5 4.5.5 4-2 2-4-4-4.5 4.5M6.5 11l6.5 6.5M9 8.5l4.5-4.5 1-1"/>'),
     pin: S('<path d="M9 3h6l-1 6 3.5 3.5v1.5h-11V12.5L10 9z"/><path d="M12 14v7"/>'),
   };
 
@@ -558,12 +583,23 @@
 
   penBtns.forEach((b) => { b.innerHTML = PEN_SVG; });
   document.querySelectorAll('[data-icon]').forEach((b) => b.insertAdjacentHTML('afterbegin', ICONS[b.dataset.icon]));
-  // The math board's second bar holds the same buttons as the tray (copied once, groups split by a line).
+  // The math board's second bar holds the same buttons as the tray (copied once, groups split by a line),
+  // after three colour dots: the colour of the next pen stroke, shape or text, without leaving the tool.
+  const PICK_COLORS = ['#16181d', '#16a34a', '#dc2626'];
   (() => {
-    let first = true;
+    const picks = document.createElement('div');
+    picks.className = 'trow pickrow';
+    PICK_COLORS.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cpick'; b.dataset.pick = c;
+      b.title = 'Colour for the next pen, shape or text: ' + ['Black', 'Green', 'Red'][i] + ' (' + (i + 1) + ')';
+      b.setAttribute('aria-label', ['Black', 'Green', 'Red'][i]);
+      b.innerHTML = '<i style="--c:' + c + '"></i>';
+      picks.appendChild(b);
+    });
+    bar2.appendChild(picks);
     tray.querySelectorAll('.trow:not(.only-tray)').forEach((row) => {
-      if (!first) { const sep = document.createElement('div'); sep.className = 'gsep'; bar2.appendChild(sep); }
-      first = false;
+      const sep = document.createElement('div'); sep.className = 'gsep'; bar2.appendChild(sep);
       bar2.appendChild(row.cloneNode(true));
     });
   })();
@@ -618,8 +654,12 @@
   let eraseSession = null;
   let editing = null;                    // text being typed
   let dlg = null;                        // formula / graph window
-  let clip = null, clipTag = '', clipN = 0;
+  let clip = null, clipTag = '', clipCount = new Map();
+  let boardTrash = null;                 // the board a lesson replaced: Undo right after brings it back
+  let dirty = false;                     // changed since the last Save lesson (decides about keeping a copy)
   let hover = null, lastTap = null, lastText = null;
+  let lastPointer = 'mouse';             // mouse / pen / touch: the wording of the tips follows it
+  let lastPress = null;                  // where the board was last pressed (new things go near it)
   let pageTrash = null;                  // the page just deleted: Undo right after brings it back
   let pageAdded = null;                  // the page just added: Undo right after (while it is empty) takes it away
   let lastNudge = null;                  // arrow-key moves in a row merge into one undo step
@@ -1052,15 +1092,41 @@
     if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s.replace('-', '−');
   }
+  // y on auto: fit the curves (same scale on both axes when they fit), instead of always centring on 0.
+  const gvCache = new WeakMap();
   function graphView(it) {
+    const cached = gvCache.get(it);
+    if (cached) return cached;
     const xa = it.x0, xb = it.x1;
     let ya = it.y0, yb = it.y1;
-    const manual = typeof ya === 'number' && typeof yb === 'number' && yb > ya;
+    let manual = typeof ya === 'number' && typeof yb === 'number' && yb > ya;
     if (!manual) {
-      const span = (xb - xa) * it.H / Math.max(1, it.W);
-      ya = -span / 2; yb = span / 2;
+      const S = (xb - xa) * it.H / Math.max(1, it.W);
+      ya = -S / 2; yb = S / 2;
+      const vals = [];
+      for (const q of it.f || []) {
+        const f = getFn(q.e);
+        if (!f) continue;
+        for (let i = 0; i <= 400; i++) {
+          let v; try { v = f(xa + (xb - xa) * i / 400); } catch (_) { v = NaN; }
+          if (isFinite(v) && Math.abs(v) < 1e6) vals.push(v);
+        }
+      }
+      if (vals.length) {
+        vals.sort((a, b) => a - b);
+        let lo = vals[Math.floor(vals.length * 0.05)], hi = vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.95))];
+        if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+        if (lo > 0 && lo < 0.5 * (hi - lo)) lo = 0;                 // keep the x-axis in view when it is close
+        if (hi < 0 && -hi < 0.5 * (hi - lo)) hi = 0;
+        const pd = 0.12 * (hi - lo); lo -= pd; hi += pd;
+        if (lo >= -S / 2 && hi <= S / 2) { /* fits the centred window */ }
+        else if (hi - lo <= S) { const m = (lo + hi) / 2; ya = m - S / 2; yb = m + S / 2; }
+        else { ya = lo; yb = hi; manual = true; }                    // too tall for equal scales: fit y on its own
+      }
     }
-    return { xa, xb, ya, yb, manual };
+    const v = { xa, xb, ya, yb, manual };
+    gvCache.set(it, v);
+    return v;
   }
   function drawGraph(g, it) {
     const x = it.x, y = it.y, W = it.W, H = it.H;
@@ -1188,7 +1254,7 @@
     live.forEach((s) => { if (s.erase) return; if (s.hl) anyHl = true; drawLiveStroke(lctx, s); });
     liveCanvas.classList.toggle('mult', anyHl);
     if (gesture && gesture.type === 'shape') {
-      lctx.save(); drawItem(lctx, makeShape(gesture.kind, gesture.start, gesture.cur, gesture.shift)); lctx.restore();
+      lctx.save(); drawItem(lctx, makeShape(gesture.kind, gesture.start, gesture.cur, gesture.shift, gesture.alt)); lctx.restore();
     }
   }
   function drawUi() {
@@ -1222,11 +1288,37 @@
       }
       const hs = handleSize();
       for (const h of handlesFor(info)) {
+        if (h.mv) {                          // the blue move handle (a circle with four little arrows)
+          const r = hs * 0.7;
+          uctx.fillStyle = ACCENT; uctx.beginPath(); uctx.arc(h.x, h.y, r, 0, Math.PI * 2); uctx.fill();
+          uctx.strokeStyle = '#fff'; uctx.lineWidth = Math.max(1.3, r * 0.16); uctx.lineCap = 'round'; uctx.lineJoin = 'round';
+          const a = r * 0.6, k = r * 0.22;
+          uctx.beginPath();
+          uctx.moveTo(h.x - a, h.y); uctx.lineTo(h.x + a, h.y); uctx.moveTo(h.x, h.y - a); uctx.lineTo(h.x, h.y + a);
+          uctx.moveTo(h.x - a + k, h.y - k); uctx.lineTo(h.x - a, h.y); uctx.lineTo(h.x - a + k, h.y + k);
+          uctx.moveTo(h.x + a - k, h.y - k); uctx.lineTo(h.x + a, h.y); uctx.lineTo(h.x + a - k, h.y + k);
+          uctx.moveTo(h.x - k, h.y - a + k); uctx.lineTo(h.x, h.y - a); uctx.lineTo(h.x + k, h.y - a + k);
+          uctx.moveTo(h.x - k, h.y + a - k); uctx.lineTo(h.x, h.y + a); uctx.lineTo(h.x + k, h.y + a - k);
+          uctx.stroke();
+          continue;
+        }
+        if (h.end && isShape(tool)) {        // in a shape tool a line's ends are just dots: pressing there starts the next line
+          uctx.fillStyle = ACCENT; uctx.beginPath(); uctx.arc(h.x, h.y, 3, 0, Math.PI * 2); uctx.fill();
+          continue;
+        }
         uctx.fillStyle = '#fff'; uctx.strokeStyle = ACCENT; uctx.lineWidth = 1.6;
         uctx.beginPath();
         if (h.end) uctx.arc(h.x, h.y, hs * 0.62, 0, Math.PI * 2);
         else uctx.rect(h.x - hs / 2, h.y - hs / 2, hs, hs);
         uctx.fill(); uctx.stroke();
+      }
+      if (info.list.some((it) => it.pin)) {  // a small pin mark on pinned pictures
+        for (const it of info.list) {
+          if (!it.pin) continue;
+          const q = bbox(it);
+          uctx.fillStyle = ACCENT; uctx.beginPath(); uctx.arc(q[2] - 10, q[1] + 10, 6, 0, Math.PI * 2); uctx.fill();
+          uctx.fillStyle = '#fff'; uctx.beginPath(); uctx.arc(q[2] - 10, q[1] + 10, 2.2, 0, Math.PI * 2); uctx.fill();
+        }
       }
     }
     drawLaser();
@@ -1311,7 +1403,8 @@
   //  history
   // ======================================================================
   function pushPast(pg) {
-    pageTrash = null; pageAdded = null;  // a new action: the page add / delete can no longer be undone
+    pageTrash = null; pageAdded = null; boardTrash = null;   // a new action: page add / delete / lesson can't be undone any more
+    dirty = true;
     pg.past.push(pg.items);
     if (pg.past.length > MAX_HISTORY) pg.past.shift();
     pg.future = [];
@@ -1333,7 +1426,16 @@
   function undo() {
     finishText(); cancelGesture(); abortErase();
     lastNudge = null;
-    if (pageAdded && pages[cur] === pageAdded.page && !P().items.length && !P().past.length && !P().future.length && pages.length > 1) {
+    if (boardTrash) {                        // right after "Replace" when opening a lesson
+      const t = boardTrash;
+      boardTrash = null;
+      pages.splice(0, pages.length, ...t.pages);
+      cur = clamp(t.cur, 0, pages.length - 1);
+      sel.clear(); renderNow(); updateButtons(); scheduleSave();
+      toast('The board from before the lesson is back.', 2200);
+      return;
+    }
+    if (pageAdded && pages[cur] === pageAdded.page && (pageAdded.dup || !P().items.length) && !P().past.length && !P().future.length && pages.length > 1) {
       pages.splice(cur, 1);
       pageAdded = null;
       goPage(Math.max(0, cur - 1));
@@ -1366,16 +1468,17 @@
     finishText(); cancelGesture(); abortErase();
     live.clear(); hideRing();
     lastText = null;
+    if (mode === 'ar' && grid !== 'off') setGrid('off');   // the professor's wipe always gives the plain board
     if (!P().items.length) { renderNow(); return; }      // already empty
     sel.clear();
     commit([]);
   }
   function updateButtons() {
-    undoBtn.disabled = P().past.length === 0 && !pageTrash && !(pageAdded && pages[cur] === pageAdded.page);
+    undoBtn.disabled = P().past.length === 0 && !pageTrash && !(pageAdded && pages[cur] === pageAdded.page) && !boardTrash;
     redoBtn.disabled = P().future.length === 0;
     all('.pageLbl').forEach((el) => { el.textContent = (cur + 1) + ' / ' + pages.length; });
     all('[data-act="prev"]').forEach((b) => { b.disabled = cur === 0; });
-    all('[data-act="next"]').forEach((b) => { b.disabled = cur === pages.length - 1; });
+    all('[data-act="next"]').forEach((b) => { b.disabled = cur === pages.length - 1 && !(mode === 'math' && bar2.contains(b)); });
     all('[data-act="delpage"]').forEach((b) => { b.disabled = pages.length < 2; });
   }
 
@@ -1397,7 +1500,10 @@
     if (run.length >= 4) pieces.push(run);
     return pieces.map((q) => Object.assign({}, it, { id: nid++, p: q }));
   }
-  function eraseSegment(items, a, b, R) {
+  // Ink is cut by the whole eraser ring. A shape, line, text or formula (whole items) is removed only when
+  // the eraser's CENTRE comes within T of it, and only if this eraser stroke may remove whole items
+  // (T = null: ink only, e.g. a stroke that started by rubbing out writing).
+  function eraseSegment(items, a, b, R, T, spareT) {
     const x0 = Math.min(a.x, b.x) - R, x1 = Math.max(a.x, b.x) + R;
     const y0 = Math.min(a.y, b.y) - R, y1 = Math.max(a.y, b.y) + R;
     let out = null;
@@ -1410,11 +1516,14 @@
         const r = R + it.w / 2;
         if (bb[2] >= x0 && bb[0] <= x1 && bb[3] >= y0 && bb[1] <= y1) rep = cutInk(it, a.x, a.y, b.x, b.y, r * r);
       }
-      else if (ERASE_WHOLE[it.k]) {
-        const bb = bbox(it);
-        if (bb[2] >= x0 && bb[0] <= x1 && bb[3] >= y0 && bb[1] <= y1 && eraserTouches(it, a, b, R) && !coveredByPicture(items, i, bb)) {
-          rep = [];
-          cutBox = cutBox ? [Math.min(cutBox[0], bb[0]), Math.min(cutBox[1], bb[1]), Math.max(cutBox[2], bb[2]), Math.max(cutBox[3], bb[3])] : bb.slice();
+      else if (ERASE_WHOLE[it.k] && (T != null || spareT != null)) {
+        const bb = bbox(it), t = T != null ? T : spareT;
+        if (bb[2] >= x0 && bb[0] <= x1 && bb[3] >= y0 && bb[1] <= y1 && eraserTouches(it, a, b, t) && !coveredByPicture(items, i, bb)) {
+          if (T == null) spared = true;      // crossed, but this stroke only rubs out writing
+          else {
+            rep = [];
+            cutBox = cutBox ? [Math.min(cutBox[0], bb[0]), Math.min(cutBox[1], bb[1]), Math.max(cutBox[2], bb[2]), Math.max(cutBox[3], bb[3])] : bb.slice();
+          }
         }
       }
       if (rep) { if (!out) out = items.slice(0, i); for (const r of rep) out.push(r); if (it.k === 'ink') cutW = Math.max(cutW, it.w); }
@@ -1424,6 +1533,7 @@
   }
   let cutW = 0;                            // thickest line the eraser cut (how much to repaint around it)
   let cutBox = null;                       // box of the shapes / texts the eraser removed whole
+  let spared = false, sparedTold = false;  // a writing-only eraser stroke crossed a shape (tell once)
   // The eraser removes a shape, line, arrow, text or formula whole when it touches it. Pictures and graphs
   // are kept (you write on them and erase your writing); Select + Delete or Clear board removes those.
   const ERASE_WHOLE = { rect: 1, ellipse: 1, line: 1, text: 1, math: 1 };
@@ -1472,10 +1582,18 @@
     endErase();
     hideRing();
   }
-  function eraseAt(a, b, R) {
-    const pg = P();
-    cutW = 0; cutBox = null;
-    const next = eraseSegment(pg.items, a, b, R);
+  // s = the eraser stroke. Its first contact decides what it may remove: it starts on writing -> it only
+  // rubs out writing (so rubbing an angle mark never deletes the triangle's side); it starts on a shape,
+  // line, text or formula -> it removes those whole (and still rubs out writing).
+  function eraseAt(a, b, s) {
+    const pg = P(), R = s.w / 2, T = Math.min(R, s.touch ? 12 : 8);
+    cutW = 0; cutBox = null; spared = false;
+    const next = eraseSegment(pg.items, a, b, R, s.mode === 'ink' ? null : T, T);
+    if (s.mode == null) { if (cutBox) s.mode = 'all'; else if (cutW > 0) s.mode = 'ink'; }
+    if (spared && s.mode === 'ink' && !sparedTold && mode === 'math') {
+      sparedTold = true;
+      toast('Rubbing out writing leaves shapes alone. To remove a shape, start rubbing on it.', 3500);
+    }
     if (next !== pg.items) {
       if (eraseSession && !eraseSession.pushed) { pushPast(pg); eraseSession.pushed = true; updateButtons(); }
       pg.items = next;
@@ -1584,7 +1702,7 @@
   function pickHandle(info, pt, type, shapeTool) {
     const h = handleAt(info, pt, type);
     if (!h) return null;
-    const onSquare = Math.hypot(h.x - pt.x, h.y - pt.y) <= handleSize() / 2 + (type === 'touch' ? 8 : 3);
+    const onSquare = Math.hypot(h.x - pt.x, h.y - pt.y) <= handleSize() * (h.mv ? 0.7 : 0.5) + (type === 'touch' ? 8 : type === 'pen' ? 6 : 3);
     if (shapeTool) {
       // only the handle square itself, clearly outside the drawn outline (a finger lands a few px off)
       const edge = info.list.reduce((m, it) => Math.max(m, (it.w || 0) / 2), 0) + (type === 'touch' ? 5 : 3);
@@ -1604,14 +1722,17 @@
   }
   const handleSize = () => Math.max(9, Math.round(uPx * 0.62));
   function handlesFor(info) {
+    const out = [];
+    const pinned = info.list.every((it) => it.pin);
+    if (pinned) return out;                                         // a pinned picture stays as it is
     if (info.isLine) {
       const it = info.single;
-      return [{ id: 'e1', end: 1, x: it.x1, y: it.y1 }, { id: 'e2', end: 2, x: it.x2, y: it.y2 }];
+      return out.concat([{ id: 'e1', end: 1, x: it.x1, y: it.y1 }, { id: 'e2', end: 2, x: it.x2, y: it.y2 }]);
     }
     const gq = info.geom;
-    if (gq[2] - gq[0] < 2 && gq[3] - gq[1] < 2) return [];          // a dot: nothing to resize, just move it
+    if (gq[2] - gq[0] < 2 && gq[3] - gq[1] < 2) return out;        // a dot: nothing to resize, just move it
     const b = padBox(info.box), mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
-    const hs = [{ id: 'nw', x: b[0], y: b[1] }, { id: 'ne', x: b[2], y: b[1] }, { id: 'se', x: b[2], y: b[3] }, { id: 'sw', x: b[0], y: b[3] }];
+    const hs = out.concat([{ id: 'nw', x: b[0], y: b[1] }, { id: 'ne', x: b[2], y: b[1] }, { id: 'se', x: b[2], y: b[3] }, { id: 'sw', x: b[0], y: b[3] }]);
     // side handles only when the box is big enough that they can't cover the thing itself
     if (!info.rigid) {
       const bw = b[2] - b[0], bh = b[3] - b[1];
@@ -1621,7 +1742,7 @@
     return hs;
   }
   function handleAt(info, pt, type) {
-    const r = type === 'touch' ? 22 : Math.max(10, handleSize() * 0.95);
+    const r = type === 'touch' ? 22 : type === 'pen' ? 16 : Math.max(10, handleSize() * 0.95);
     let best = null, bd = r * r;
     for (const h of handlesFor(info)) {
       const d = (h.x - pt.x) * (h.x - pt.x) + (h.y - pt.y) * (h.y - pt.y);
@@ -1674,7 +1795,8 @@
     const aw = Math.abs(gw), ah = Math.abs(gh), shorter = Math.min(aw, ah), longer = Math.max(aw, ah);
     if (id.length === 2) {
       const thin = shorter < 12 && !g.info.rigid;        // an underline, a fraction bar, a straight stroke
-      const uniform = !thin && (g.info.rigid || (g.info.keepAspect ? !shift : shift));
+      const sq = g.info.single && (g.info.single.k === 'rect' || g.info.single.k === 'ellipse') && Math.abs(g.info.single.W - g.info.single.H) < 1;
+      const uniform = !thin && (g.info.rigid || ((g.info.keepAspect || sq) ? !shift : shift));
       const L2 = gw * gw + gh * gh;
       if (thin) {                                        // only make it longer / shorter; keep its thickness
         if (aw >= ah) sx = fx(); else sy = fy();
@@ -1694,12 +1816,12 @@
     const s = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
     return { x: ox + L * Math.cos(s), y: oy + L * Math.sin(s) };
   }
-  function endPreview(g, pt, shift) {
+  function endPreview(g, pt, shift, alt) {
     const it0 = g.info.single;
     let x = pt.x, y = pt.y;
-    if (shift) {
+    if (shift || !alt) {
       const o = g.h.end === 1 ? { x: it0.x2, y: it0.y2 } : { x: it0.x1, y: it0.y1 };
-      const s = snapAngle(o.x, o.y, x, y); x = s.x; y = s.y;
+      const s = shift ? snapAngle(o.x, o.y, x, y) : snapNear45(o.x, o.y, x, y); x = s.x; y = s.y;
     }
     const o = g.h.end === 1 ? { x: it0.x2, y: it0.y2 } : { x: it0.x1, y: it0.y1 };
     if (Math.hypot(x - o.x, y - o.y) < 4) return;          // never shrink a line to nothing
@@ -1710,7 +1832,16 @@
   }
 
   // ----- shapes -----
-  function makeShape(kind, a, b, shift) {
+  // Without a key, a nearly level / upright / 45-degree line snaps to it, and a nearly square box or round
+  // ellipse becomes exactly square / round (a finger or pen has no Shift). Shift: 15-degree steps, always
+  // square. Alt: exactly as drawn.
+  function snapNear45(ox, oy, x, y) {
+    const a = Math.atan2(y - oy, x - ox), L = Math.hypot(x - ox, y - oy), q = Math.PI / 4;
+    const s = Math.round(a / q) * q;
+    if (Math.abs(a - s) > 4 * Math.PI / 180) return { x, y };
+    return { x: ox + L * Math.cos(s), y: oy + L * Math.sin(s) };
+  }
+  function makeShape(kind, a, b, shift, alt) {
     const w = r1(penWidth());
     let dx = b.x - a.x, dy = b.y - a.y;
     const tap = dx * dx + dy * dy < 36;
@@ -1719,10 +1850,13 @@
       let x2 = a.x + dx, y2 = a.y + dy;
       if (tap) { x2 = a.x + S0; y2 = a.y; }
       else if (shift) { const s = snapAngle(a.x, a.y, x2, y2); x2 = s.x; y2 = s.y; }
+      else if (!alt) { const s = snapNear45(a.x, a.y, x2, y2); x2 = s.x; y2 = s.y; }
       return { k: 'line', c: color, w, x1: r1(a.x), y1: r1(a.y), x2: r1(x2), y2: r1(y2), arr: kind === 'arrow' ? 1 : 0 };
     }
     if (tap) return { k: kind, c: color, w, x: r1(a.x - S0 / 2), y: r1(a.y - S0 / 2), W: S0, H: S0 };
-    if (shift) { const m = Math.max(Math.abs(dx), Math.abs(dy)); dx = (dx < 0 ? -1 : 1) * m; dy = (dy < 0 ? -1 : 1) * m; }
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (shift) { const m = Math.max(ax, ay); dx = (dx < 0 ? -1 : 1) * m; dy = (dy < 0 ? -1 : 1) * m; }
+    else if (!alt && Math.abs(ax - ay) <= 0.08 * Math.max(ax, ay)) { const m = (ax + ay) / 2; dx = (dx < 0 ? -1 : 1) * m; dy = (dy < 0 ? -1 : 1) * m; }
     return { k: kind, c: color, w, x: r1(Math.min(a.x, a.x + dx)), y: r1(Math.min(a.y, a.y + dy)), W: r1(Math.max(1, Math.abs(dx))), H: r1(Math.max(1, Math.abs(dy))) };
   }
 
@@ -1751,23 +1885,40 @@
     closeTray();
     if (dlg) closeDialog();
     finishText();
-    if (tool !== 'select') setTool('select');
     if (!sel.has(hit.id)) sel = new Set([hit.id]);
+    if (hit.pin) { renderNow(); return; }               // a pinned picture is only selected (to unpin it)
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     gesture = { type: 'move', start: pt, base: P().items, moved: false, collapse: null, id: e.pointerId };
     renderNow();
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button === 2) { rightSelect(e); return; }
+  canvas.addEventListener('pointerdown', boardDown);
+  function boardDown(e) {
+    if ((e.pointerType === 'mouse' || (e.pointerType === 'pen' && mode === 'math')) && e.button === 2) { rightSelect(e); return; }   // (pen side button = right button)
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    lastPointer = e.pointerType || 'mouse';
+    lastPress = { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), page: cur };
+    textKeysOff = false; keyRun = null;
     if (dlg) { closeDialog(); return; }          // that tap only closes the formula / graph window
     if (performance.now() - askClosedAt < 450 && Math.hypot(e.clientX - askClosedPt.x, e.clientY - askClosedPt.y) < 40) return;   // 2nd click of a double-click on Yes / No
     rect = board.getBoundingClientRect();
     const pt = pos(e);
     const stylusEraser = e.button === 5 || (e.pointerType === 'pen' && (e.buttons & 32) === 32);
     if (stylusEraser && gesture && gesture.preview) return;   // don't erase under something being dragged
+    if (sel.size && tool !== 'select' && !stylusEraser && !gesture) {
+      const info = selInfo();
+      const h = info && pickHandle(info, pt, e.pointerType, true);
+      if (h) {                               // the move handle, or a corner of what was just added
+        finishText();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        gesture = h.mv ? { type: 'move', start: pt, base: P().items, moved: false, dx: 0, dy: 0, collapse: null } : startResize(h, info, pt);
+        gesture.id = e.pointerId;
+        renderNow();
+        return;
+      }
+      if (!isShape(tool)) { sel.clear(); renderNow(); }   // a stroke elsewhere just writes
+    }
     if (tool === 'text' && !stylusEraser) { textDown(e, pt); return; }
     finishText();
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1778,7 +1929,7 @@
     else shapeDown(e, pt);
     if (gesture) gesture.id = e.pointerId;
     renderNow();
-  });
+  }
 
   canvas.addEventListener('pointermove', (e) => {
     const s = live.get(e.pointerId);
@@ -1825,10 +1976,10 @@
   // ----- pen, highlighter, eraser (several fingers at once) -----
   function startInk(e, pt, erasing) {
     if (erasing) {
-      const s = { erase: true, w: r1(eraserWidth()), last: pt };
+      const s = { erase: true, w: r1(eraserWidth()), last: pt, mode: null, touch: e.pointerType === 'touch' };
       live.set(e.pointerId, s);
       beginErase();
-      eraseAt(pt, pt, s.w / 2);
+      eraseAt(pt, pt, s);
       showRing(pt.x, pt.y, s.w);
       flushArea();
     } else {
@@ -1846,17 +1997,25 @@
   function eraseStep(s, pt) {
     const dx = pt.x - s.last.x, dy = pt.y - s.last.y;
     if (dx * dx + dy * dy < 0.64) return;
-    eraseAt(s.last, pt, s.w / 2);
+    eraseAt(s.last, pt, s);
     s.last = pt;
   }
   function endInk(e, s) {
     live.delete(e.pointerId);
     if (s.erase) {
+      lastInkEnd = performance.now();
       endErase();
       if (e.pointerType === 'touch' || tool !== 'eraser') hideRing();   // also after a stylus's eraser end
       flushArea();
       return;
     }
+    if (closeTapId === e.pointerId) {      // it closed the tray: a plain tap draws nothing
+      closeTapId = null;
+      let far = 0;
+      for (let i = 2; i < s.p.length; i += 2) far = Math.max(far, Math.hypot(s.p[i] - s.p[0], s.p[i + 1] - s.p[1]));
+      if (far < 10) { renderLive(); return; }
+    }
+    lastInkEnd = performance.now();
     const it = { id: nid++, k: 'ink', c: s.c, w: s.w, p: densify(s.p) };
     if (s.hl) it.hl = 1;
     const pg = P();
@@ -1890,6 +2049,11 @@
       if (editItem(hit, pt)) return;
     }
     lastTap = hit ? { id: hit.id, t: now, x: pt.x, y: pt.y } : null;
+    if (hit && hit.pin && !e.shiftKey) {               // a pinned picture never moves: a drag on it draws a selection box
+      gesture = { type: 'marquee', start: pt, cur: pt, add: false, prev: new Set(sel), cands: [], pinTap: hit.id, ptype: e.pointerType };
+      sel.clear();
+      return;
+    }
     if (hit && !sel.has(hit.id)) {                    // something else, even inside the current box: take it
       if (e.shiftKey) sel.add(hit.id); else sel = new Set([hit.id]);
       move(null);
@@ -1900,7 +2064,7 @@
       move(sel.size > 1 ? hit.id : null);
       return;
     }
-    if (info && !info.isLine && inBox(padBox(info.box), pt, 2)) { move(null); return; }   // empty spot inside the box
+    if (info && !info.isLine && !info.list.every((it) => it.pin) && inBox(padBox(info.box), pt, 2)) { move(null); return; }   // empty spot inside the box
     gesture = { type: 'marquee', start: pt, cur: pt, add: e.shiftKey, prev: new Set(sel), cands: [] };
     if (!e.shiftKey) sel.clear();
   }
@@ -1912,8 +2076,9 @@
       const h = pickHandle(info, pt, e.pointerType, true);
       if (h) { gesture = startResize(h, info, pt); return; }
     }
+    const hadSel = sel.size > 0;
     sel.clear();
-    gesture = { type: 'shape', kind: tool, start: pt, cur: pt, shift: e.shiftKey };
+    gesture = { type: 'shape', kind: tool, start: pt, cur: pt, shift: e.shiftKey, alt: e.altKey, hadSel, ptype: e.pointerType };
   }
 
   // Things dragged to an edge keep at least 40px on the board, so they can't be lost off-screen.
@@ -1931,20 +2096,20 @@
         if (!g.box0) { const list = g.base.filter((it) => sel.has(it.id)); g.box0 = list.length ? unionBox(list) : [0, 0, 0, 0]; }
         [dx, dy] = keepOnBoard(g.box0, dx, dy);
         g.moved = true; g.dx = dx; g.dy = dy;
-        g.preview = g.base.map((it) => (sel.has(it.id) ? moveItem(it, dx, dy) : it));
+        g.preview = g.base.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
         requestRender();
         break;
       }
       case 'resize': resizePreview(g, pt, e.shiftKey); requestRender(); break;
-      case 'end': endPreview(g, pt, e.shiftKey); requestRender(); break;
+      case 'end': endPreview(g, pt, e.shiftKey, e.altKey); requestRender(); break;
       case 'marquee': {
         g.cur = pt;
         const r = normRect(g.start, pt);
-        g.cands = P().items.filter((it) => inRect(it, r));
+        g.cands = P().items.filter((it) => !it.pin && inRect(it, r));
         requestRender(false);
         break;
       }
-      case 'shape': g.cur = pt; g.shift = e.shiftKey; requestRender(false); break;
+      case 'shape': g.cur = pt; g.shift = e.shiftKey; g.alt = e.altKey; requestRender(false); break;
       case 'laser': laserAdd(pt); break;
       case 'textpress': {                  // Text tool: dragging a text moves it
         let dx = pt.x - g.start.x, dy = pt.y - g.start.y;
@@ -1974,7 +2139,7 @@
       }
       case 'move': {
         const dx = snapPx(g.dx || 0), dy = snapPx(g.dy || 0);     // one snapped distance for everything selected
-        if (g.moved && (dx || dy)) commit(g.base.map((it) => (sel.has(it.id) ? moveItem(it, dx, dy) : it)));
+        if (g.moved && (dx || dy)) commit(g.base.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it)));
         else { if (!g.moved && g.collapse != null && !e.shiftKey) sel = new Set([g.collapse]); renderNow(); }
         break;
       }
@@ -1991,13 +2156,22 @@
         break;
       }
       case 'marquee': {
-        const ids = P().items.filter((it) => inRect(it, normRect(g.start, g.cur))).map((it) => it.id);
+        if (g.pinTap != null && Math.hypot(g.cur.x - g.start.x, g.cur.y - g.start.y) < (g.ptype === 'touch' ? 10 : 6)) {
+          sel = new Set([g.pinTap]); renderNow(); break;   // a tap on a pinned picture selects it (to unpin it)
+        }
+        const ids = P().items.filter((it) => !it.pin && inRect(it, normRect(g.start, g.cur))).map((it) => it.id);
         sel = new Set(g.add ? Array.from(g.prev).concat(ids) : ids);
         renderNow();
         break;
       }
       case 'shape': {
-        const it = makeShape(g.kind, g.start, g.cur, g.shift);
+        const moved = Math.hypot(g.cur.x - g.start.x, g.cur.y - g.start.y);
+        if (moved < (g.ptype === 'touch' ? 10 : 6)) {          // a tap:
+          const hit = hitTest(P().items, g.start, tolFor(g.ptype));
+          if (hit) { sel = new Set([hit.id]); renderNow(); break; }   // on something: select it (bar + handles)
+          if (g.hadSel) { renderNow(); break; }                        // something was selected: just let go of it
+        }                                                              // else: the default-size shape
+        const it = makeShape(g.kind, g.start, g.cur, g.shift, g.alt);
         it.id = nid++;
         sel = new Set([it.id]);
         commit(P().items.concat([it]));
@@ -2070,11 +2244,16 @@
   // ======================================================================
   //  text
   // ======================================================================
-  function topTextAt(pt) {
-    const items = P().items;
+  function topTextAt(pt, type) {
+    const items = P().items, tol = tolFor(type || 'mouse');
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
-      if (it.k === 'text' && inBox(bbox(it), pt, 4)) return it;
+      if (it.k === 'text') {
+        const b = bbox(it), L = textLayout(it);
+        // one letter-width extra after the end of the lines (to the left for Arabic) continues that text
+        const x0 = b[0] - tol - (L.rtl ? it.s : 0), x1 = b[2] + tol + (L.rtl ? 0 : it.s);
+        if (pt.x >= x0 && pt.x <= x1 && pt.y >= b[1] - tol && pt.y <= b[3] + tol) return it;
+      }
       if ((it.k === 'img' || it.k === 'graph') && inBox(bbox(it), pt, 0)) return null;   // a picture on top: start a new label
     }
     return null;
@@ -2082,7 +2261,7 @@
   // Text tool: tap empty board = new text; tap a text = edit it (caret where you tapped); drag a text = move it.
   function textDown(e, pt) {
     finishText();
-    const hit = topTextAt(pt);
+    const hit = topTextAt(pt, e.pointerType);
     if (hit) {
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       gesture = { type: 'textpress', id: e.pointerId, item: hit, start: pt, base: P().items, moved: false, dx: 0, dy: 0 };
@@ -2113,6 +2292,7 @@
     return { x: Math.round(rect.width * 0.04), y: Math.round(rect.height * 0.05) };
   }
   function openEditor(orig, x, y, initial, caret) {
+    textKeysOff = false;
     const s = orig ? orig.s : textSize(textSizeKey);
     editing = {
       orig: orig || null,
@@ -2174,11 +2354,55 @@
     ed.style.top = editing.y + 'px';
     placeBars();
   }
-  ed.addEventListener('input', () => { if (editing) { editing.touched = true; editing.seq++; } sizeEditor(true); scheduleSave(); });
+  ed.addEventListener('input', (e) => {
+    if (editing) { editing.touched = true; editing.seq++; }
+    if (!converting && mode === 'math' && e.inputType === 'insertText' && e.data && e.data.length === 1) autoMath(e.data);
+    sizeEditor(true); scheduleSave();
+  });
+  // Math board: typed maths becomes real maths in a text box: x^2 -> x², x^(n+1) -> x⁽ⁿ⁺¹⁾, +- -> ±, <= -> ≤,
+  // != -> ≠, -> -> →, * -> ×, ' - ' -> ' − ', sqrt -> √, pi -> π. Ctrl+Z right after takes the change back.
+  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', '(': '⁽', ')': '⁾',
+    n: 'ⁿ', i: 'ⁱ', x: 'ˣ', y: 'ʸ', a: 'ᵃ', b: 'ᵇ', c: 'ᶜ', k: 'ᵏ', m: 'ᵐ', t: 'ᵗ' };
+  let converting = false;
+  function autoMath(ch) {
+    if (!editing || isRtl(ed.value)) return;
+    const pos = ed.selectionStart;
+    if (pos !== ed.selectionEnd) return;
+    const before = ed.value.slice(0, pos), prev = before.slice(-2, -1);
+    const swap = (n, str) => {
+      converting = true;
+      ed.setSelectionRange(pos - n, pos);
+      let ok = false;
+      try { ok = document.execCommand('insertText', false, str); } catch (_) { ok = false; }
+      if (!ok) ed.setRangeText(str, pos - n, pos, 'end');
+      converting = false;
+    };
+    if (editing.supP) {                      // inside x^( ... )
+      if (ch === ')') { editing.supP = false; editing.sup = false; swap(1, '⁾'); return; }
+      if (SUP[ch]) { swap(1, SUP[ch]); return; }
+      editing.supP = false; editing.sup = false;
+    }
+    if (prev === '^' && SUP[ch] && ch !== ')') {
+      swap(2, SUP[ch]);
+      editing.sup = /[0-9+-]/.test(ch); editing.supP = ch === '(';
+      return;
+    }
+    if (editing.sup) { if (/[0-9]/.test(ch)) { swap(1, SUP[ch]); return; } editing.sup = false; }
+    if (ch === ' ' && before.endsWith(' - ')) { swap(3, ' − '); return; }
+    if (ch === '-' && prev === '+') { swap(2, '±'); return; }
+    if (ch === '=' && prev === '<') { swap(2, '≤'); return; }
+    if (ch === '=' && prev === '>') { swap(2, '≥'); return; }
+    if (ch === '=' && prev === '!') { swap(2, '≠'); return; }
+    if (ch === '>' && prev === '-') { swap(2, '→'); return; }
+    if (ch === '*') { swap(1, '×'); return; }
+    if (ch === 't' && /(^|[^A-Za-z])sqrt$/.test(before)) { swap(4, '√'); return; }
+    if (!/[A-Za-z]/.test(ch) && /(^|[^A-Za-z])pi[^A-Za-z]$/.test(before)) { swap(3, 'π' + ch); return; }
+  }
   ed.addEventListener('keydown', (e) => {
     const isZ = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key || '').toLowerCase() === 'z';
     if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
       e.preventDefault(); e.stopPropagation(); finishText();
+      if (tool === 'text') textKeysOff = true;
     } else if (e.key === 'Tab') {
       e.preventDefault(); insertInEditor('    ');
     } else if (isZ && editing && editing.hist.length && editing.hist[editing.hist.length - 1].seq === editing.seq) {
@@ -2229,7 +2453,7 @@
     const b = e.target.closest('button');
     if (!b || !editing) return;
     if (b.dataset.ts) { textSizeKey = b.dataset.ts; editing.s = textSize(b.dataset.ts); styleEditor(); }
-    else if (b.dataset.ec) { editing.c = b.dataset.ec; color = b.dataset.ec; styleEditor(); }
+    else if (b.dataset.ec) { editing.c = b.dataset.ec; color = b.dataset.ec; styleEditor(); syncToolUI(); }
     else if (b.dataset.sym) insertInEditor(b.dataset.sym);
     ed.focus({ preventScroll: true });
   });
@@ -2317,9 +2541,9 @@
       place(edMove, mx, my);
       place(edSize, Math.min(rect.width - sw - 2, bl + w + 5 - sw / 2), Math.min(rect.height - sw - 2, editing.y + h + 5 - sw / 2));
     }
-    const info = (!editing && !gesture && (tool === 'select' || isShape(tool))) ? selInfo() : null;
+    const info = (!editing && !gesture) ? selInfo() : null;
     if (!info) { selbar.hidden = true; return; }
-    const full = tool === 'select';
+    const full = !isShape(tool);
     const anyColor = info.list.some(colorable);
     const shared = anyColor ? info.list.filter(colorable).map((it) => it.c) : [];
     const one = shared.length && shared.every((c) => c === shared[0]) ? shared[0] : null;
@@ -2330,6 +2554,15 @@
     selbar.querySelector('[data-sb="dup"]').hidden = !full;
     selbar.querySelector('[data-sb="front"]').hidden = !full;
     selbar.querySelector('[data-sb="back"]').hidden = !full;
+    selbar.querySelector('[data-sb="grip"]').hidden = tool === 'select' || info.list.every((it) => it.pin);   // in Select you drag the thing itself
+    const pinBtn = selbar.querySelector('[data-sb="pin"]');
+    const pinnable = full && info.list.every((it) => it.k === 'img' || it.k === 'graph');
+    pinBtn.hidden = !pinnable;
+    if (pinnable) {
+      const all1 = info.list.every((it) => it.pin);
+      pinBtn.classList.toggle('on', all1);
+      pinBtn.title = all1 ? 'Unpin: it can be moved and resized again' : 'Pin as background: stays put while you write and select';
+    }
     selbar.hidden = false;
     const b = padBox(info.box), bw = selbar.offsetWidth, bh = selbar.offsetHeight;
     let top = b[1] - bh - 14;
@@ -2337,7 +2570,16 @@
     if (top + bh > rect.height - 6) top = clamp(b[1] + 8, 6, Math.max(6, rect.height - bh - 6));
     place(selbar, clamp((b[0] + b[2]) / 2 - bw / 2, 6, Math.max(6, rect.width - bw - 6)), top);
   }
-  selbar.addEventListener('pointerdown', (e) => e.preventDefault());
+  selbar.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const g = e.target.closest('[data-sb="grip"]');
+    if (!g || !sel.size || gesture) return;
+    // dragging the grip moves the selection: the board takes over this pointer
+    rect = board.getBoundingClientRect();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    gesture = { type: 'move', start: pos(e), base: P().items, moved: false, dx: 0, dy: 0, collapse: null, id: e.pointerId };
+    renderNow();
+  });
   selbar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -2348,10 +2590,12 @@
       case 'front': reorder(true); break;
       case 'back': reorder(false); break;
       case 'del': deleteSel(); break;
+      case 'pin': togglePin(); break;
     }
   });
   function recolor(c) {
     color = c;
+    syncToolUI();
     let changed = false;
     const next = P().items.map((it) => {
       if (sel.has(it.id) && colorable(it) && it.c !== c) { changed = true; return Object.assign({}, it, { c }); }
@@ -2362,8 +2606,7 @@
   function duplicate() {
     if (!sel.size) return;
     const items = P().items;
-    const copies = items.filter((it) => sel.has(it.id)).map((it) => Object.assign(moveItem(it, 20, 20), { id: nid++ }));
-    if (tool !== 'select') setTool('select');
+    const copies = items.filter((it) => sel.has(it.id)).map((it) => { const o = Object.assign(moveItem(it, 20, 20), { id: nid++ }); delete o.pin; return o; });
     sel = new Set(copies.map((c) => c.id));
     commit(items.concat(copies));
   }
@@ -2381,7 +2624,7 @@
     commit(next);
   }
   function nudge(dx, dy) {                   // a run of arrow presses on the same selection is one undo step
-    const pg = P(), next = pg.items.map((it) => (sel.has(it.id) ? moveItem(it, dx, dy) : it));
+    const pg = P(), next = pg.items.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
     const now = performance.now(), key = Array.from(sel).join(',');
     if (lastNudge && lastNudge.items === pg.items && lastNudge.key === key && now - lastNudge.t < 1200) { pg.items = next; afterChange(); }
     else commit(next);
@@ -2390,8 +2633,22 @@
   function selectAll() {
     finishText();
     setTool('select');
-    sel = new Set(P().items.map((it) => it.id));
+    sel = new Set(P().items.filter((it) => !it.pin).map((it) => it.id));   // a pinned picture stays out
     renderNow();
+  }
+  function togglePin() {
+    const items = P().items, list = items.filter((it) => sel.has(it.id));
+    if (!list.length || !list.every((it) => it.k === 'img' || it.k === 'graph')) return;
+    const pinning = !list.every((it) => it.pin);
+    let next = items.map((it) => {
+      if (!sel.has(it.id)) return it;
+      const o = Object.assign({}, it);
+      if (pinning) o.pin = 1; else delete o.pin;
+      return o;
+    });
+    if (pinning) next = next.filter((it) => sel.has(it.id)).concat(next.filter((it) => !sel.has(it.id)));   // to the back
+    commit(next);
+    toast(pinning ? 'Pinned. To clear your notes but keep it: Select, drag a box over everything (or Ctrl+A), then Delete.' : 'Unpinned: it can be moved and resized again.', 3800);
   }
   function editItem(it, pt) {
     if (it.k === 'text') { openEditor(it, 0, 0, '', pt ? caretAt(it, pt) : null); return true; }
@@ -2407,7 +2664,8 @@
     if (!(t === 'text' && tool === 'text')) finishText();
     const prev = tool;
     tool = t;
-    if (!(t === 'select' && (prev === 'select' || isShape(prev)))) sel.clear();
+    textKeysOff = false; keyRun = null;
+    if (t !== 'select') sel.clear();          // Select keeps whatever was just added or grabbed
     gesture = null;
     if (t !== 'eraser') hideRing();
     if (t === 'pen' || t === 'eraser') toastEl.classList.remove('show');
@@ -2421,6 +2679,7 @@
     penBtns.forEach((b) => b.setAttribute('aria-pressed', String(tool === 'pen' && b.dataset.color === color)));
     eraserGroup.classList.toggle('on', tool === 'eraser');
     all('.tb[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+    all('.cpick').forEach((b) => b.classList.toggle('on', b.dataset.pick === color));
     // Arabic board: the π button turns blue while one of its tools is on (the math board shows tools in its own bar)
     moreBtn.classList.toggle('on', mode === 'ar' && (EXTRA.has(tool) || grid !== 'off'));
   }
@@ -2447,20 +2706,42 @@
   //  the small button and its tray
   // ======================================================================
   const HINTS = {
-    select: 'Drag a box around things to select them, then drag to move. Corners resize.',
+    select: 'Drag a box around things to select them, then drag to move. Corners resize. Alt + drag = a box even over a picture.',
     text: 'Click to type, or just start typing. Drag a text to move it, tap it to change it. While typing: blue handle = move, corner = size.',
-    rect: 'Drag to draw. Shift = square. Drag the handles to stretch it.',
-    ellipse: 'Drag to draw. Shift = circle. Drag the handles to stretch it.',
-    line: 'Drag to draw a line. Shift snaps the angle.',
-    arrow: 'Drag to draw an arrow. Shift snaps the angle.',
+    rect: 'Drag to draw. Nearly square becomes a square. Drag the handles to stretch it.',
+    ellipse: 'Drag to draw. Nearly round becomes a circle. Drag the handles to stretch it.',
+    line: 'Drag to draw a line. Nearly level or upright snaps straight.',
+    arrow: 'Drag to draw an arrow. Nearly level or upright snaps straight.',
     laser: 'Hold the mouse button and move to point. The red trail fades by itself.',
   };
   const hinted = new Set();
-  function hint(t) { if (HINTS[t] && !hinted.has(t)) { hinted.add(t); toast(HINTS[t], 3200); } }
+  function hint(t) {
+    if (mode === 'ar') {                     // a tray tool on the Arabic board: say (in Arabic) how to write again
+      if (EXTRA.has(t)) {
+        toast('أداة إضافية. للكتابة اضغط على أحد الأقلام.', 3200, 'ar');
+        const pens = document.querySelector('.pens');
+        pens.classList.remove('pulse'); void pens.offsetWidth; pens.classList.add('pulse');
+      }
+      return true;
+    }
+    if (HINTS[t] && !hinted.has(t)) { hinted.add(t); toast(HINTS[t], 3200); return true; }
+    return false;
+  }
 
   function openTray() { finishText(); tray.hidden = false; moreBtn.setAttribute('aria-expanded', 'true'); }
   function closeTray() { if (tray.hidden) return; tray.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
+  // Arabic lines end on the left: the dots of the last word often land on π. Right after writing,
+  // a press on π is writing, not the button.
+  let lastInkEnd = -1e9, moreSwallowedAt = -1e9;
+  moreBtn.addEventListener('pointerdown', (e) => {
+    if (mode === 'ar' && tray.hidden && performance.now() - lastInkEnd < 2000 && (tool === 'pen' || tool === 'eraser' || tool === 'hl')) {
+      e.preventDefault(); e.stopPropagation();
+      moreSwallowedAt = performance.now();
+      boardDown(e);
+    }
+  }, true);
   moreBtn.addEventListener('click', () => {
+    if (performance.now() - moreSwallowedAt < 1500) return;  // that press was writing
     if (mode === 'math') { askSwitch('ar'); return; }        // ع: back to the Arabic board
     if (tray.hidden) openTray(); else closeTray();            // π: the maths tools
   });
@@ -2521,59 +2802,92 @@
     snapBar();
     resize();
   }
-  let askTo = null, askOpenedAt = 0, askClosedAt = 0, askClosedPt = { x: -999, y: -999 };
-  function askSwitch(to) {
-    finishText(); closeTray(); cancelGesture();      // an open formula / graph window stays (it is only closed on Yes)
-    askTo = to;
-    askAr.textContent = to === 'math' ? 'هل تريد التبديل إلى سبورة الرياضيات؟' : 'هل تريد العودة إلى السبورة العربية؟';
-    askAr2.textContent = to === 'math' ? 'ستصبح الأزرار بالإنجليزية، ويبقى الرسم كما هو.' : 'يبقى الرسم كما هو.';
-    askEn.textContent = to === 'math'
-      ? 'Switch to the math board? Everything turns English and all tools stay open in a second bar. Your drawing stays.'
-      : 'Switch back to the Arabic board? Your drawing stays.';
+  // One question box for everything that needs a yes / no (Arabic lines are left out when empty).
+  // cfg: { ar, ar2, en, yes: {ar, en}, no: {ar, en}, onYes, onNo, onCancel }. Escape / a tap outside = cancel.
+  let askCfg = null, askOpenedAt = 0, askClosedAt = 0, askClosedPt = { x: -999, y: -999 };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function askLabel(b, l) { b.innerHTML = (l.ar ? '<span lang="ar">' + esc(l.ar) + '</span>' : '') + '<span lang="en">' + esc(l.en) + '</span>'; }
+  function ask(cfg) {
+    finishText(); closeTray(); cancelGesture();      // an open formula / graph window stays
+    askCfg = cfg;
+    askAr.textContent = cfg.ar || ''; askAr.hidden = !cfg.ar;
+    askAr2.textContent = cfg.ar2 || ''; askAr2.hidden = !cfg.ar2;
+    askEn.textContent = cfg.en || '';
+    askLabel(askYes, cfg.yes || { ar: 'نعم', en: 'Yes' });
+    askLabel(askNo, cfg.no || { ar: 'لا', en: 'No' });
     askEl.hidden = false;
     askOpenedAt = performance.now();
-    askNo.focus({ preventScroll: true });            // a stray Enter keeps the board as it is
+    askNo.focus({ preventScroll: true });            // a stray Enter takes the safe answer
   }
   function closeAsk(e) {
-    askEl.hidden = true; askTo = null; askClosedAt = performance.now();
+    askEl.hidden = true; askClosedAt = performance.now();
     askClosedPt = e && e.clientX != null ? { x: e.clientX, y: e.clientY } : { x: -999, y: -999 };
+    const cfg = askCfg; askCfg = null;
+    return cfg;
   }
-  askYes.addEventListener('click', (e) => {
-    const to = askTo;
-    closeAsk(e);
-    if (!to || to === mode) return;
+  askYes.addEventListener('click', (e) => { const cfg = closeAsk(e); if (cfg && cfg.onYes) cfg.onYes(); });
+  askNo.addEventListener('click', (e) => { const cfg = closeAsk(e); if (cfg && cfg.onNo) cfg.onNo(); });
+  function cancelAsk() { const cfg = closeAsk(); if (cfg && cfg.onCancel) cfg.onCancel(); }
+  askEl.addEventListener('pointerdown', (e) => {     // tap outside = cancel (but not the 2nd click of a double-click)
+    if (e.target !== askEl) return;
+    e.preventDefault();
+    if (performance.now() - askOpenedAt > 450) cancelAsk();
+  });
+  let mathGrid = null, mathColor = null;            // the math board's paper and colour, kept while on the Arabic board
+  function askSwitch(to) {
+    ask(to === 'math' ? {
+      ar: 'هل تريد التبديل إلى سبورة الرياضيات؟', ar2: 'ستصبح الأزرار بالإنجليزية، ويبقى الرسم كما هو.',
+      en: 'Switch to the math board? Everything turns English and all tools stay open in a second bar. Your drawing stays.',
+      onYes: () => doSwitch('math'),
+    } : {
+      ar: 'هل تريد العودة إلى السبورة العربية؟', ar2: 'يبقى الرسم كما هو.',
+      en: 'Switch back to the Arabic board? Your drawing stays.',
+      onYes: () => doSwitch('ar'),
+    });
+  }
+  function doSwitch(to) {
+    if (to === mode) return;
     if (dlg) closeDialog();
+    if (to === 'ar') { mathGrid = grid; mathColor = color; }
     setMode(to);
     rememberMode();
     if (to === 'math') {
+      if (mathGrid) setGrid(mathGrid);
+      if (mathColor) { color = mathColor; syncToolUI(); }
       const low = P().items.some((it) => bbox(it)[3] > rect.height + 2);
       toast(low ? 'Math board. Some writing near the bottom is hidden by the taller bar: it shows again on the Arabic board, and in Save PNG.'
         : 'Math board. The ع button (bottom-left) goes back to the Arabic board.', 4000);
+      offerSnapshot();
     } else {
-      if (grid !== 'off') setGrid('off');            // the professor's board never shows grid paper
-      if (pages.length > 1) toast('صفحة ' + (cur + 1) + ' من ' + pages.length, 2500);
+      if (grid !== 'off') setGrid('off');            // the professor's board: plain white, black pen
+      color = '#16181d'; setTool('pen');
+      if (pages.length > 1) toast('صفحة ' + (cur + 1) + ' من ' + pages.length, 2500, 'ar');
     }
-  });
-  askNo.addEventListener('click', (e) => closeAsk(e));
-  askEl.addEventListener('pointerdown', (e) => {     // tap outside = No (but not the 2nd click of a double-click)
-    if (e.target !== askEl) return;
-    e.preventDefault();
-    if (performance.now() - askOpenedAt > 450) closeAsk();
-  });
+  }
   window.addEventListener('hashchange', () => {      // typing #math after the address
     if (location.hash === '#math' && mode !== 'math') { setMode('math'); rememberMode(); }
   });
+  let closeTapId = null;                 // the press that closed the tray: if it is only a tap, it draws nothing
   document.addEventListener('pointerdown', (e) => {
     if (!tray.hidden && !tray.contains(e.target) && !moreBtn.contains(e.target)) {
       closeTray();
-      if (e.target === canvas) { e.preventDefault(); e.stopPropagation(); }   // that tap only closes the tray
+      if (e.target === canvas) {
+        if (tool === 'pen' || tool === 'hl') closeTapId = e.pointerId;           // a stroke still writes
+        else { e.preventDefault(); e.stopPropagation(); }                         // that tap only closes the tray
+      }
     }
   }, true);
   tray.addEventListener('click', onToolButton);
   bar2.addEventListener('click', onToolButton);
+  function pickColor(c) {                 // the colour for what comes next; the tool stays
+    color = c;
+    if (editing) { editing.c = c; styleEditor(); }
+    syncToolUI();
+  }
   function onToolButton(e) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.pick) { pickColor(b.dataset.pick); return; }
     if (b.dataset.tool) { setTool(b.dataset.tool); closeTray(); hint(b.dataset.tool); return; }
     switch (b.dataset.act) {
       case 'tomath': askSwitch('math'); break;
@@ -2584,13 +2898,15 @@
       case 'squares': setGrid(grid === 'sq' ? 'off' : 'sq'); if (mode === 'ar') closeTray(); break;
       case 'dots': setGrid(grid === 'dot' ? 'off' : 'dot'); if (mode === 'ar') closeTray(); break;
       case 'prev': goPage(cur - 1); break;
-      case 'next': goPage(cur + 1); break;
+      case 'next': if (cur === pages.length - 1 && mode === 'math') newPageAfter(); else goPage(cur + 1); break;
       case 'newpage': newPageAfter(); break;
+      case 'duppage': duplicatePage(); break;
       case 'delpage': deletePage(); break;
       case 'png': closeTray(); savePng(); break;
       case 'copy': closeTray(); copyPng(); break;
       case 'save': closeTray(); saveLesson(); break;
       case 'open': closeTray(); fileLesson.click(); break;
+      case 'pdf': closeTray(); printAll(); break;
     }
   }
 
@@ -2613,7 +2929,7 @@
     cur = i;
     pageTrash = null; pageAdded = null;
     renderNow(); updateButtons(); scheduleSave();
-    toast(pageToast(), 1400);
+    toast(pageToast(), 1400, mode === 'ar' ? 'ar' : undefined);
   }
   // A new page can be taken back with Undo while it is still empty (a stray tap must not "lose" the board).
   function newPageAfter() {
@@ -2623,7 +2939,30 @@
     pageAdded = { page: pages[cur] };
     updateButtons();
   }
+  // A copy of this page (same places, new ids) after it; Undo right after takes it away again.
+  function duplicatePage() {
+    finishText(); cancelGesture(); abortErase();
+    const copy = { items: P().items.map((it) => Object.assign({}, it, { id: nid++ })), past: [], future: [] };
+    pages.splice(cur + 1, 0, copy);
+    goPage(cur + 1);
+    pageAdded = { page: copy, dup: true };
+    updateButtons();
+  }
   function deletePage() {
+    if (pages.length < 2) return;
+    const n = P().items.length;
+    if (n) {                                 // a page with things on it: ask first
+      ask({
+        ar: mode === 'ar' ? 'حذف هذه الصفحة؟' : '',
+        en: 'Delete page ' + (cur + 1) + '? It has ' + n + (n === 1 ? ' thing' : ' things') + ' on it.',
+        yes: { ar: mode === 'ar' ? 'حذف' : '', en: 'Delete' }, no: { ar: mode === 'ar' ? 'إبقاء' : '', en: 'Keep' },
+        onYes: doDeletePage,
+      });
+      return;
+    }
+    doDeletePage();
+  }
+  function doDeletePage() {
     if (pages.length < 2) return;
     finishText(); cancelGesture(); abortErase();
     const idx = cur;
@@ -2694,17 +3033,16 @@
       if (n === 1) { const c = at || { x: rect.width / 2, y: rect.height / 2 }; cx = c.x; cy = c.y; }
       else { cx = rect.width * 0.07 + cellW * (i % cols + 0.5); cy = rect.height * 0.07 + cellH * (Math.floor(i / cols) + 0.5); }
       let x = clamp(cx - W / 2, 0, Math.max(0, rect.width - W)), y = clamp(cy - H / 2, 0, Math.max(0, rect.height - H));
-      if (n === 1) { const s = freeSpot(x, y, W, H); x = s.x; y = s.y; }
+      if (n === 1) { const s = at ? freeSpot(x, y, W, H) : insertSpot(W, H); x = s.x; y = s.y; }
       return { id: nid++, k: 'img', src: id, x: snapPx(x), y: snapPx(y), W: r1(W), H: r1(H) };
     });
     // the same set chosen again: shift the whole layout so it doesn't hide exactly on the first one
     for (let k = 0; n > 1 && k < 20 && items.some((a) => P().items.some((b) => b.k === 'img' && Math.abs(b.x - a.x) < 4 && Math.abs(b.y - a.y) < 4)); k++) {
       items.forEach((a) => { a.x = snapPx(a.x + 24); a.y = snapPx(a.y + 24); });
     }
-    if (tool !== 'select') setTool('select');
     sel = new Set(items.map((it) => it.id));
     commit(P().items.concat(items));
-    let msg = n === 1 ? 'Picture added. Drag it to move, drag a corner to resize.' : n + ' pictures added.';
+    let msg = (n === 1 ? 'Picture added. ' : n + ' pictures added. ') + (tool === 'select' ? 'Drag to move, corners to resize.' : 'Write on it, or drag ✥ in its bar to move it' + (lastPointer === 'mouse' ? ' (or right-drag).' : '.'));
     if (loaded.length < list.length) msg += ' ' + (list.length - loaded.length) + ' could not be opened.';
     toast(msg, 2600);
   }
@@ -2748,9 +3086,12 @@
   // ======================================================================
   const typingIn = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
   const KEYS = { p: 'pen', e: 'eraser', v: 'select', t: 'text', h: 'hl', k: 'laser', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow' };
+  const TOOL_NAMES = { pen: 'Pen', eraser: 'Eraser', select: 'Select', text: 'Text', hl: 'Highlighter', laser: 'Laser', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
+  let textKeysOff = false;               // Esc just finished a text: letter keys are shortcuts again
+  let keyRun = null;                     // the first key of a possibly typed word
   document.addEventListener('keydown', (e) => {
     if (!askEl.hidden) {                                  // the "switch board?" question: only its buttons
-      if (e.key === 'Escape') { e.preventDefault(); closeAsk(); }
+      if (e.key === 'Escape') { e.preventDefault(); cancelAsk(); }
       else if (e.key === 'Tab') {                         // keep the keyboard inside the question
         e.preventDefault();
         (document.activeElement === askNo ? askYes : askNo).focus({ preventScroll: true });
@@ -2778,6 +3119,9 @@
       if (e.repeat && !mod && dlg.key === k) e.preventDefault();   // holding F / G doesn't type it into the window
       return;
     }
+    if (mode === 'math' && e.altKey && !mod && (e.key === '=' || e.code === 'Equal')) {   // Alt+= : Formula (as in Word), even while typing
+      e.preventDefault(); finishText(); openFormula(null); return;
+    }
     if (typingIn(e.target)) { if (mod && k === 'd') e.preventDefault(); return; }   // text boxes keep their own keys
     if (mod && !e.altKey) {
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
@@ -2788,10 +3132,31 @@
     }
     if (e.altKey) return;
     if (tool === 'text' && !editing && e.key.length === 1) {
-      e.preventDefault();
-      const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);   // never on top of the last text
-      openEditor(null, spot.x, spot.y, e.key);
-      return;
+      // After Esc finished a text, the letter keys are shortcuts again (P = pen ...); any other key types.
+      const isShortcut = mode === 'math' && (KEYS[k] || 'fgn123'.indexOf(k) >= 0);
+      const asKey = textKeysOff && isShortcut;
+      textKeysOff = false;
+      if (!asKey) {
+        e.preventDefault();
+        const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);   // never on top of the last text
+        openEditor(null, spot.x, spot.y, e.key);
+        return;
+      }
+    }
+    // A word typed outside the Text tool (two keys within 0.4 s) becomes text, instead of flipping tools.
+    if (mode === 'math' && e.key.length === 1 && !e.repeat && tool !== 'text' && !editing) {
+      const now = performance.now();
+      if (keyRun && now - keyRun.t <= 400) {
+        e.preventDefault();
+        const r = keyRun;
+        keyRun = null;
+        if (tool !== r.toolBefore) setTool(r.toolBefore);
+        sel = r.selBefore;
+        const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
+        openEditor(null, spot.x, spot.y, r.keys + e.key);
+        return;
+      }
+      keyRun = { keys: e.key, t: now, toolBefore: tool, selBefore: new Set(sel) };
     }
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel.size) { e.preventDefault(); deleteSel(); return; }
     if (e.key.indexOf('Arrow') === 0 && sel.size) {
@@ -2800,10 +3165,21 @@
       nudge(e.key === 'ArrowLeft' ? -s : e.key === 'ArrowRight' ? s : 0, e.key === 'ArrowUp' ? -s : e.key === 'ArrowDown' ? s : 0);
       return;
     }
-    if (e.key === 'PageDown') { e.preventDefault(); if (cur < pages.length - 1) goPage(cur + 1); return; }
+    if (e.key === 'PageDown') {                           // on the last page of the math board: a new page
+      e.preventDefault();
+      if (cur < pages.length - 1) goPage(cur + 1); else if (mode === 'math') newPageAfter();
+      return;
+    }
     if (e.key === 'PageUp') { e.preventDefault(); if (cur > 0) goPage(cur - 1); return; }
+    if (mode === 'math' && (e.key === 'Home' || e.key === 'End')) { e.preventDefault(); goPage(e.key === 'Home' ? 0 : pages.length - 1); return; }
     if (e.repeat || mode !== 'math') return;              // one-letter shortcuts only on the math board
-    if (KEYS[k]) { e.preventDefault(); closeTray(); setTool(KEYS[k]); hint(KEYS[k]); return; }
+    if (KEYS[k]) {
+      e.preventDefault(); closeTray(); setTool(KEYS[k]);
+      if (!hint(KEYS[k])) toast(TOOL_NAMES[KEYS[k]] + ' (' + k.toUpperCase() + ')', 1000);
+      return;
+    }
+    if (k === 'n') { e.preventDefault(); newPageAfter(); return; }
+    if (k === '1' || k === '2' || k === '3') { e.preventDefault(); pickColor(PICK_COLORS[+k - 1]); return; }
     if (k === 'f') { e.preventDefault(); openFormula(null); if (dlg) dlg.key = 'f'; return; }   // preventDefault: don't type the "f" into the window
     if (k === 'g') { e.preventDefault(); openGraph(null); if (dlg) dlg.key = 'g'; return; }
   });
@@ -2821,7 +3197,7 @@
   document.addEventListener('cut', (e) => {
     if (typingIn(e.target) || !sel.size || !e.clipboardData) return;
     copySel();
-    clipN = -1;                                           // the first paste after a cut goes back in the same place
+                                                          // (the first paste after a cut goes back in the same place)
     e.clipboardData.setData(CLIP_TYPE, clipTag);
     e.preventDefault();
     deleteSel();
@@ -2829,16 +3205,19 @@
   function copySel() {
     clip = P().items.filter((it) => sel.has(it.id));
     clipTag = '⁣board-copy-' + rid();
-    clipN = 0;
+    clipCount = new Map();
   }
   function pasteClip() {
     if (!clip || !clip.length) return;
-    if (clipN === -1 && clip.some((c) => P().items.some((it) => it.id === c.id))) clipN = 0;   // cut was undone: don't hide a copy on top
-    clipN++;
-    const copies = clip.filter((it) => it.k !== 'img' || imgs.has(it.src)).map((it) => Object.assign(moveItem(it, 18 * clipN, 18 * clipN), { id: nid++ }));
+    // On a page where the originals are, each paste steps 18px; elsewhere (another page, after a cut) the first
+    // paste lands exactly in place.
+    const here = clip.some((c) => P().items.some((it) => it.id === c.id));
+    const n = clipCount.get(cur) || 0;
+    clipCount.set(cur, n + 1);
+    const off = 18 * (here ? n + 1 : n);
+    const copies = clip.filter((it) => it.k !== 'img' || imgs.has(it.src)).map((it) => Object.assign(moveItem(it, off, off), { id: nid++ }));
     if (!copies.length) return;
     finishText();
-    if (tool !== 'select') setTool('select');
     sel = new Set(copies.map((c) => c.id));
     commit(P().items.concat(copies));
   }
@@ -2873,7 +3252,6 @@
       const s = textSize(textSizeKey), t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
       finishText();
       const it = { id: nid++, k: 'text', c: color, s, x: spot.x, y: spot.y, t: text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/\s+$/, '') };
-      if (tool !== 'select') setTool('select');
       sel = new Set([it.id]);
       commit(P().items.concat([it]));
     }
@@ -2913,23 +3291,33 @@
     ? 'Formulas need an internet connection (the maths font could not load).'
     : (err && err.message) || 'Could not read that formula.');
   // Don't land on top of something already there (same corner or same centre), and stay on the board.
+  // A spot for something W x H that overlaps nothing on the page (6px apart), as near the wanted spot as
+  // possible: the spot itself; under what it would cover; right of it; else the first free place from the
+  // top-left. If the page has no room, the wanted spot.
   function freeSpot(x, y, W, H) {
     W = W || 0; H = H || 0;
-    const items = P().items;
-    const taken = (px, py) => items.some((it) => {
-      const b = bbox(it);
-      return (Math.abs(b[0] - px) < 4 && Math.abs(b[1] - py) < 4) ||
-        (Math.abs((b[0] + b[2]) / 2 - (px + W / 2)) < 10 && Math.abs((b[1] + b[3]) / 2 - (py + H / 2)) < 10);
-    });
+    const boxes = P().items.map(bbox), pad = 6;
+    const cl = (px, py) => [clamp(px, 0, Math.max(0, rect.width - W)), clamp(py, 0, Math.max(0, rect.height - H))];
+    const hits = (px, py) => boxes.filter((b) => px - pad < b[2] && px + W + pad > b[0] && py - pad < b[3] && py + H + pad > b[1]);
     const fits = (px, py) => px >= 0 && py >= 0 && px + W <= rect.width + 0.5 && py + H <= rect.height + 0.5;
-    for (const step of [24, -24]) {
-      for (let n = 0; n < 30; n++) {
-        const px = x + n * step, py = y + n * step;
-        if (n > 0 && !fits(px, py)) break;
-        if (!taken(px, py)) return { x: r1(px), y: r1(py) };
-      }
+    const [ax, ay] = cl(x, y);
+    const hs = hits(ax, ay);
+    if (!hs.length) return { x: r1(ax), y: r1(ay) };
+    const below = Math.max(...hs.map((b) => b[3])) + pad + 2;
+    if (fits(ax, below) && !hits(ax, below).length) return { x: r1(ax), y: r1(below) };
+    const right = Math.max(...hs.map((b) => b[2])) + pad + 2;
+    if (fits(right, ay) && !hits(right, ay).length) return { x: r1(right), y: r1(ay) };
+    for (let yy = 8; yy + H <= rect.height; yy += 24) {
+      for (let xx = 8; xx + W <= rect.width; xx += 24) if (!hits(xx, yy).length) return { x: r1(xx), y: r1(yy) };
     }
-    return { x: r1(x), y: r1(y) };
+    return { x: r1(ax), y: r1(ay) };
+  }
+  // Where to put a new formula, graph or picture: under the last text / formula / graph on this page,
+  // else where the board was last pressed (in the last 2 minutes), else the middle.
+  function insertSpot(W, H) {
+    if (lastText && lastText.page === cur) return freeSpot(lastText.x, lastText.y, W, H);
+    if (lastPress && lastPress.page === cur && performance.now() - lastPress.t < 120000) return freeSpot(lastPress.x, lastPress.y, W, H);
+    return freeSpot(rect.width / 2 - W / 2, rect.height / 2 - H / 2, W, H);
   }
   async function renderFormula(src) {
     src = String(src).trim().replace(/^\$+|\$+$/g, '').trim();      // people paste $...$ from LaTeX
@@ -2958,6 +3346,7 @@
   let prevTimer = 0, prevSeq = 0;
   function showDialog(kind, edit) {
     finishText(); closeTray(); cancelGesture();
+    keyRun = null;
     dlg = { kind, edit: edit || null, c: edit && edit.c ? edit.c : color };
     dlgEl.hidden = false;
     fBox.hidden = kind !== 'formula';
@@ -3033,14 +3422,14 @@
         rect = board.getBoundingClientRect();
         const k = Math.min(1, (rect.width * 0.9) / r.w, (rect.height * 0.8) / r.h);   // a very wide formula is made to fit
         const W = r1(r.w * k), H = r1(r.h * k);
-        const spot = freeSpot(rect.width / 2 - W / 2, rect.height / 2 - H / 2, W, H);
+        const spot = insertSpot(W, H);
         const it = { id: nid++, k: 'math', c: d.c, src, svg: r.svg, bw: r.w, bh: r.h, W, H, x: spot.x, y: spot.y };
+        lastText = { page: cur, x: it.x, y: r1(it.y + H + textSize('m') * 0.35) };   // typing next goes under it
         if (k < 1) it.fit = 1;
         color = d.c;
-        if (tool !== 'select') setTool('select');
         sel = new Set([it.id]);
         commit(P().items.concat([it]));
-        toast('Formula added. Drag to move, corners to resize, double-click to edit.', 2800);
+        toast('Formula added. ' + (tool === 'select' ? 'Drag to move' : 'Drag ✥ in its bar to move it') + '; double-' + (lastPointer === 'touch' ? 'tap' : 'click') + ' to edit.', 3000);
       }
     } catch (err) {
       if (dlg === d) { dErr.textContent = formulaError(err); fIn.focus(); }
@@ -3125,12 +3514,12 @@
     }
     rect = board.getBoundingClientRect();
     const W = Math.round(Math.min(rect.width * 0.42, 760)), H = Math.round(Math.min(W * 0.75, rect.height * 0.72));
-    const spot = freeSpot(rect.width / 2 - W / 2, rect.height / 2 - H / 2, W, H);
+    const spot = insertSpot(W, H);
     const it = Object.assign({ id: nid++, k: 'graph' }, spec, { W, H, x: spot.x, y: spot.y });
-    if (tool !== 'select') setTool('select');
+    lastText = { page: cur, x: it.x, y: r1(it.y + H + textSize('m') * 0.35) };
     sel = new Set([it.id]);
     commit(P().items.concat([it]));
-    toast('Graph added. Drag to move, corners to resize, double-click to change it.', 2800);
+    toast('Graph added. ' + (tool === 'select' ? 'Drag to move' : 'Drag ✥ in its bar to move it') + '; double-' + (lastPointer === 'touch' ? 'tap' : 'click') + ' to change it.', 3000);
   }
 
   dOk.addEventListener('click', () => { if (!dlg) return; if (dlg.kind === 'formula') submitFormula(); else submitGraph(); });
@@ -3180,11 +3569,12 @@
     }
     g.restore();
   }
-  function exportCanvas() {
+  function exportCanvas(pageIndex) {
     finishText();
     rect = board.getBoundingClientRect();
+    const list = pages[pageIndex == null ? cur : pageIndex].items;
     let maxR = rect.width, maxB = rect.height;
-    for (const it of P().items) { const q = bbox(it); maxR = Math.max(maxR, q[2] + 12); maxB = Math.max(maxB, q[3] + 12); }
+    for (const it of list) { const q = bbox(it); maxR = Math.max(maxR, q[2] + 12); maxB = Math.max(maxB, q[3] + 12); }
     const w = Math.round(Math.min(maxR, rect.width * 1.5)), h = Math.round(Math.min(maxB, rect.height * 1.5)), sc = clamp(window.devicePixelRatio || 1, 1, 2);
     const c = document.createElement('canvas');
     c.width = Math.round(w * sc); c.height = Math.round(h * sc);
@@ -3192,11 +3582,37 @@
     g.scale(sc, sc);
     g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
     drawGridOn(g, w, h);
-    for (const it of P().items) { g.save(); drawItem(g, it); g.restore(); }
+    for (const it of list) { g.save(); drawItem(g, it); g.restore(); }
     return c;
   }
+  // The lesson's name for files: the first line of the top-most text on page 1 (else "lesson").
+  function lessonTitle() {
+    const texts = pages[0].items.filter((it) => it.k === 'text').sort((a, b) => a.y - b.y || a.x - b.x);
+    const t = texts.length ? texts[0].t.split('\n')[0] : '';
+    const clean = t.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+    return clean || 'lesson';
+  }
   function savePng() {
-    exportCanvas().toBlob((b) => { if (b) { download(b, 'math-board-' + stamp() + '.png'); toast('Saved as a picture (in Downloads).'); } }, 'image/png');
+    const name = lessonTitle() + ' ' + stamp() + (pages.length > 1 ? ' p' + (cur + 1) + 'of' + pages.length : '') + '.png';
+    exportCanvas().toBlob((b) => { if (b) { download(b, name); toast('Saved as a picture (in Downloads).'); } }, 'image/png');
+  }
+  // All pages as one PDF: each page as a picture in a print view; the browser's "Save as PDF" does the rest.
+  function printAll() {
+    finishText();
+    let area = $('printArea');
+    if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
+    area.textContent = '';
+    pages.forEach((pg, i) => {
+      const im = new Image();
+      im.src = exportCanvas(i).toDataURL('image/png');
+      im.alt = 'Page ' + (i + 1);
+      area.appendChild(im);
+    });
+    const title = document.title;
+    document.title = lessonTitle() + ' ' + stamp();   // the PDF's suggested name
+    const done = () => { area.textContent = ''; document.title = title; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(() => window.print(), 60);
   }
   async function copyPng() {
     const c = exportCanvas();
@@ -3216,8 +3632,9 @@
     list.forEach((items) => items.forEach((it) => { if (it.k === 'img') used.add(it.src); }));
     const images = {};
     for (const id of used) { const im = imgs.get(id); if (im) images[id] = await blobToDataURL(im.blob); }
-    const data = { app: 'math-board', v: 1, grid, pages: list, images };
-    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'lesson-' + stamp() + '.json');
+    const data = { app: 'math-board', v: 1, grid, pages: list, images, board: { w: Math.round(rect.width), h: Math.round(rect.height) } };
+    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), lessonTitle() + ' ' + stamp() + '.json');
+    dirty = false;
     toast('Lesson saved (' + pages.length + (pages.length === 1 ? ' page' : ' pages') + '). Open it again with Open lesson.', 3200);
     if (editing) ed.focus({ preventScroll: true });
   }
@@ -3261,14 +3678,48 @@
     });
     if (!fresh.length) { toast('That lesson has no pages.'); return; }
     finishText(); cancelGesture(); abortErase();
-    pageTrash = null;                    // Undo must not slot an old deleted page into the lesson
-    // replace the board only if it is truly unused (a cleared board can still be brought back with Undo)
-    if (pages.every((pg) => !pg.items.length && !pg.past.length && !pg.future.length)) { pages.splice(0, pages.length, ...fresh); cur = 0; }
-    else { pages.splice(cur + 1, 0, ...fresh); cur = cur + 1; }
-    if (['off', 'sq', 'dot'].indexOf(data.grid) >= 0) setGrid(data.grid);
-    sel.clear();
-    renderNow(); updateButtons(); scheduleSave();
-    toast('Lesson opened: ' + fresh.length + (fresh.length === 1 ? ' page.' : ' pages.') + ' Page ' + (cur + 1) + ' of ' + pages.length + '.', 3200);
+    const place = (how) => {
+      if (mode === 'ar') { setMode('math'); rememberMode(); }   // lessons belong to the math board
+      fitLesson(fresh, data.board);
+      pageTrash = null; pageAdded = null;
+      if (how === 'replace') {
+        boardTrash = { pages: pages.slice(), cur };              // Undo right after brings the old board back
+        pages.splice(0, pages.length, ...fresh); cur = 0;
+      } else { const start = pages.length; pages.push(...fresh); cur = start; }
+      if (['off', 'sq', 'dot'].indexOf(data.grid) >= 0) setGrid(data.grid);
+      sel.clear(); dirty = false;
+      renderNow(); updateButtons(); scheduleSave();
+      toast('Lesson opened: ' + fresh.length + (fresh.length === 1 ? ' page' : ' pages') + ' (page ' + (cur + 1) + ' of ' + pages.length + '). ع goes back to the Arabic board.', 3600);
+    };
+    if (pages.some((pg) => pg.items.length)) {
+      ask({
+        ar: mode === 'ar' ? 'فتح درس: استبدال السبورة أم إضافة صفحاته في النهاية؟' : '',
+        en: 'Open "' + file.name + '": replace the board, or add its pages at the end?',
+        yes: { en: 'Replace' }, no: { en: 'Add at the end' },
+        onYes: () => place('replace'), onNo: () => place('add'),
+      });
+    } else place('replace');
+  }
+  // A lesson made on another screen size is scaled to fit this board (and centred across).
+  function fitLesson(list, board0) {
+    rect = board.getBoundingClientRect();
+    let k = 1, dx = 0;
+    if (board0 && board0.w > 0 && board0.h > 0) {
+      k = Math.min(rect.width / board0.w, rect.height / board0.h);
+      dx = Math.max(0, (rect.width - board0.w * k) / 2);
+    } else {                                 // an older file: only shrink when something would be off the board
+      let mr = 0, mb = 0;
+      list.forEach((pg) => pg.items.forEach((it) => { const q = bbox(it); mr = Math.max(mr, q[2]); mb = Math.max(mb, q[3]); }));
+      if (mr > rect.width || mb > rect.height) k = Math.min(1, rect.width / mr, rect.height / mb);
+    }
+    if (Math.abs(k - 1) <= 0.02) return;
+    list.forEach((pg) => {
+      pg.items = pg.items.map((it) => {
+        let o = scaleItem(it, 0, 0, k, k);
+        if (o.k === 'rect' || o.k === 'ellipse' || o.k === 'line') o = Object.assign({}, o, { w: r1(clamp(o.w * k, 0.5, 60)) });
+        return dx ? moveItem(o, dx, 0) : o;
+      });
+    });
   }
 
   // Check anything read from storage or a file before using it.
@@ -3299,6 +3750,7 @@
       case 'img':
         if (!box() || typeof o.src !== 'string') return null;
         it = { k: 'img', src: o.src, x: o.x, y: o.y, W: o.W, H: o.H };
+        if (o.pin) it.pin = 1;
         break;
       case 'math':
         if (!box() || typeof o.svg !== 'string' || o.svg.indexOf('<svg') !== 0 || typeof o.src !== 'string') return null;
@@ -3311,6 +3763,7 @@
         const manual = num(o.y0) && num(o.y1) && o.y1 > o.y0;
         it = { k: 'graph', f, x0: o.x0, x1: o.x1, y0: manual ? o.y0 : null, y1: manual ? o.y1 : null, x: o.x, y: o.y, W: o.W, H: o.H };
         if (Array.isArray(o.rx) && o.rx.length === 4 && o.rx.every((s) => typeof s === 'string')) it.rx = o.rx.map((s) => s.slice(0, 40));
+        if (o.pin) it.pin = 1;
         break;
       }
       default: return null;
@@ -3356,8 +3809,13 @@
   async function cleanupStore() {
     const d = await db();
     if (!d) return;
-    const keep = new Set();
+    const keep = new Set(), dropSnap = new Set();
     pages.forEach((pg) => pg.items.forEach((it) => { if (it.k === 'img') keep.add(it.src); }));
+    const snaps = (await idbSnaps()).sort((a, b) => ((b.v && b.v.t) || 0) - ((a.v && a.v.t) || 0));
+    snaps.forEach((r, i) => {
+      const ok = i < 3 && r.v && r.v.t > Date.now() - 14 * 864e5;
+      if (ok) (r.v.imgs || []).forEach((id) => keep.add(id)); else if (r.key !== 'snap:' + tabId) dropSnap.add(r.key);
+    });
     const old = Date.now() - 30 * 864e5;              // pictures in use are re-stamped on every reload
     try {
       const q = d.transaction('kv', 'readwrite').objectStore('kv').openCursor();
@@ -3367,6 +3825,7 @@
         const key = String(c.key), v = c.value;
         const fresh = v && typeof v.t === 'number' && v.t > old;
         if (key.indexOf('img:') === 0 && !keep.has(key.slice(4)) && !fresh) c.delete();
+        else if (dropSnap.has(key)) c.delete();
         else if (key.indexOf('state:') === 0 && key !== 'state:' + tabId && !fresh) c.delete();
         c.continue();
       };
@@ -3378,8 +3837,58 @@
   try { tabId = sessionStorage.getItem('math-board-tab') || ''; if (!tabId) { tabId = rid(); sessionStorage.setItem('math-board-tab', tabId); } } catch (_) { tabId = rid(); }
   let saveTimer = 0;
   function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
+  // The math board also keeps its last state in this browser (IndexedDB), so a tab closed by mistake can be
+  // brought back in a new tab. (The Arabic board keeps its old rule: a new tab starts empty.)
+  let lastSnapAt = 0, snapTimer = 0;
+  function snapshot(force) {
+    if (mode !== 'math') return;
+    const total = pages.reduce((n, pg) => n + pg.items.length, 0);
+    if (!total) return;
+    const now = Date.now();
+    clearTimeout(snapTimer);
+    if (!force && now - lastSnapAt < 5000) { snapTimer = setTimeout(() => snapshot(true), 5000); return; }
+    lastSnapAt = now;
+    const list = pagesForSave(), used = new Set();
+    list.forEach((items) => items.forEach((it) => { if (it.k === 'img') used.add(it.src); }));
+    let json;
+    try { json = JSON.stringify({ v: 1, cur, grid, pages: list }); } catch (_) { return; }
+    idbPut('snap:' + tabId, { json, t: now, pages: pages.length, items: total, imgs: Array.from(used) });
+  }
+  async function idbSnaps() {
+    const d = await db();
+    if (!d) return [];
+    return new Promise((res) => {
+      const out = [];
+      try {
+        const q = d.transaction('kv', 'readonly').objectStore('kv').openCursor();
+        q.onsuccess = () => {
+          const c = q.result;
+          if (!c) { res(out); return; }
+          if (String(c.key).indexOf('snap:') === 0) out.push({ key: String(c.key), v: c.value });
+          c.continue();
+        };
+        q.onerror = () => res(out);
+      } catch (_) { res(out); }
+    });
+  }
+  async function offerSnapshot() {
+    if (mode !== 'math' || pages.some((pg) => pg.items.length)) return;
+    try { if (sessionStorage.getItem('snap-asked')) return; sessionStorage.setItem('snap-asked', '1'); } catch (_) { return; }
+    const snaps = (await idbSnaps()).filter((r) => r.key !== 'snap:' + tabId && r.v && r.v.items > 0 && typeof r.v.json === 'string');
+    snaps.sort((a, b) => b.v.t - a.v.t);
+    const best = snaps[0];
+    if (!best || mode !== 'math' || pages.some((pg) => pg.items.length) || !askEl.hidden || dlg || editing) return;
+    const d = new Date(best.v.t), z = (n) => String(n).padStart(2, '0');
+    const when = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+    ask({
+      en: 'Bring back your last math board from ' + when + ' (' + best.v.pages + (best.v.pages === 1 ? ' page' : ' pages') + ')?',
+      yes: { en: 'Bring back' }, no: { en: 'Start empty' },
+      onYes: () => { applyState(best.v.json); sel.clear(); renderNow(); updateButtons(); scheduleSave(); dirty = true; toast('Your last math board is back.'); },
+    });
+  }
   function save() {
     clearTimeout(saveTimer);
+    snapshot(false);
     const list = pagesForSave();                           // text still being typed is kept too
     let json;
     try { json = JSON.stringify({ v: 1, cur, grid, pages: list }); } catch (_) { return; }
@@ -3428,15 +3937,15 @@
       if (!a || a.t !== 's' || !Array.isArray(a.p) || a.p.length < 2 || a.p.length % 2 || !a.p.every(num) || !num(a.w)) continue;
       if (a.c) { items.push({ id: nid++, k: 'ink', c: String(a.c), w: a.w, p: densify(a.p) }); continue; }
       const p = a.p, R = a.w / 2;                          // an old eraser stroke: cut the lines along its path
-      if (p.length === 2) items = eraseSegment(items, { x: p[0], y: p[1] }, { x: p[0], y: p[1] }, R);
-      for (let i = 2; i < p.length; i += 2) items = eraseSegment(items, { x: p[i - 2], y: p[i - 1] }, { x: p[i], y: p[i + 1] }, R);
+      if (p.length === 2) items = eraseSegment(items, { x: p[0], y: p[1] }, { x: p[0], y: p[1] }, R, null);
+      for (let i = 2; i < p.length; i += 2) items = eraseSegment(items, { x: p[i - 2], y: p[i - 1] }, { x: p[i], y: p[i + 1] }, R, null);
     }
     pages[0] = withHistory(items);
     setTimeout(save, 0);
     try { sessionStorage.removeItem('sabbura-board-v1'); } catch (_) {}
   }
-  window.addEventListener('pagehide', save);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  window.addEventListener('pagehide', () => { save(); snapshot(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); snapshot(true); } });
 
   // ======================================================================
   //  fullscreen
@@ -3481,8 +3990,11 @@
   //  toast
   // ======================================================================
   let toastTimer = 0;
-  function toast(msg, ms) {
+  function toast(msg, ms, lang) {
+    if (mode === 'ar' && lang !== 'ar') return;      // the professor reads no English
     toastEl.textContent = msg;
+    toastEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    toastEl.style.fontFamily = lang === 'ar' ? '"Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif' : '';
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 2200);
@@ -3493,6 +4005,7 @@
   // ======================================================================
   restore();
   setMode(startMode());
+  if (mode === 'math') setTimeout(offerSnapshot, 700);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(board);
   window.addEventListener('resize', () => { snapBar(); resize(); });
   board.addEventListener('scroll', () => { board.scrollLeft = 0; board.scrollTop = 0; });
@@ -3511,6 +4024,7 @@
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
     evalExpr: (src, x) => { try { return { value: compileExpr(src)(x) }; } catch (err) { return { error: err.message }; } },
     points: (id) => { const it = P().items.find((q) => q.id === id); return it && it.p ? it.p.slice() : null; },
+    graphView: (id) => { const it = P().items.find((q) => q.id === id); return it && it.k === 'graph' ? graphView(it) : null; },
   };
 })();
 </script>
