@@ -162,6 +162,20 @@
   @media (hover: hover) { #more:hover { opacity: 1; } }   /* not on touch screens: π stays faint after a tap */
   #more.on { opacity: 1; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 
+  /* the Arabic board's pages: only shown when there is more than one */
+  #apg {
+    position: fixed; z-index: 21; display: flex; align-items: center; gap: calc(var(--u) * 0.15);
+    left: calc(var(--u) * 3.9 + env(safe-area-inset-left));
+    bottom: calc(var(--u) * 0.9 + env(safe-area-inset-bottom));
+    height: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 0.25);
+    color: var(--ink); background: rgba(245, 244, 240, 0.94); border: 1px solid var(--bar-line); border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+  }
+  #apg[hidden] { display: none; }
+  #apg button { width: calc(var(--u) * 1.9); height: calc(var(--u) * 1.9); border-radius: 50%; font-size: calc(var(--u) * 1.5); line-height: 1; color: var(--ink); background: transparent; }
+  #apg button:disabled { opacity: 0.25; }
+  #apg span { font-size: calc(var(--u) * 0.95); font-weight: 700; white-space: nowrap; padding: 0 calc(var(--u) * 0.15); }
   #tray {
     position: fixed; z-index: 20;
     left: calc(var(--u) * 0.9 + env(safe-area-inset-left));
@@ -232,6 +246,7 @@
   }
   #bar2 .trow { gap: calc(var(--u) * 0.05); }
   #bar2 .tb { width: calc(var(--u) * 3.95); height: calc(var(--u) * 3.1); min-height: 34px; min-width: 44px; }
+  #bar2 .tb:not(.narrow):not(.wide) { width: auto; min-width: max(44px, calc(var(--u) * 3.95)); padding-left: 3px; padding-right: 3px; }
   #bar2 .tb span { font-size: max(9px, calc(var(--u) * 0.68)); }   /* readable on laptops too */
   #bar2 .tb.narrow { width: calc(var(--u) * 2.2); }
   #bar2 .cpick { width: calc(var(--u) * 1.75); min-width: 24px; height: calc(var(--u) * 3.1); min-height: 34px; padding: 0; }
@@ -255,6 +270,9 @@
   .ask-ar { font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; font-weight: 700; font-size: calc(var(--u) * 1.5); line-height: 1.4; }
   .ask-ar2 { font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; font-weight: 600; font-size: calc(var(--u) * 1.1); color: var(--muted); margin-top: calc(var(--u) * -0.3); }
   .ask-en { font-family: var(--font-en); font-size: calc(var(--u) * 1); color: var(--muted); line-height: 1.45; }
+  .ask-more { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.35); }
+  .ask-more[hidden] { display: none; }
+  .ask-more .btn { height: calc(var(--u) * 2.3); font-size: calc(var(--u) * 0.9); font-weight: 600; background: #f3f4f6; color: var(--ink); }
   .ask-btns { display: flex; gap: calc(var(--u) * 0.6); justify-content: center; margin-top: calc(var(--u) * 0.4); }
   .ask-btns .btn { height: calc(var(--u) * 3); min-width: calc(var(--u) * 8); font-size: calc(var(--u) * 1.05); gap: calc(var(--u) * 0.6); }
   .ask-btns .btn [lang="ar"] { font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; font-size: 1.1em; }
@@ -266,8 +284,8 @@
     html, body { height: auto !important; overflow: visible !important; position: static !important; display: block !important; background: #fff; }
     body > *:not(#printArea) { display: none !important; }
     #printArea { display: block !important; }
-    #printArea img { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; }
-    #printArea img:last-child { break-after: auto; page-break-after: auto; }
+    #printArea img, #printArea canvas { display: block; width: 100% !important; height: auto !important; break-after: page; page-break-after: always; }
+    #printArea > :last-child { break-after: auto; page-break-after: auto; }
   }
   #toast {
     position: fixed; z-index: 40; left: 50%; bottom: calc(var(--u) * 1.1 + env(safe-area-inset-bottom));
@@ -392,6 +410,7 @@
 
 <!-- Arabic board: this small π button opens the maths tools. Math board: it shows ع and goes back to Arabic. -->
 <button id="more" type="button" aria-label="Math tools" aria-expanded="false" aria-controls="tray"></button>
+<div id="apg" dir="rtl" hidden><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><span id="apgLbl" lang="ar"></span><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
 <div id="tray" role="dialog" aria-label="Math tools" hidden>
   <div class="thead only-tray">Board</div>
   <div class="trow only-tray">
@@ -476,6 +495,7 @@
     <div id="askAr" class="ask-ar" lang="ar" dir="rtl"></div>
     <div id="askAr2" class="ask-ar2" lang="ar" dir="rtl"></div>
     <div id="askEn" class="ask-en" lang="en"></div>
+    <div id="askMore" class="ask-more" hidden></div>
     <div class="ask-btns">
       <button id="askNo" class="btn" type="button"><span lang="ar">لا</span><span lang="en">No</span></button>
       <button id="askYes" class="btn primary" type="button"><span lang="ar">نعم</span><span lang="en">Yes</span></button>
@@ -570,7 +590,8 @@
   const penBtns = Array.from(document.querySelectorAll('.pen'));
   const fsBtn = $('fs'), fsIcon = $('fsIcon'), fsLabel = $('fsLabel');
   const moreBtn = $('more'), tray = $('tray'), bar2 = $('bar2');
-  const askEl = $('ask'), askAr = $('askAr'), askAr2 = $('askAr2'), askEn = $('askEn'), askYes = $('askYes'), askNo = $('askNo');
+  const apg = $('apg'), apgLbl = $('apgLbl'), apgPrev = $('apgPrev'), apgNext = $('apgNext');
+  const askEl = $('ask'), askAr = $('askAr'), askAr2 = $('askAr2'), askEn = $('askEn'), askYes = $('askYes'), askNo = $('askNo'), askMore = $('askMore');
   const favicon = $('favicon');
   const all = (q) => Array.from(document.querySelectorAll(q));
   const ed = $('ed'), edbar = $('edbar'), selbar = $('selbar'), edMove = $('edMove'), edSize = $('edSize');
@@ -662,6 +683,7 @@
   let lastPress = null;                  // where the board was last pressed (new things go near it)
   let pageTrash = null;                  // the page just deleted: Undo right after brings it back
   let pageAdded = null;                  // the page just added: Undo right after (while it is empty) takes it away
+  let gridChange = null;                 // the paper (squares / dots) was just changed: Undo right after changes it back
   let lastNudge = null;                  // arrow-key moves in a row merge into one undo step
   let dpr = 1, uPx = 12;
   let rect = board.getBoundingClientRect();
@@ -1403,7 +1425,7 @@
   //  history
   // ======================================================================
   function pushPast(pg) {
-    pageTrash = null; pageAdded = null; boardTrash = null;   // a new action: page add / delete / lesson can't be undone any more
+    pageTrash = null; pageAdded = null; boardTrash = null; gridChange = null;   // a new action: page add / delete / lesson / paper can't be undone any more
     dirty = true;
     pg.past.push(pg.items);
     if (pg.past.length > MAX_HISTORY) pg.past.shift();
@@ -1426,6 +1448,12 @@
   function undo() {
     finishText(); cancelGesture(); abortErase();
     lastNudge = null;
+    if (gridChange && gridChange.page === P() && gridChange.items === P().items) {   // right after changing the paper
+      const g = gridChange.prev;
+      gridChange = null;
+      setGrid(g); updateButtons();
+      return;
+    }
     if (boardTrash) {                        // right after "Replace" when opening a lesson
       const t = boardTrash;
       boardTrash = null;
@@ -1474,7 +1502,13 @@
     commit([]);
   }
   function updateButtons() {
-    undoBtn.disabled = P().past.length === 0 && !pageTrash && !(pageAdded && pages[cur] === pageAdded.page) && !boardTrash;
+    undoBtn.disabled = P().past.length === 0 && !pageTrash && !(pageAdded && pages[cur] === pageAdded.page) && !boardTrash &&
+      !(gridChange && gridChange.page === P() && gridChange.items === P().items);
+    apg.hidden = !(mode === 'ar' && pages.length > 1);       // the Arabic board shows its pages only when there are several
+    if (!apg.hidden) {
+      apgLbl.textContent = 'صفحة ' + (cur + 1) + ' من ' + pages.length;
+      apgPrev.disabled = cur === 0; apgNext.disabled = cur === pages.length - 1;
+    }
     redoBtn.disabled = P().future.length === 0;
     all('.pageLbl').forEach((el) => { el.textContent = (cur + 1) + ' / ' + pages.length; });
     all('[data-act="prev"]').forEach((b) => { b.disabled = cur === 0; });
@@ -1547,6 +1581,16 @@
     }
     return false;
   }
+  function inkNear(items, a, b, r) {        // writing within r of the eraser's path (its centre line)
+    const x0 = Math.min(a.x, b.x) - r - 20, x1 = Math.max(a.x, b.x) + r + 20, y0 = Math.min(a.y, b.y) - r - 20, y1 = Math.max(a.y, b.y) + r + 20;
+    for (const it of items) {
+      if (it.k !== 'ink') continue;
+      const bb = bbox(it);
+      if (bb[2] < x0 || bb[0] > x1 || bb[3] < y0 || bb[1] > y1) continue;
+      if (eraserTouches(it, a, b, r)) return true;
+    }
+    return false;
+  }
   function eraserTouches(it, a, b, R) {
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(2, R * 0.5)));
     for (let i = 0; i <= n; i++) {
@@ -1582,14 +1626,20 @@
     endErase();
     hideRing();
   }
-  // s = the eraser stroke. Its first contact decides what it may remove: it starts on writing -> it only
-  // rubs out writing (so rubbing an angle mark never deletes the triangle's side); it starts on a shape,
-  // line, text or formula -> it removes those whole (and still rubs out writing).
+  // s = the eraser stroke. Where it starts decides what it may remove: pressed on writing (the ring touches
+  // it) -> it only rubs out writing, so rubbing an angle mark or a length tick never deletes the triangle's
+  // side. Otherwise the first thing the eraser's CENTRE passes over decides: writing -> writing only; a
+  // shape, line, text or formula -> those go whole too (and writing is still rubbed out by the ring).
   function eraseAt(a, b, s) {
     const pg = P(), R = s.w / 2, T = Math.min(R, s.touch ? 12 : 8);
     cutW = 0; cutBox = null; spared = false;
+    if (s.mode == null) {
+      const r = s.begun ? T : R;
+      s.begun = true;
+      if (inkNear(pg.items, a, b, r)) s.mode = 'ink';
+    }
     const next = eraseSegment(pg.items, a, b, R, s.mode === 'ink' ? null : T, T);
-    if (s.mode == null) { if (cutBox) s.mode = 'all'; else if (cutW > 0) s.mode = 'ink'; }
+    if (s.mode == null && cutBox) s.mode = 'all';
     if (spared && s.mode === 'ink' && !sparedTold && mode === 'math') {
       sparedTold = true;
       toast('Rubbing out writing leaves shapes alone. To remove a shape, start rubbing on it.', 3500);
@@ -1704,9 +1754,12 @@
     if (!h) return null;
     const onSquare = Math.hypot(h.x - pt.x, h.y - pt.y) <= handleSize() * (h.mv ? 0.7 : 0.5) + (type === 'touch' ? 8 : type === 'pen' ? 6 : 3);
     if (shapeTool) {
-      // only the handle square itself, clearly outside the drawn outline (a finger lands a few px off)
+      if (h.end) return null;
+      const half = Math.min(handleSize() / 2, PAD - 1);         // on the visible square: stretch
+      if (Math.abs(h.x - pt.x) <= half && Math.abs(h.y - pt.y) <= half) return h;
+      // around it: only clearly outside the drawn outline (a press at a corner starts the next shape)
       const edge = info.list.reduce((m, it) => Math.max(m, (it.w || 0) / 2), 0) + (type === 'touch' ? 5 : 3);
-      return !h.end && onSquare && !inBox(info.geom, pt, edge) ? h : null;
+      return onSquare && !inBox(info.geom, pt, edge) ? h : null;
     }
     if (onSquare) return h;
     for (const it of info.list) if (hitItem(it, pt.x, pt.y, 2)) return null;
@@ -1809,7 +1862,8 @@
     else sy = fy();
     g.sx = sx; g.sy = sy;
     g.scale = Math.max(sx, sy);
-    g.preview = g.base.map((it) => (sel.has(it.id) ? scaleItem(it, ax, ay, sx, sy) : it));
+    if (!g.ids) g.ids = movingIds(g.base);
+    g.preview = g.base.map((it) => (g.ids.has(it.id) ? scaleItem(it, ax, ay, sx, sy) : it));
   }
   function snapAngle(ox, oy, x, y) {
     const a = Math.atan2(y - oy, x - ox), L = Math.hypot(x - ox, y - oy);
@@ -1893,14 +1947,36 @@
   }
 
   canvas.addEventListener('pointerdown', boardDown);
+  // A hand resting on the screen while writing with a pen: touches are ignored while the pen is down or near
+  // (hovering, or lifted less than 0.8 s ago), and a touch that came first gives way when the pen lands.
+  const penIds = new Set();
+  let lastPenAt = -1e9;
+  function dropTouches() {
+    let n = 0;
+    live.forEach((st, id) => { if (st.touch && !st.erase) { live.delete(id); n++; } });
+    if (n) renderLive();
+    if (gesture && gesture.touch) cancelGesture();
+  }
+  const penGone = (e) => { if (e.pointerType === 'pen') { penIds.delete(e.pointerId); lastPenAt = performance.now(); } };
+  document.addEventListener('pointerup', penGone, true);
+  document.addEventListener('pointercancel', penGone, true);
+  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'pen') lastPenAt = performance.now(); }, true);
   function boardDown(e) {
+    if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800)) { e.preventDefault(); return; }
+    if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); dropTouches(); }
     if ((e.pointerType === 'mouse' || (e.pointerType === 'pen' && mode === 'math')) && e.button === 2) { rightSelect(e); return; }   // (pen side button = right button)
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     lastPointer = e.pointerType || 'mouse';
     lastPress = { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), page: cur };
     textKeysOff = false; keyRun = null;
-    if (dlg) { closeDialog(); return; }          // that tap only closes the formula / graph window
+    if (dlg) {                                   // that tap only closes the formula / graph window (what was typed is kept)
+      const kind = dlg.kind, edit = dlg.edit;
+      const had = kind === 'formula' ? !!fIn.value.trim() : gIns.some((inp) => inp.value.trim());
+      closeDialog();
+      if (had && !edit) toast((kind === 'formula' ? 'Formula' : 'Graph') + ' not added yet. Press ' + (kind === 'formula' ? 'Formula (F)' : 'Graph (G)') + ' again: what you typed is still there.', 3500);
+      return;
+    }
     if (performance.now() - askClosedAt < 450 && Math.hypot(e.clientX - askClosedPt.x, e.clientY - askClosedPt.y) < 40) return;   // 2nd click of a double-click on Yes / No
     rect = board.getBoundingClientRect();
     const pt = pos(e);
@@ -1913,7 +1989,7 @@
         finishText();
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         gesture = h.mv ? { type: 'move', start: pt, base: P().items, moved: false, dx: 0, dy: 0, collapse: null } : startResize(h, info, pt);
-        gesture.id = e.pointerId;
+        gesture.id = e.pointerId; gesture.touch = e.pointerType === 'touch';
         renderNow();
         return;
       }
@@ -1927,7 +2003,7 @@
     if (tool === 'select') selectDown(e, pt);
     else if (tool === 'laser') { gesture = { type: 'laser' }; laserAdd(pt); board.style.cursor = 'none'; }
     else shapeDown(e, pt);
-    if (gesture) gesture.id = e.pointerId;
+    if (gesture) { gesture.id = e.pointerId; gesture.touch = e.pointerType === 'touch'; }
     renderNow();
   }
 
@@ -1984,7 +2060,7 @@
       flushArea();
     } else {
       const hl = tool === 'hl';
-      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y] });
+      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y], touch: e.pointerType === 'touch' });
       requestRender(false);
     }
   }
@@ -2016,17 +2092,44 @@
       if (far < 10) { renderLive(); return; }
     }
     lastInkEnd = performance.now();
+    if (dotEdit(e, s)) return;
     const it = { id: nid++, k: 'ink', c: s.c, w: s.w, p: densify(s.p) };
     if (s.hl) it.hl = 1;
     const pg = P();
-    if (dirtyMain || (gesture && gesture.preview)) { commit(pg.items.concat([it])); return; }
+    if (dirtyMain || (gesture && gesture.preview)) { commit(pg.items.concat([it])); noteDot(); return; }
     // the usual case: the new line goes on top, so paint only it (fast even on a full board)
     pushPast(pg);
     pg.items = pg.items.concat([it]);
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawItem(ctx, it); ctx.restore();
     flushArea();
     updateButtons(); scheduleSave();
+    noteDot();
   }
+  // A double-click / double-tap with the pen (two dots) on a formula, graph or text opens it for editing,
+  // as in the Select tool; the two dots go away again.
+  let lastDot = null, dotHit = null;
+  function dotEdit(e, s) {
+    dotHit = null;
+    if (mode !== 'math' || s.hl) return false;
+    const p = s.p, lim = e.pointerType === 'mouse' ? 3 : 6;
+    for (let i = 2; i < p.length; i += 2) if (Math.hypot(p[i] - p[0], p[i + 1] - p[1]) > lim) return false;
+    const pt = { x: p[0], y: p[1] }, now = performance.now(), pg = P();
+    const hit = hitTest(pg.items.filter((q) => q.k === 'math' || q.k === 'graph' || q.k === 'text'), pt, tolFor(e.pointerType));
+    if (!hit) return false;
+    if (lastDot && lastDot.id === hit.id && lastDot.items === pg.items && lastDot.page === pg && now - lastDot.t < 450 &&
+        Math.hypot(pt.x - lastDot.x, pt.y - lastDot.y) < 14 && pg.past.length) {
+      lastDot = null;
+      pg.items = pg.past.pop();                          // the first dot goes again
+      sel.clear();
+      renderNow(); updateButtons(); scheduleSave();
+      const it = pg.items.find((q) => q.id === hit.id);
+      if (it) editItem(it, pt);
+      return true;
+    }
+    dotHit = { id: hit.id, t: now, x: pt.x, y: pt.y, page: pg };
+    return false;
+  }
+  function noteDot() { lastDot = dotHit ? Object.assign(dotHit, { items: P().items }) : null; dotHit = null; }
 
   // ----- select tool -----
   function selectDown(e, pt) {
@@ -2049,6 +2152,7 @@
       if (editItem(hit, pt)) return;
     }
     lastTap = hit ? { id: hit.id, t: now, x: pt.x, y: pt.y } : null;
+    if (hit && hit.pin && !e.shiftKey && info && !info.isLine && !info.list.every((it) => it.pin) && inBox(padBox(info.box), pt, 2)) { move(null); return; }   // inside the selection's box
     if (hit && hit.pin && !e.shiftKey) {               // a pinned picture never moves: a drag on it draws a selection box
       gesture = { type: 'marquee', start: pt, cur: pt, add: false, prev: new Set(sel), cands: [], pinTap: hit.id, ptype: e.pointerType };
       sel.clear();
@@ -2081,6 +2185,22 @@
     gesture = { type: 'shape', kind: tool, start: pt, cur: pt, shift: e.shiftKey, alt: e.altKey, hadSel, ptype: e.pointerType };
   }
 
+  // Writing on a picture or graph belongs to it: moving or resizing just that picture takes along what lies
+  // completely on it and above it (not pinned things).
+  function movingIds(base) {
+    const ids = new Set(sel);
+    if (sel.size !== 1) return ids;
+    const i = base.findIndex((it) => sel.has(it.id)), pic = base[i];
+    if (!pic || pic.pin || (pic.k !== 'img' && pic.k !== 'graph')) return ids;
+    const b = bbox(pic), t = 2;
+    for (let j = i + 1; j < base.length; j++) {
+      const o = base[j];
+      if (o.pin) continue;
+      const q = bbox(o);
+      if (q[0] >= b[0] - t && q[1] >= b[1] - t && q[2] <= b[2] + t && q[3] <= b[3] + t) ids.add(o.id);
+    }
+    return ids;
+  }
   // Things dragged to an edge keep at least 40px on the board, so they can't be lost off-screen.
   function keepOnBoard(b, dx, dy) {
     const m = 40;
@@ -2091,12 +2211,13 @@
     switch (g.type) {
       case 'move': {
         let dx = pt.x - g.start.x, dy = pt.y - g.start.y;
-        const slop = e.pointerType === 'touch' ? 8 : 3;
+        const slop = e.pointerType === 'mouse' ? 3 : 8;   // a pen or finger tap wobbles a few px
         if (!g.moved && dx * dx + dy * dy < slop * slop) return;
-        if (!g.box0) { const list = g.base.filter((it) => sel.has(it.id)); g.box0 = list.length ? unionBox(list) : [0, 0, 0, 0]; }
+        if (!g.ids) g.ids = movingIds(g.base);
+        if (!g.box0) { const list = g.base.filter((it) => g.ids.has(it.id)); g.box0 = list.length ? unionBox(list) : [0, 0, 0, 0]; }
         [dx, dy] = keepOnBoard(g.box0, dx, dy);
         g.moved = true; g.dx = dx; g.dy = dy;
-        g.preview = g.base.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
+        g.preview = g.base.map((it) => (g.ids.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
         requestRender();
         break;
       }
@@ -2139,14 +2260,14 @@
       }
       case 'move': {
         const dx = snapPx(g.dx || 0), dy = snapPx(g.dy || 0);     // one snapped distance for everything selected
-        if (g.moved && (dx || dy)) commit(g.base.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it)));
+        if (g.moved && (dx || dy)) commit(g.base.map((it) => ((g.ids || sel).has(it.id) && !it.pin ? moveItem(it, dx, dy) : it)));
         else { if (!g.moved && g.collapse != null && !e.shiftKey) sel = new Set([g.collapse]); renderNow(); }
         break;
       }
       case 'resize': {
         if (!g.preview || (Math.abs(g.sx - 1) < 1e-6 && Math.abs(g.sy - 1) < 1e-6)) { renderNow(); break; }   // back where it started
         let next = g.preview;
-        if (g.scale > 1.3) next = next.map((it) => (sel.has(it.id) && it.k === 'ink' && it.p.length > 2 ? Object.assign({}, it, { p: densify(it.p) }) : it));
+        if (g.scale > 1.3) next = next.map((it) => ((g.ids || sel).has(it.id) && it.k === 'ink' && it.p.length > 2 ? Object.assign({}, it, { p: densify(it.p) }) : it));
         commit(next);
         break;
       }
@@ -2405,6 +2526,15 @@
       if (tool === 'text') textKeysOff = true;
     } else if (e.key === 'Tab') {
       e.preventDefault(); insertInEditor('    ');
+    } else if (e.key === 'Enter' && mode === 'math' && editing && !isRtl(ed.value) && ed.selectionStart === ed.selectionEnd &&
+               /(^|[^A-Za-z])pi$/.test(ed.value.slice(0, ed.selectionStart))) {
+      const at = ed.selectionStart;                       // "2pi" + Enter -> "2π"
+      converting = true;
+      ed.setSelectionRange(at - 2, at);
+      let ok = false;
+      try { ok = document.execCommand('insertText', false, 'π'); } catch (_) { ok = false; }
+      if (!ok) ed.setRangeText('π', at - 2, at, 'end');
+      converting = false;
     } else if (isZ && editing && editing.hist.length && editing.hist[editing.hist.length - 1].seq === editing.seq) {
       // the last change was a move / resize with a handle: Ctrl+Z puts the box back
       e.preventDefault(); e.stopPropagation();
@@ -2431,7 +2561,8 @@
     if (!editing) return;
     const e = editing;
     editing = null;
-    const t = ed.value.replace(/\s+$/, '');
+    let t = ed.value.replace(/\s+$/, '');
+    if (mode === 'math' && !isRtl(t)) t = t.replace(/(^|[^A-Za-z])pi(?=\n|$)/g, '$1π');   // "2pi" at the end of a line
     ed.hidden = true; edbar.hidden = true; edMove.hidden = true; edSize.hidden = true;
     ed.value = '';
     if (document.activeElement === ed) ed.blur();
@@ -2624,7 +2755,7 @@
     commit(next);
   }
   function nudge(dx, dy) {                   // a run of arrow presses on the same selection is one undo step
-    const pg = P(), next = pg.items.map((it) => (sel.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
+    const pg = P(), ids = movingIds(pg.items), next = pg.items.map((it) => (ids.has(it.id) && !it.pin ? moveItem(it, dx, dy) : it));
     const now = performance.now(), key = Array.from(sel).join(',');
     if (lastNudge && lastNudge.items === pg.items && lastNudge.key === key && now - lastNudge.t < 1200) { pg.items = next; afterChange(); }
     else commit(next);
@@ -2740,6 +2871,27 @@
       boardDown(e);
     }
   }, true);
+  // The same for the other buttons in the bottom corners (full screen, the Arabic page buttons).
+  let guardAt = -1e9, guardEl = null;
+  function writingGuard(el, when) {
+    el.addEventListener('pointerdown', (e) => {
+      if (when() && performance.now() - lastInkEnd < 2000 && (tool === 'pen' || tool === 'eraser' || tool === 'hl')) {
+        e.preventDefault(); e.stopPropagation();
+        guardAt = performance.now(); guardEl = el;
+        boardDown(e);
+      }
+    }, true);
+    el.addEventListener('click', (e) => {
+      if (guardEl === el && performance.now() - guardAt < 1500) { e.preventDefault(); e.stopImmediatePropagation(); guardEl = null; }
+    }, true);
+  }
+  writingGuard(fsBtn, () => true);
+  writingGuard(apg, () => mode === 'ar');
+  apg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    goPage(cur + (b === apgNext ? 1 : -1));
+  });
   moreBtn.addEventListener('click', () => {
     if (performance.now() - moreSwallowedAt < 1500) return;  // that press was writing
     if (mode === 'math') { askSwitch('ar'); return; }        // ع: back to the Arabic board
@@ -2801,6 +2953,7 @@
     if (m === 'ar' && EXTRA.has(tool)) setTool('pen'); else syncToolUI();
     snapBar();
     resize();
+    updateButtons();
   }
   // One question box for everything that needs a yes / no (Arabic lines are left out when empty).
   // cfg: { ar, ar2, en, yes: {ar, en}, no: {ar, en}, onYes, onNo, onCancel }. Escape / a tap outside = cancel.
@@ -2815,6 +2968,15 @@
     askEn.textContent = cfg.en || '';
     askLabel(askYes, cfg.yes || { ar: 'نعم', en: 'Yes' });
     askLabel(askNo, cfg.no || { ar: 'لا', en: 'No' });
+    askMore.textContent = '';
+    askMore.hidden = !(cfg.choices && cfg.choices.length);
+    (cfg.choices || []).forEach((c) => {                // extra answers (e.g. an older copy of the board)
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn';
+      askLabel(b, c.label);
+      b.addEventListener('click', (ev) => { if (closeAsk(ev)) c.onPick(); });
+      askMore.appendChild(b);
+    });
     askEl.hidden = false;
     askOpenedAt = performance.now();
     askNo.focus({ preventScroll: true });            // a stray Enter takes the safe answer
@@ -2848,7 +3010,7 @@
   function doSwitch(to) {
     if (to === mode) return;
     if (dlg) closeDialog();
-    if (to === 'ar') { mathGrid = grid; mathColor = color; }
+    if (to === 'ar') { snapshot(true); mathGrid = grid; mathColor = color; }
     setMode(to);
     rememberMode();
     if (to === 'math') {
@@ -2857,7 +3019,7 @@
       const low = P().items.some((it) => bbox(it)[3] > rect.height + 2);
       toast(low ? 'Math board. Some writing near the bottom is hidden by the taller bar: it shows again on the Arabic board, and in Save PNG.'
         : 'Math board. The ع button (bottom-left) goes back to the Arabic board.', 4000);
-      offerSnapshot();
+      offerSnapshot(true);
     } else {
       if (grid !== 'off') setGrid('off');            // the professor's board: plain white, black pen
       color = '#16181d'; setTool('pen');
@@ -2895,8 +3057,8 @@
       case 'file': closeTray(); filePic.click(); break;
       case 'formula': closeTray(); openFormula(null); break;
       case 'graph': closeTray(); openGraph(null); break;
-      case 'squares': setGrid(grid === 'sq' ? 'off' : 'sq'); if (mode === 'ar') closeTray(); break;
-      case 'dots': setGrid(grid === 'dot' ? 'off' : 'dot'); if (mode === 'ar') closeTray(); break;
+      case 'squares': userGrid(grid === 'sq' ? 'off' : 'sq'); if (mode === 'ar') closeTray(); break;
+      case 'dots': userGrid(grid === 'dot' ? 'off' : 'dot'); if (mode === 'ar') closeTray(); break;
       case 'prev': goPage(cur - 1); break;
       case 'next': if (cur === pages.length - 1 && mode === 'math') newPageAfter(); else goPage(cur + 1); break;
       case 'newpage': newPageAfter(); break;
@@ -2910,6 +3072,13 @@
     }
   }
 
+  function userGrid(g) {                  // squares / dots chosen with a button: Undo right after takes it back
+    const prev = grid;
+    setGrid(g);
+    gridChange = { prev, page: P(), items: P().items };
+    updateButtons();
+    if (mode === 'ar' && g !== 'off') toast((g === 'sq' ? 'ورق مربعات.' : 'ورق نقاط.') + ' لإزالته اضغط تراجع.', 3000, 'ar');
+  }
   function setGrid(g) {
     grid = g;
     all('[data-act="squares"]').forEach((b) => b.setAttribute('aria-pressed', String(g === 'sq')));
@@ -2924,6 +3093,8 @@
   function goPage(i) {
     i = clamp(i, 0, pages.length - 1);
     finishText(); cancelGesture(); abortErase();
+    const last = pages[pages.length - 1];
+    if (i < cur && cur === pages.length - 1 && pages.length > 1 && !last.items.length && !last.past.length && !last.future.length) pages.pop();
     live.clear(); hideRing();
     sel.clear();
     cur = i;
@@ -2934,6 +3105,7 @@
   // A new page can be taken back with Undo while it is still empty (a stray tap must not "lose" the board).
   function newPageAfter() {
     finishText();
+    boardTrash = null;
     pages.splice(cur + 1, 0, newPage());
     goPage(cur + 1);
     pageAdded = { page: pages[cur] };
@@ -2942,6 +3114,7 @@
   // A copy of this page (same places, new ids) after it; Undo right after takes it away again.
   function duplicatePage() {
     finishText(); cancelGesture(); abortErase();
+    boardTrash = null;
     const copy = { items: P().items.map((it) => Object.assign({}, it, { id: nid++ })), past: [], future: [] };
     pages.splice(cur + 1, 0, copy);
     goPage(cur + 1);
@@ -2966,6 +3139,7 @@
     if (pages.length < 2) return;
     finishText(); cancelGesture(); abortErase();
     const idx = cur;
+    boardTrash = null;
     const gone = pages.splice(idx, 1)[0];
     cur = Math.min(idx, pages.length - 1);
     goPage(cur);
@@ -3037,7 +3211,7 @@
       return { id: nid++, k: 'img', src: id, x: snapPx(x), y: snapPx(y), W: r1(W), H: r1(H) };
     });
     // the same set chosen again: shift the whole layout so it doesn't hide exactly on the first one
-    for (let k = 0; n > 1 && k < 20 && items.some((a) => P().items.some((b) => b.k === 'img' && Math.abs(b.x - a.x) < 4 && Math.abs(b.y - a.y) < 4)); k++) {
+    for (let k = 0; k < 20 && items.some((a) => P().items.some((b) => b.k === 'img' && Math.abs(b.x - a.x) < 4 && Math.abs(b.y - a.y) < 4)); k++) {
       items.forEach((a) => { a.x = snapPx(a.x + 24); a.y = snapPx(a.y + 24); });
     }
     sel = new Set(items.map((it) => it.id));
@@ -3109,6 +3283,22 @@
     }
     const mod = e.ctrlKey || e.metaKey;
     const k = (e.key || '').toLowerCase();
+    // A word typed straight on the board (two keys within 0.4 s) becomes text: whatever the first key did as
+    // a shortcut (tool, colour, new page, formula / graph window) is taken back first.
+    const typed = mode === 'math' && !mod && !e.altKey && !e.repeat && e.key.length === 1 && !editing;
+    if (typed && keyRun && performance.now() - keyRun.t <= 400 && (dlg ? dlg === keyRun.dlg : !typingIn(e.target))) {
+      e.preventDefault();
+      const r = keyRun;
+      keyRun = null;
+      takeBackKey(r);
+      const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
+      openEditor(null, spot.x, spot.y, r.keys + e.key);
+      return;
+    }
+    const run = typed && e.key !== ' ' && !dlg && !typingIn(e.target)
+      ? { keys: e.key, t: performance.now(), toolBefore: tool, selBefore: new Set(sel), colorBefore: color, pageBefore: cur } : null;
+    if (!/^(Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key)) keyRun = null;
+    if (mod && !e.altKey && !e.shiftKey && k === 'p') { e.preventDefault(); printAll(); return; }   // print = every page
     if (mod && !e.altKey && (k === 's' || k === 'o') && mode === 'math') {  // save / open a lesson, even while typing
       e.preventDefault();
       if (k === 's') saveLesson(); else fileLesson.click();
@@ -3143,21 +3333,6 @@
         return;
       }
     }
-    // A word typed outside the Text tool (two keys within 0.4 s) becomes text, instead of flipping tools.
-    if (mode === 'math' && e.key.length === 1 && !e.repeat && tool !== 'text' && !editing) {
-      const now = performance.now();
-      if (keyRun && now - keyRun.t <= 400) {
-        e.preventDefault();
-        const r = keyRun;
-        keyRun = null;
-        if (tool !== r.toolBefore) setTool(r.toolBefore);
-        sel = r.selBefore;
-        const t0 = textSpot(), spot = freeSpot(t0.x, t0.y);
-        openEditor(null, spot.x, spot.y, r.keys + e.key);
-        return;
-      }
-      keyRun = { keys: e.key, t: now, toolBefore: tool, selBefore: new Set(sel) };
-    }
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel.size) { e.preventDefault(); deleteSel(); return; }
     if (e.key.indexOf('Arrow') === 0 && sel.size) {
       e.preventDefault();
@@ -3167,7 +3342,7 @@
     }
     if (e.key === 'PageDown') {                           // on the last page of the math board: a new page
       e.preventDefault();
-      if (cur < pages.length - 1) goPage(cur + 1); else if (mode === 'math') newPageAfter();
+      if (cur < pages.length - 1) goPage(cur + 1); else if (mode === 'math' && !e.repeat) newPageAfter();
       return;
     }
     if (e.key === 'PageUp') { e.preventDefault(); if (cur > 0) goPage(cur - 1); return; }
@@ -3176,13 +3351,31 @@
     if (KEYS[k]) {
       e.preventDefault(); closeTray(); setTool(KEYS[k]);
       if (!hint(KEYS[k])) toast(TOOL_NAMES[KEYS[k]] + ' (' + k.toUpperCase() + ')', 1000);
+      keyRun = run;
       return;
     }
-    if (k === 'n') { e.preventDefault(); newPageAfter(); return; }
-    if (k === '1' || k === '2' || k === '3') { e.preventDefault(); pickColor(PICK_COLORS[+k - 1]); return; }
-    if (k === 'f') { e.preventDefault(); openFormula(null); if (dlg) dlg.key = 'f'; return; }   // preventDefault: don't type the "f" into the window
-    if (k === 'g') { e.preventDefault(); openGraph(null); if (dlg) dlg.key = 'g'; return; }
+    if (k === 'n') { e.preventDefault(); newPageAfter(); if (run) run.page = pages[cur]; keyRun = run; return; }
+    if (k === '1' || k === '2' || k === '3') { e.preventDefault(); pickColor(PICK_COLORS[+k - 1]); keyRun = run; return; }
+    if (k === 'f') { e.preventDefault(); openFormula(null); if (dlg) dlg.key = 'f'; if (run) run.dlg = dlg; keyRun = run; return; }   // preventDefault: don't type the "f" into the window
+    if (k === 'g') { e.preventDefault(); openGraph(null); if (dlg) dlg.key = 'g'; if (run) run.dlg = dlg; keyRun = run; return; }
+    keyRun = run;                                         // any other key may start a word
   });
+  function takeBackKey(r) {                              // undo what a first key did as a shortcut
+    if (r.dlg && dlg === r.dlg) closeDialog();
+    if (r.page) {
+      const i = pages.indexOf(r.page);
+      if (i >= 0 && pages.length > 1 && !r.page.items.length && !r.page.past.length && !r.page.future.length) {
+        pages.splice(i, 1);
+        cur = clamp(r.pageBefore, 0, pages.length - 1);
+        pageAdded = null;
+      }
+    }
+    if (tool !== r.toolBefore) setTool(r.toolBefore);
+    if (color !== r.colorBefore) pickColor(r.colorBefore);
+    sel = r.selBefore;
+    toastEl.classList.remove('show');
+    renderNow(); updateButtons();
+  }
   document.addEventListener('keyup', (e) => {
     if (dlg && dlg.key && (e.key || '').toLowerCase() === dlg.key) dlg.key = null;
   });
@@ -3192,6 +3385,8 @@
     if (typingIn(e.target) || !sel.size || !e.clipboardData) return;
     copySel();
     e.clipboardData.setData(CLIP_TYPE, clipTag);
+    const txt = clipText();
+    if (txt) e.clipboardData.setData('text/plain', txt);
     e.preventDefault();
   });
   document.addEventListener('cut', (e) => {
@@ -3199,6 +3394,8 @@
     copySel();
                                                           // (the first paste after a cut goes back in the same place)
     e.clipboardData.setData(CLIP_TYPE, clipTag);
+    const txt = clipText();
+    if (txt) e.clipboardData.setData('text/plain', txt);
     e.preventDefault();
     deleteSel();
   });
@@ -3206,6 +3403,9 @@
     clip = P().items.filter((it) => sel.has(it.id));
     clipTag = '⁣board-copy-' + rid();
     clipCount = new Map();
+  }
+  function clipText() {                     // the words of copied texts and formulas (top to bottom)
+    return clip.filter((it) => it.k === 'text' || it.k === 'math').sort((a, b) => a.y - b.y).map((it) => (it.k === 'text' ? it.t : it.src)).join('\n');
   }
   function pasteClip() {
     if (!clip || !clip.length) return;
@@ -3239,8 +3439,8 @@
     let tag = '';
     try { tag = dt.getData(CLIP_TYPE); } catch (_) { tag = ''; }
     if (tag) {
+      if (typingIn(e.target)) return;                     // in a text box: a copied text's words go in (board items can't)
       e.preventDefault();
-      if (typingIn(e.target)) return;                     // board items can't go inside a text box
       if (clip && tag === clipTag) pasteClip(); else toast('Copy it again on this board, then paste.');
       return;
     }
@@ -3357,7 +3557,12 @@
     syncDlgColors();
   }
   function syncDlgColors() { dColors.querySelectorAll('[data-dc]').forEach((b) => b.classList.toggle('on', dlg && b.dataset.dc === dlg.c)); }
+  let fDraft = '', gDraft = null;          // a new formula / graph closed without adding it: kept for next time
   function closeDialog() {
+    if (dlg && !dlg.edit) {
+      if (dlg.kind === 'formula') fDraft = fIn.value;
+      else gDraft = { f: gIns.map((inp) => inp.value), r: [gx0.value, gx1.value, gy0.value, gy1.value] };
+    }
     dlg = null;
     dlgEl.hidden = true;
     clearTimeout(prevTimer);
@@ -3366,7 +3571,7 @@
   function openFormula(edit) {
     showDialog('formula', edit);
     dlgTitle.textContent = edit ? 'Edit formula' : 'Formula';
-    fIn.value = edit ? edit.src : '';
+    fIn.value = edit ? edit.src : fDraft;
     fPrev.textContent = 'Preview';
     fIn.focus(); fIn.select();
     if (fIn.value) previewFormula();
@@ -3394,7 +3599,7 @@
   async function submitFormula() {
     const src = fIn.value.trim();
     const d = dlg;
-    if (!src) { closeDialog(); return; }
+    if (!src) { closeDialog(); fDraft = ''; return; }
     dOk.disabled = true;
     try {
       const r = await renderFormula(src);
@@ -3405,11 +3610,11 @@
         if (!old) return;
         if (src === old.src && d.c === old.c) { renderNow(); return; }      // nothing changed: no undo step
         rect = board.getBoundingClientRect();
-        const fitK = Math.min(1, (rect.width * 0.9) / r.w, (rect.height * 0.8) / r.h);
-        // keep the size the teacher gave it, but a formula that was only shrunk to fit is fitted again
-        const k = old.fit ? fitK : Math.min(old.W / (old.bw || old.W), fitK);
+        const room = Math.min((rect.width * 0.9) / r.w, (rect.height * 0.8) / r.h), fitK = Math.min(1, room);
+        // keep the size the teacher gave it (bigger or smaller), but a formula that was only shrunk to fit is fitted again
+        const k = old.fit ? fitK : Math.min(old.W / (old.bw || old.W), room);
         const upd = { src, svg: r.svg, bw: r.w, bh: r.h, W: r1(r.w * k), H: r1(r.h * k), c: d.c };
-        if (k < 1 && k === fitK) upd.fit = 1;
+        if (k < 1 && k === room) upd.fit = 1;
         commit(P().items.map((it) => {
           if (it.id !== old.id) return it;
           const o = Object.assign({}, it, upd);
@@ -3418,6 +3623,7 @@
         }));
       } else {
         closeDialog();
+        fDraft = '';
         cancelGesture(); abortErase();
         rect = board.getBoundingClientRect();
         const k = Math.min(1, (rect.width * 0.9) / r.w, (rect.height * 0.8) / r.h);   // a very wide formula is made to fit
@@ -3444,7 +3650,7 @@
   function openGraph(edit) {
     showDialog('graph', edit);
     dlgTitle.textContent = edit ? 'Edit graph' : 'Graph';
-    gIns.forEach((inp) => { inp.value = ''; });
+    gIns.forEach((inp, i) => { inp.value = !edit && gDraft ? gDraft.f[i] || '' : ''; });
     (edit ? edit.f : []).forEach((q) => {                     // each line goes back to the row of its own colour
       let i = GRAPH_COLORS.indexOf(q.c);
       if (i < 0 || gIns[i].value) i = gIns.findIndex((inp) => !inp.value);
@@ -3455,7 +3661,8 @@
     gx1.value = rx ? rx[1] : edit ? fmtNum(edit.x1) : '10';
     gy0.value = rx ? rx[2] : edit && typeof edit.y0 === 'number' ? fmtNum(edit.y0) : '';
     gy1.value = rx ? rx[3] : edit && typeof edit.y1 === 'number' ? fmtNum(edit.y1) : '';
-    gIns[0].focus();
+    if (!edit && gDraft) [gx0.value, gx1.value, gy0.value, gy1.value] = gDraft.r;
+    gIns[0].focus(); gIns[0].select();
     previewGraph();
   }
   const fmtNum = (v) => String(Math.round(v * 1e6) / 1e6);
@@ -3500,6 +3707,7 @@
     const g = readGraph(), d = dlg;
     if (g.errs.length) { dErr.textContent = g.errs.map((x) => x.msg).join('  '); g.errs[0].el.focus(); g.errs[0].el.select(); return; }
     closeDialog();
+    if (!d.edit) gDraft = null;
     cancelGesture(); abortErase();
     const spec = { f: g.f, x0: g.x0, x1: g.x1, y0: g.y0, y1: g.y1, rx: g.rx };
     if (d.edit) {
@@ -3597,17 +3805,32 @@
     exportCanvas().toBlob((b) => { if (b) { download(b, name); toast('Saved as a picture (in Downloads).'); } }, 'image/png');
   }
   // All pages as one PDF: each page as a picture in a print view; the browser's "Save as PDF" does the rest.
-  function printAll() {
-    finishText();
+  function fillPrint(asCanvas) {
     let area = $('printArea');
     if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
     area.textContent = '';
-    pages.forEach((pg, i) => {
+    let n = pages.length;
+    while (n > 1 && !pages[n - 1].items.length) n--;           // not an empty last page
+    for (let i = 0; i < n; i++) {
+      const c = exportCanvas(i);
+      if (asCanvas) { area.appendChild(c); continue; }
       const im = new Image();
-      im.src = exportCanvas(i).toDataURL('image/png');
+      im.src = c.toDataURL('image/png');
       im.alt = 'Page ' + (i + 1);
       area.appendChild(im);
-    });
+    }
+    return area;
+  }
+  let printFallback = false;
+  window.addEventListener('beforeprint', () => {      // the browser menu's Print (not our button): print the pages too
+    const a = $('printArea');
+    if (a && a.childElementCount) return;
+    finishText(); fillPrint(true); printFallback = true;
+  });
+  window.addEventListener('afterprint', () => { if (printFallback) { printFallback = false; const a = $('printArea'); if (a) a.textContent = ''; } });
+  function printAll() {
+    finishText();
+    const area = fillPrint(false);
     const title = document.title;
     document.title = lessonTitle() + ' ' + stamp();   // the PDF's suggested name
     const done = () => { area.textContent = ''; document.title = title; window.removeEventListener('afterprint', done); };
@@ -3685,7 +3908,10 @@
       if (how === 'replace') {
         boardTrash = { pages: pages.slice(), cur };              // Undo right after brings the old board back
         pages.splice(0, pages.length, ...fresh); cur = 0;
-      } else { const start = pages.length; pages.push(...fresh); cur = start; }
+      } else {
+        boardTrash = { pages: pages.slice(), cur };              // Undo right after takes the added pages away
+        const start = pages.length; pages.push(...fresh); cur = start;
+      }
       if (['off', 'sq', 'dot'].indexOf(data.grid) >= 0) setGrid(data.grid);
       sel.clear(); dirty = false;
       renderNow(); updateButtons(); scheduleSave();
@@ -3871,19 +4097,23 @@
       } catch (_) { res(out); }
     });
   }
-  async function offerSnapshot() {
+  async function offerSnapshot(fromSwitch) {
     if (mode !== 'math' || pages.some((pg) => pg.items.length)) return;
     try { if (sessionStorage.getItem('snap-asked')) return; sessionStorage.setItem('snap-asked', '1'); } catch (_) { return; }
     const snaps = (await idbSnaps()).filter((r) => r.key !== 'snap:' + tabId && r.v && r.v.items > 0 && typeof r.v.json === 'string');
     snaps.sort((a, b) => b.v.t - a.v.t);
     const best = snaps[0];
     if (!best || mode !== 'math' || pages.some((pg) => pg.items.length) || !askEl.hidden || dlg || editing) return;
-    const d = new Date(best.v.t), z = (n) => String(n).padStart(2, '0');
-    const when = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+    const z = (n) => String(n).padStart(2, '0');
+    const when = (t) => { const d = new Date(t); return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+    const count = (n) => n + (n === 1 ? ' page' : ' pages');
+    const bring = (r) => () => { applyState(r.v.json); sel.clear(); renderNow(); updateButtons(); scheduleSave(); dirty = true; toast('Your last math board is back.'); };
     ask({
-      en: 'Bring back your last math board from ' + when + ' (' + best.v.pages + (best.v.pages === 1 ? ' page' : ' pages') + ')?',
-      yes: { en: 'Bring back' }, no: { en: 'Start empty' },
-      onYes: () => { applyState(best.v.json); sel.clear(); renderNow(); updateButtons(); scheduleSave(); dirty = true; toast('Your last math board is back.'); },
+      ar: fromSwitch ? 'استعادة آخر سبورة رياضيات؟' : '', ar2: fromSwitch ? 'أو البدء بسبورة فارغة.' : '',
+      en: 'Bring back your last math board from ' + when(best.v.t) + ' (' + count(best.v.pages) + ')?',
+      yes: { ar: fromSwitch ? 'استعادة' : '', en: 'Bring back' }, no: { ar: fromSwitch ? 'سبورة فارغة' : '', en: 'Start empty' },
+      onYes: bring(best),
+      choices: snaps.slice(1, 3).map((r) => ({ label: { en: 'An older one: ' + when(r.v.t) + ' (' + count(r.v.pages) + ')' }, onPick: bring(r) })),
     });
   }
   function save() {
