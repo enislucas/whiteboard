@@ -100,7 +100,35 @@
     background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899, #ef4444);
     box-shadow: 0 0 0 2px var(--bar);
   }
-  body.ar .cpen, body.ar .c4 { display: none !important; }
+  body.ar .cpen, body.ar .c4, body.ar .mathonly { display: none !important; }
+  /* the Formula / Graph window: drag it by its title */
+  #dlgHead { display: flex; align-items: center; gap: calc(var(--u) * 0.5); cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; margin: calc(var(--u) * -0.3) 0; padding: calc(var(--u) * 0.3) 0; }
+  #dlgHead .grip { color: var(--muted); font-size: calc(var(--u) * 1.1); line-height: 1; letter-spacing: -0.1em; }
+  #dlgHead .gtip { color: var(--muted); font-size: calc(var(--u) * 0.72); margin-left: auto; }
+  #fKeys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.25); }
+  #fKeys button { height: calc(var(--u) * 2.1); min-width: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 0.45); border-radius: calc(var(--u) * 0.45); background: #f1f3f6; font-family: "Cambria Math", "Segoe UI Symbol", var(--font); font-size: calc(var(--u) * 0.9); color: var(--ink); }
+  @media (hover: hover) { #fKeys button:hover { background: var(--accent-soft) !important; } }
+  /* the page number in the second bar: press it to pick a page */
+  #bar2 .pageLbl { cursor: pointer; border-radius: calc(var(--u) * 0.45); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.2); }
+  @media (hover: hover) { #bar2 .pageLbl:hover { background: var(--press); } }
+  #pgjump {
+    position: fixed; z-index: 21; display: flex; flex-direction: column; gap: calc(var(--u) * 0.5);
+    width: min(92vw, calc(var(--u) * 24)); padding: calc(var(--u) * 0.6) calc(var(--u) * 0.7); background: #fff;
+    border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 0.9); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.16);
+    font-size: calc(var(--u) * 0.9);
+  }
+  #pgjump[hidden] { display: none; }
+  #pgjump .pjtop { display: flex; align-items: center; gap: calc(var(--u) * 0.4); font-weight: 700; color: var(--muted); }
+  #pjIn { width: calc(var(--u) * 4.2); height: calc(var(--u) * 2.1); border: 1.5px solid var(--bar-line); border-radius: calc(var(--u) * 0.45); text-align: center; font: inherit; font-weight: 700; color: var(--ink); outline: none; }
+  #pjIn:focus { border-color: var(--accent); }
+  #pjList { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 2.6), 1fr)); gap: calc(var(--u) * 0.2); max-height: min(50vh, calc(var(--u) * 20)); overflow: auto; overscroll-behavior: contain; }
+  #pjList button { height: calc(var(--u) * 2.2); border-radius: calc(var(--u) * 0.45); background: #f4f5f7; font-weight: 700; font-size: calc(var(--u) * 0.85); color: var(--ink); }
+  #pjList button.on { background: var(--accent); color: #fff; }
+  /* a table cell being typed in */
+  #cellEd {
+    position: absolute; z-index: 5; margin: 0; padding: 2px 4px; border: 0; border-radius: 2px; resize: none; overflow: hidden;
+    background: #fff; outline: 2px solid var(--accent); text-align: center; line-height: 1.25; white-space: pre; box-sizing: border-box;
+  }
   body.math .pens { gap: calc(var(--u) * 0.2); }          /* four pens on the math board: a bit narrower, so the bar still fits */
   body.math .pen { width: calc(var(--u) * 3.4); }
   #cpal {
@@ -292,13 +320,13 @@
   /* ---------- math mode: a second bar under the top one, with every extra tool ---------- */
   #bar2 {
     flex: none; display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-    gap: calc(var(--u) * 0.2) calc(var(--u) * 0.55);
-    padding: calc(var(--u) * 0.2) calc(var(--u) * 1);
+    gap: calc(var(--u) * 0.2) calc(var(--u) * 0.4);
+    padding: calc(var(--u) * 0.2) calc(var(--u) * 0.5);
     background: #fbfaf7; border-bottom: 1px solid var(--bar-line);
   }
   #bar2 .trow { gap: calc(var(--u) * 0.05); }
   #bar2 .tb { width: calc(var(--u) * 3.95); height: calc(var(--u) * 3.1); min-height: 34px; min-width: 44px; }
-  #bar2 .tb:not(.narrow):not(.wide) { width: auto; min-width: max(44px, calc(var(--u) * 3.95)); padding-left: 3px; padding-right: 3px; }
+  #bar2 .tb:not(.narrow):not(.wide) { width: auto; min-width: max(40px, calc(var(--u) * 3.6)); padding-left: 2px; padding-right: 2px; }
   #bar2 .tb span { font-size: max(9px, calc(var(--u) * 0.68)); }   /* readable on laptops too */
   #bar2 .tb.narrow { width: calc(var(--u) * 2.2); }
   #bar2 .cpick { width: calc(var(--u) * 1.75); min-width: 24px; height: calc(var(--u) * 3.1); min-height: 34px; padding: 0; }
@@ -428,6 +456,12 @@
   <div class="cmore" hidden><button type="button" class="csm" data-sw="#780008" aria-label="Colour #780008"><i style="--c:#780008"></i></button><button type="button" class="csm" data-sw="#632a00" aria-label="Colour #632a00"><i style="--c:#632a00"></i></button><button type="button" class="csm" data-sw="#543600" aria-label="Colour #543600"><i style="--c:#543600"></i></button><button type="button" class="csm" data-sw="#463d00" aria-label="Colour #463d00"><i style="--c:#463d00"></i></button><button type="button" class="csm" data-sw="#2e4600" aria-label="Colour #2e4600"><i style="--c:#2e4600"></i></button><button type="button" class="csm" data-sw="#004b19" aria-label="Colour #004b19"><i style="--c:#004b19"></i></button><button type="button" class="csm" data-sw="#00483e" aria-label="Colour #00483e"><i style="--c:#00483e"></i></button><button type="button" class="csm" data-sw="#004552" aria-label="Colour #004552"><i style="--c:#004552"></i></button><button type="button" class="csm" data-sw="#003e70" aria-label="Colour #003e70"><i style="--c:#003e70"></i></button><button type="button" class="csm" data-sw="#2b09ac" aria-label="Colour #2b09ac"><i style="--c:#2b09ac"></i></button><button type="button" class="csm" data-sw="#550089" aria-label="Colour #550089"><i style="--c:#550089"></i></button><button type="button" class="csm" data-sw="#6f004f" aria-label="Colour #6f004f"><i style="--c:#6f004f"></i></button><button type="button" class="csm" data-sw="#a8000f" aria-label="Colour #a8000f"><i style="--c:#a8000f"></i></button><button type="button" class="csm" data-sw="#8b3f00" aria-label="Colour #8b3f00"><i style="--c:#8b3f00"></i></button><button type="button" class="csm" data-sw="#774f00" aria-label="Colour #774f00"><i style="--c:#774f00"></i></button><button type="button" class="csm" data-sw="#655900" aria-label="Colour #655900"><i style="--c:#655900"></i></button><button type="button" class="csm" data-sw="#446400" aria-label="Colour #446400"><i style="--c:#446400"></i></button><button type="button" class="csm" data-sw="#006b28" aria-label="Colour #006b28"><i style="--c:#006b28"></i></button><button type="button" class="csm" data-sw="#00675a" aria-label="Colour #00675a"><i style="--c:#00675a"></i></button><button type="button" class="csm" data-sw="#006374" aria-label="Colour #006374"><i style="--c:#006374"></i></button><button type="button" class="csm" data-sw="#005a9d" aria-label="Colour #005a9d"><i style="--c:#005a9d"></i></button><button type="button" class="csm" data-sw="#3f39cf" aria-label="Colour #3f39cf"><i style="--c:#3f39cf"></i></button><button type="button" class="csm" data-sw="#761ab7" aria-label="Colour #761ab7"><i style="--c:#761ab7"></i></button><button type="button" class="csm" data-sw="#9b0070" aria-label="Colour #9b0070"><i style="--c:#9b0070"></i></button><button type="button" class="csm" data-sw="#d8151e" aria-label="Colour #d8151e"><i style="--c:#d8151e"></i></button><button type="button" class="csm" data-sw="#b65400" aria-label="Colour #b65400"><i style="--c:#b65400"></i></button><button type="button" class="csm" data-sw="#9c6900" aria-label="Colour #9c6900"><i style="--c:#9c6900"></i></button><button type="button" class="csm" data-sw="#857500" aria-label="Colour #857500"><i style="--c:#857500"></i></button><button type="button" class="csm" data-sw="#5b8300" aria-label="Colour #5b8300"><i style="--c:#5b8300"></i></button><button type="button" class="csm" data-sw="#008d36" aria-label="Colour #008d36"><i style="--c:#008d36"></i></button><button type="button" class="csm" data-sw="#008777" aria-label="Colour #008777"><i style="--c:#008777"></i></button><button type="button" class="csm" data-sw="#008399" aria-label="Colour #008399"><i style="--c:#008399"></i></button><button type="button" class="csm" data-sw="#0077cc" aria-label="Colour #0077cc"><i style="--c:#0077cc"></i></button><button type="button" class="csm" data-sw="#565cf2" aria-label="Colour #565cf2"><i style="--c:#565cf2"></i></button><button type="button" class="csm" data-sw="#9442d9" aria-label="Colour #9442d9"><i style="--c:#9442d9"></i></button><button type="button" class="csm" data-sw="#c52091" aria-label="Colour #c52091"><i style="--c:#c52091"></i></button><button type="button" class="csm" data-sw="#fc4540" aria-label="Colour #fc4540"><i style="--c:#fc4540"></i></button><button type="button" class="csm" data-sw="#e36b00" aria-label="Colour #e36b00"><i style="--c:#e36b00"></i></button><button type="button" class="csm" data-sw="#c38400" aria-label="Colour #c38400"><i style="--c:#c38400"></i></button><button type="button" class="csm" data-sw="#a69300" aria-label="Colour #a69300"><i style="--c:#a69300"></i></button><button type="button" class="csm" data-sw="#73a500" aria-label="Colour #73a500"><i style="--c:#73a500"></i></button><button type="button" class="csm" data-sw="#00b046" aria-label="Colour #00b046"><i style="--c:#00b046"></i></button><button type="button" class="csm" data-sw="#00aa95" aria-label="Colour #00aa95"><i style="--c:#00aa95"></i></button><button type="button" class="csm" data-sw="#00a4bf" aria-label="Colour #00a4bf"><i style="--c:#00a4bf"></i></button><button type="button" class="csm" data-sw="#0095fe" aria-label="Colour #0095fe"><i style="--c:#0095fe"></i></button><button type="button" class="csm" data-sw="#7484ff" aria-label="Colour #7484ff"><i style="--c:#7484ff"></i></button><button type="button" class="csm" data-sw="#b264fb" aria-label="Colour #b264fb"><i style="--c:#b264fb"></i></button><button type="button" class="csm" data-sw="#e849b0" aria-label="Colour #e849b0"><i style="--c:#e849b0"></i></button><button type="button" class="csm" data-sw="#ff8b7f" aria-label="Colour #ff8b7f"><i style="--c:#ff8b7f"></i></button><button type="button" class="csm" data-sw="#ff8f4b" aria-label="Colour #ff8f4b"><i style="--c:#ff8f4b"></i></button><button type="button" class="csm" data-sw="#eba000" aria-label="Colour #eba000"><i style="--c:#eba000"></i></button><button type="button" class="csm" data-sw="#c9b200" aria-label="Colour #c9b200"><i style="--c:#c9b200"></i></button><button type="button" class="csm" data-sw="#8cc700" aria-label="Colour #8cc700"><i style="--c:#8cc700"></i></button><button type="button" class="csm" data-sw="#00d456" aria-label="Colour #00d456"><i style="--c:#00d456"></i></button><button type="button" class="csm" data-sw="#00cdb4" aria-label="Colour #00cdb4"><i style="--c:#00cdb4"></i></button><button type="button" class="csm" data-sw="#00c6e6" aria-label="Colour #00c6e6"><i style="--c:#00c6e6"></i></button><button type="button" class="csm" data-sw="#6eb6ff" aria-label="Colour #6eb6ff"><i style="--c:#6eb6ff"></i></button><button type="button" class="csm" data-sw="#9aaaff" aria-label="Colour #9aaaff"><i style="--c:#9aaaff"></i></button><button type="button" class="csm" data-sw="#c896ff" aria-label="Colour #c896ff"><i style="--c:#c896ff"></i></button><button type="button" class="csm" data-sw="#ff7ccb" aria-label="Colour #ff7ccb"><i style="--c:#ff7ccb"></i></button><button type="button" class="csm" data-sw="#ffbfb6" aria-label="Colour #ffbfb6"><i style="--c:#ffbfb6"></i></button><button type="button" class="csm" data-sw="#ffc1a0" aria-label="Colour #ffc1a0"><i style="--c:#ffc1a0"></i></button><button type="button" class="csm" data-sw="#ffc673" aria-label="Colour #ffc673"><i style="--c:#ffc673"></i></button><button type="button" class="csm" data-sw="#edd200" aria-label="Colour #edd200"><i style="--c:#edd200"></i></button><button type="button" class="csm" data-sw="#a7ea1a" aria-label="Colour #a7ea1a"><i style="--c:#a7ea1a"></i></button><button type="button" class="csm" data-sw="#4bf677" aria-label="Colour #4bf677"><i style="--c:#4bf677"></i></button><button type="button" class="csm" data-sw="#00f2d5" aria-label="Colour #00f2d5"><i style="--c:#00f2d5"></i></button><button type="button" class="csm" data-sw="#6ee4ff" aria-label="Colour #6ee4ff"><i style="--c:#6ee4ff"></i></button><button type="button" class="csm" data-sw="#aed5ff" aria-label="Colour #aed5ff"><i style="--c:#aed5ff"></i></button><button type="button" class="csm" data-sw="#c3ceff" aria-label="Colour #c3ceff"><i style="--c:#c3ceff"></i></button><button type="button" class="csm" data-sw="#dec3ff" aria-label="Colour #dec3ff"><i style="--c:#dec3ff"></i></button><button type="button" class="csm" data-sw="#ffb8df" aria-label="Colour #ffb8df"><i style="--c:#ffb8df"></i></button><button type="button" class="csm" data-sw="#000000" aria-label="Colour #000000"><i style="--c:#000000"></i></button><button type="button" class="csm" data-sw="#161616" aria-label="Colour #161616"><i style="--c:#161616"></i></button><button type="button" class="csm" data-sw="#2e2e2e" aria-label="Colour #2e2e2e"><i style="--c:#2e2e2e"></i></button><button type="button" class="csm" data-sw="#484848" aria-label="Colour #484848"><i style="--c:#484848"></i></button><button type="button" class="csm" data-sw="#636363" aria-label="Colour #636363"><i style="--c:#636363"></i></button><button type="button" class="csm" data-sw="#808080" aria-label="Colour #808080"><i style="--c:#808080"></i></button><button type="button" class="csm" data-sw="#989898" aria-label="Colour #989898"><i style="--c:#989898"></i></button><button type="button" class="csm" data-sw="#b1b1b1" aria-label="Colour #b1b1b1"><i style="--c:#b1b1b1"></i></button><button type="button" class="csm" data-sw="#cacaca" aria-label="Colour #cacaca"><i style="--c:#cacaca"></i></button><button type="button" class="csm" data-sw="#e1e1e1" aria-label="Colour #e1e1e1"><i style="--c:#e1e1e1"></i></button><button type="button" class="csm" data-sw="#f2f2f2" aria-label="Colour #f2f2f2"><i style="--c:#f2f2f2"></i></button><button type="button" class="csm" data-sw="#ffffff" aria-label="Colour #ffffff"><i style="--c:#ffffff"></i></button></div>
 </div>
 
+<!-- math mode: press the page number to go straight to a page -->
+<div id="pgjump" role="dialog" aria-label="Go to page" hidden>
+  <div class="pjtop">Go to page <input id="pjIn" type="text" inputmode="numeric" autocomplete="off" aria-label="Page number"> of <span id="pjN">1</span></div>
+  <div id="pjList"></div>
+</div>
+
 <!-- math mode: every extra tool in a second bar (filled in from the tray by the script) -->
 <nav id="bar2" aria-label="Math tools" hidden></nav>
 
@@ -439,6 +473,7 @@
   <textarea id="ed" hidden spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Text"></textarea>
   <div id="edMove" class="edh" hidden title="Drag to move this text" aria-label="Move text"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></div>
   <div id="edSize" class="edh" hidden title="Drag to make the text bigger or smaller" aria-label="Text size"></div>
+  <textarea id="cellEd" hidden spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Table cell"></textarea>
   <div id="edbar" class="pop" hidden>
     <button type="button" data-ts="s" title="Small text" style="font-size:0.8em">A</button>
     <button type="button" data-ts="m" title="Medium text" style="font-size:1.05em">A</button>
@@ -457,6 +492,12 @@
     <button type="button" class="dotc" data-c="#dc2626" title="Make red"><i style="--c:#dc2626"></i></button>
     <button type="button" class="dotc c4" data-c="#2563eb" title="Make it the colour pen's colour"><i style="--c:#2563eb"></i></button>
     <span class="vsep" data-part="csep"></span>
+    <button type="button" data-sb="trow+" data-tb="1" title="Add a row at the bottom">+ Row</button>
+    <button type="button" data-sb="trow-" data-tb="1" title="Remove the bottom row">− Row</button>
+    <button type="button" data-sb="tcol+" data-tb="1" title="Add a column on the right">+ Col</button>
+    <button type="button" data-sb="tcol-" data-tb="1" title="Remove the right column">− Col</button>
+    <button type="button" data-sb="thead" data-tb="1" title="Shaded, bold first row">Header</button>
+    <span class="vsep" data-tb="1"></span>
     <button type="button" data-sb="edit" data-icon="edit" title="Edit (double-click)" aria-label="Edit"></button>
     <button type="button" data-sb="dup" data-icon="dup" title="Duplicate (Ctrl+D)" aria-label="Duplicate"></button>
     <button type="button" data-sb="front" data-icon="front" title="Bring to front" aria-label="Bring to front"></button>
@@ -498,13 +539,15 @@
   <div class="trow">
     <button class="tb" type="button" data-tool="rect" data-icon="rect" title="Rectangle / square (R). Close to square becomes a square; Alt = as drawn"><span>Rectangle</span></button>
     <button class="tb" type="button" data-tool="ellipse" data-icon="ellipse" title="Ellipse / circle (O). Close to round becomes a circle; Alt = as drawn"><span>Ellipse</span></button>
-    <button class="tb" type="button" data-tool="line" data-icon="line" title="Straight line (L). Close to level, upright or 45 degrees snaps; Alt = as drawn"><span>Line</span></button>
-    <button class="tb" type="button" data-tool="arrow" data-icon="arrow" title="Arrow (A). Close to level, upright or 45 degrees snaps; Alt = as drawn"><span>Arrow</span></button>
+    <button class="tb" type="button" data-tool="line" data-icon="line" title="Straight line (L). Shift = 15 degree steps"><span>Line</span></button>
+    <button class="tb mathonly" type="button" data-tool="dashed" data-icon="dashed" title="Dashed line. Shift = 15 degree steps"><span>Dashed</span></button>
+    <button class="tb" type="button" data-tool="arrow" data-icon="arrow" title="Arrow (A). Shift = 15 degree steps"><span>Arrow</span></button>
   </div>
   <div class="thead">Math</div>
   <div class="trow">
     <button class="tb" type="button" data-act="formula" data-icon="formula" title="Formula: type x^2/3 or LaTeX (F)"><span>Formula</span></button>
     <button class="tb" type="button" data-act="graph" data-icon="graph" title="Graph of y = f(x), or blank axes (G)"><span>Graph</span></button>
+    <button class="tb mathonly" type="button" data-act="table" data-icon="table" title="Table: type in a cell, Tab = next cell, Enter = cell below. Double-click a cell to change it"><span>Table</span></button>
     <button class="tb" type="button" data-act="squares" data-icon="squares" title="Squared paper background" aria-pressed="false"><span>Squares</span></button>
     <button class="tb" type="button" data-act="dots" data-icon="dots" title="Dotted paper background" aria-pressed="false"><span>Dots</span></button>
   </div>
@@ -529,11 +572,26 @@
 </div>
 
 <div id="dlg" role="dialog" aria-labelledby="dlgTitle" hidden>
-  <h2 id="dlgTitle">Formula</h2>
+  <div id="dlgHead" title="Drag to move this window"><span class="grip" aria-hidden="true">⠿</span><h2 id="dlgTitle">Formula</h2><span class="gtip">drag to move</span></div>
   <div id="fBox" class="dcol">
     <input id="fIn" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g.  x^2/3    sqrt(x+1)    sum_(i=1)^n i^2">
+    <div id="fKeys">
+      <button type="button" data-ins="d/dx ‸" title="Derivative d/dx">d/dx</button>
+      <button type="button" data-ins="dy/dx‸" title="dy/dx">dy/dx</button>
+      <button type="button" data-ins="f'(‸)" title="f'(x): derivative with a dash (f'' for the second one)">f′(x)</button>
+      <button type="button" data-ins="int_(‸)^() dx" title="Integral from ... to ...">∫</button>
+      <button type="button" data-ins="sum_(‸)^() " title="Sum from ... to ...">Σ</button>
+      <button type="button" data-ins="lim_(x->‸) " title="Limit">lim</button>
+      <button type="button" data-ins="sqrt(‸)" title="Square root">√</button>
+      <button type="button" data-ins="(‸)/()" title="Fraction">a/b</button>
+      <button type="button" data-ins="^(‸)" title="Power">xⁿ</button>
+      <button type="button" data-ins="oo‸" title="Infinity (or type infinity / inf / oo)">∞</button>
+      <button type="button" data-ins="->‸" title="Arrow (tends to)">→</button>
+      <button type="button" data-ins="pi‸" title="Pi">π</button>
+      <button type="button" data-ins="&quot;‸&quot;" title="Plain text: what is between the quotes stays text, not maths">"Text"</button>
+    </div>
     <div id="fPrev" class="prev">Preview</div>
-    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;0)</code>, <code>vec v</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.</div>
+    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;oo)</code>, <code>vec v</code>. Derivatives: <code>d/dx (x^2) = 2x</code>, <code>dy/dx</code>, <code>f'(x)</code>, <code>f''(x)</code>. Infinity: <code>infinity</code> or <code>oo</code>. Words between double quotes stay plain text: <code>"area of" pi r^2</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.</div>
   </div>
   <div id="gBox" class="dcol">
     <div class="gfn"><i style="background:#2563eb"></i><span>y =</span><input data-g="0" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - 3"></div>
@@ -590,8 +648,8 @@
   const SYMBOLS = ['π', '√', '²', '³', '°', '±', '×', '÷', '·', '≤', '≥', '≠', '≈', '∞', 'θ', 'α', 'β', 'Δ', '∑', '∫', '∠', '⊥', '→', '½'];
   const MAX_HISTORY = 2000;                // undo steps per page (a long Arabic lesson has many short strokes)
   const MATHJAX_URL = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';
-  const EXTRA = new Set(['select', 'text', 'hl', 'laser', 'rect', 'ellipse', 'line', 'arrow']);
-  const SHAPES = new Set(['rect', 'ellipse', 'line', 'arrow']);
+  const EXTRA = new Set(['select', 'text', 'hl', 'laser', 'rect', 'ellipse', 'line', 'arrow', 'dashed']);
+  const SHAPES = new Set(['rect', 'ellipse', 'line', 'arrow', 'dashed']);
   const isShape = (t) => SHAPES.has(t);
 
   const PEN_SVG =
@@ -619,6 +677,8 @@
     ellipse: S('<ellipse cx="12" cy="12" rx="8.5" ry="6.5"/>'),
     line: S('<path d="M5 19 19 5"/>'),
     arrow: S('<path d="M5 19 19 5M10.5 5H19v8.5"/>'),
+    dashed: S('<path d="M4.5 19.5 7 17M10 14l3-3M16 8l3.5-3.5"/>'),
+    table: S('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.7h17M3.5 14.3h17M9.2 5v14M14.8 5v14"/>'),
     formula: S('<path d="M2.5 13.5h2.6l2.6 5.5L11.9 4H21.5"/><path d="m14.5 10 5 6.5M19.5 10l-5 6.5"/>'),
     graph: S('<path d="M4 3v17h17"/><path d="M7 5.5Q12.5 26 18 5.5" stroke="#2563eb"/>'),
     squares: S('<rect x="3.5" y="3.5" width="17" height="17" rx="1.2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>', ' stroke-width="1.6"'),
@@ -903,7 +963,36 @@
       case 'img': drawImg(g, it); break;
       case 'math': drawMath(g, it); break;
       case 'graph': drawGraph(g, it); break;
+      case 'table': drawTable(g, it); break;
     }
+  }
+  // A table: R rows x C columns of equal size; t holds the cells row by row; hd = shaded bold first row.
+  function drawTable(g, it) {
+    const x = it.x, y = it.y, W = it.W, H = it.H, R = it.R, C = it.C, cw = W / C, rh = H / R;
+    if (!(W > 2 && H > 2)) return;
+    g.save();
+    g.fillStyle = '#fff'; g.fillRect(x, y, W, H);
+    if (it.hd) { g.fillStyle = 'rgba(37, 99, 235, 0.09)'; g.fillRect(x, y, W, rh); }
+    g.strokeStyle = it.c; g.lineCap = 'butt';
+    g.lineWidth = 1.2; g.beginPath();
+    for (let i = 1; i < C; i++) { const px = Math.round(x + i * cw) + 0.5; g.moveTo(px, y); g.lineTo(px, y + H); }
+    for (let j = 1; j < R; j++) { const py = Math.round(y + j * rh) + 0.5; g.moveTo(x, py); g.lineTo(x + W, py); }
+    g.stroke();
+    g.lineWidth = 2; g.strokeRect(x, y, W, H);
+    if (it.hd && R > 1) { g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + rh); g.lineTo(x + W, y + rh); g.stroke(); }
+    g.fillStyle = it.c; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let j = 0; j < R; j++) {
+      g.font = (it.hd && j === 0 ? '700 ' : '') + it.s + 'px ' + FONT;
+      for (let i = 0; i < C; i++) {
+        const txt = it.t[j * C + i];
+        if (!txt) continue;
+        const lines = txt.split('\n'), lh = it.s * 1.25, cx = x + (i + 0.5) * cw, cy = y + (j + 0.5) * rh;
+        g.save(); g.beginPath(); g.rect(x + i * cw + 1, y + j * rh + 1, cw - 2, rh - 2); g.clip();
+        lines.forEach((ln, k) => g.fillText(ln, cx, cy + (k - (lines.length - 1) / 2) * lh));
+        g.restore();
+      }
+    }
+    g.restore();
   }
 
   const pathCache = new WeakMap();
@@ -953,6 +1042,7 @@
     if (it.k === 'rect') g.rect(it.x, it.y, it.W, it.H);
     else if (it.k === 'ellipse') g.ellipse(it.x + it.W / 2, it.y + it.H / 2, Math.max(0.5, it.W / 2), Math.max(0.5, it.H / 2), 0, 0, Math.PI * 2);
     else {
+      if (it.dash) g.setLineDash([Math.max(3, it.w * 2.6), Math.max(5, it.w * 3.2)]);
       g.moveTo(it.x1, it.y1); g.lineTo(it.x2, it.y2);
       if (it.arr) {
         const a = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
@@ -963,6 +1053,7 @@
       }
     }
     g.stroke();
+    if (it.dash) g.setLineDash([]);
   }
   function arrowWings(it) {                // end points of the arrow head's two short lines (as drawn)
     const a = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
@@ -1299,9 +1390,28 @@
       g.strokeStyle = fn.c;
       plotFn(g, f, xa, xb, x, W, Y, y, H);
     }
+    // what is drawn: "y = ..." in each curve's colour, top-left (top-right when the y-axis is near the left edge)
+    const fns = (it.f || []).filter((q) => q.e && q.e.trim());
+    if (fns.length) {
+      const lf = Math.round(fs * 1.1), lh = lf * 1.35, pad = lf * 0.45;
+      g.font = 'italic ' + lf + 'px "Cambria Math", Georgia, serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      const labels = fns.map((q) => 'y = ' + prettyFn(q.e));
+      const tw = Math.min(W * 0.7, Math.max(...labels.map((t) => g.measureText(t).width)));
+      const right = showY && zx < x + W * 0.4;
+      const bx = right ? x + W - tw - pad * 3 : x + pad, by = y + pad;
+      g.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      g.fillRect(bx, by, tw + pad * 2, lh * labels.length + pad * 0.6);
+      labels.forEach((t, i) => { g.fillStyle = fns[i].c; g.fillText(t, bx + pad, by + pad * 0.3 + lh * (i + 0.5), tw); });
+    }
     g.restore();
     g.strokeStyle = '#cfd4db'; g.lineWidth = 1;
     g.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
+  }
+  // a function as typed, a little nicer to read: 2*x -> 2·x, x^2 -> x², sqrt -> √, pi -> π
+  function prettyFn(e) {
+    return String(e).trim().replace(/\s+/g, ' ').replace(/\*\*/g, '^').replace(/\s*\*\s*/g, '·')
+      .replace(/\^\(?([0-9])\)?(?![0-9.])/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])
+      .replace(/sqrt/g, '√').replace(/\bpi\b/g, 'π').replace(/<=/g, '≤').replace(/>=/g, '≥');
   }
   function plotFn(g, f, xa, xb, x, W, Y, y, H) {
     const N = Math.max(60, Math.ceil(W * 1.5));
@@ -1502,7 +1612,7 @@
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     uPx = Math.max(6, undoBtn.getBoundingClientRect().height / 2.3) || 12;
     tray.style.maxHeight = Math.max(120, window.innerHeight - barEl.getBoundingClientRect().bottom - uPx * 4 - 8) + 'px';
-    dlgEl.style.top = Math.round(rect.top + uPx * 0.8) + 'px';      // the formula / graph window sits just under the bar(s)
+    if (dlgEl.style.transform !== 'none') dlgEl.style.top = Math.round(rect.top + uPx * 0.8) + 'px';      // the formula / graph window sits just under the bar(s), unless it was dragged
     dlgEl.style.maxHeight = Math.max(160, window.innerHeight - rect.top - uPx * 1.6) + 'px';
     const w = Math.max(1, Math.round(rect.width * dpr));
     const h = Math.max(1, Math.round(rect.height * dpr));
@@ -1798,6 +1908,17 @@
     for (let i = items.length - 1; i >= 0; i--) if (hitItem(items[i], pt.x, pt.y, tol)) return items[i];
     return null;
   }
+  // For Select: a label, formula, shape or table just beside the press (10px more) wins over the picture / graph
+  // under it, so it can be grabbed and moved on its own.
+  function hitPick(items, pt, tol) {
+    const hit = hitTest(items, pt, tol);
+    if (!hit || (hit.k !== 'img' && hit.k !== 'graph')) return hit;
+    for (let i = items.length - 1; i >= 0 && items[i] !== hit; i--) {
+      const it = items[i];
+      if (it.k !== 'ink' && it.k !== 'img' && it.k !== 'graph' && hitItem(it, pt.x, pt.y, tol + 10)) return it;
+    }
+    return hit;
+  }
   function inRect(it, r) {
     const b = bbox(it), t = 3;
     if (b[0] >= r.x0 - t && b[2] <= r.x1 + t && b[1] >= r.y0 - t && b[3] <= r.y1 + t) return true;
@@ -1925,6 +2046,7 @@
         return Object.assign({}, it, { p, w: Math.abs(sx - sy) < 1e-6 ? r1(clamp(it.w * sx, Math.min(1, it.w), 300)) : it.w });
       }
       case 'line': return Object.assign({}, it, { x1: X(it.x1), y1: Y(it.y1), x2: X(it.x2), y2: Y(it.y2) });
+      case 'table': return Object.assign({}, it, { x: X(it.x), y: Y(it.y), W: r1(Math.max(8, it.W * sx)), H: r1(Math.max(8, it.H * sy)), s: r1(clamp(it.s * Math.sqrt(sx * sy), 6, 300)) });
       case 'text': {
         if (ym || Math.abs(sx - sy) > 1e-6) {              // on a picture stretched one way: its middle follows
           // (the size changes by the average factor, so stretching out and back again gives the same size)
@@ -1988,7 +2110,7 @@
   function endPreview(g, pt, shift, alt) {
     const it0 = g.info.single;
     let x = pt.x, y = pt.y;
-    if (shift || !alt) {
+    if (shift || (!alt && mode !== 'math')) {
       const o = g.h.end === 1 ? { x: it0.x2, y: it0.y2 } : { x: it0.x1, y: it0.y1 };
       const s = shift ? snapAngle(o.x, o.y, x, y) : snapNear45(o.x, o.y, x, y); x = s.x; y = s.y;
     }
@@ -2015,12 +2137,14 @@
     let dx = b.x - a.x, dy = b.y - a.y;
     const tap = dx * dx + dy * dy < 36;
     const S0 = Math.round(base * 0.06);
-    if (kind === 'line' || kind === 'arrow') {
+    if (kind === 'line' || kind === 'arrow' || kind === 'dashed') {
       let x2 = a.x + dx, y2 = a.y + dy;
       if (tap) { x2 = a.x + S0; y2 = a.y; }
       else if (shift) { const s = snapAngle(a.x, a.y, x2, y2); x2 = s.x; y2 = s.y; }
-      else if (!alt) { const s = snapNear45(a.x, a.y, x2, y2); x2 = s.x; y2 = s.y; }
-      return { k: 'line', c: color, w, x1: r1(a.x), y1: r1(a.y), x2: r1(x2), y2: r1(y2), arr: kind === 'arrow' ? 1 : 0 };
+      else if (!alt && mode !== 'math') { const s = snapNear45(a.x, a.y, x2, y2); x2 = s.x; y2 = s.y; }   // (math board: exactly as drawn)
+      const ln = { k: 'line', c: color, w, x1: r1(a.x), y1: r1(a.y), x2: r1(x2), y2: r1(y2), arr: kind === 'arrow' ? 1 : 0 };
+      if (kind === 'dashed') ln.dash = 1;
+      return ln;
     }
     if (tap) return { k: kind, c: color, w, x: r1(a.x - S0 / 2), y: r1(a.y - S0 / 2), W: S0, H: S0 };
     const ax = Math.abs(dx), ay = Math.abs(dy);
@@ -2049,7 +2173,7 @@
     if (mode === 'ar' && !EXTRA.has(tool)) return;   // the Arabic board stays a simple pen board (no surprise Select tool)
     rect = board.getBoundingClientRect();
     const pt = pos(e);
-    const hit = hitTest(P().items, pt, tolFor('mouse'));
+    const hit = hitPick(P().items, pt, tolFor('mouse'));
     if (!hit) return;
     closeTray();
     if (dlg) closeDialog(true);
@@ -2290,7 +2414,7 @@
     const p = s.p, lim = e.pointerType === 'mouse' ? 3 : 6;
     for (let i = 2; i < p.length; i += 2) if (Math.hypot(p[i] - p[0], p[i + 1] - p[1]) > lim) return false;
     const pt = { x: p[0], y: p[1] }, now = performance.now(), pg = P();
-    const hit = hitTest(pg.items.filter((q) => q.k === 'math' || q.k === 'text' || (q.k === 'graph' && e.pointerType === 'mouse')), pt, Math.min(7, tolFor(e.pointerType)));
+    const hit = hitTest(pg.items.filter((q) => q.k === 'math' || q.k === 'text' || ((q.k === 'graph' || q.k === 'table') && e.pointerType === 'mouse')), pt, Math.min(7, tolFor(e.pointerType)));
     if (!hit) return false;
     if (lastDot && lastDot.id === hit.id && lastDot.items === pg.items && lastDot.page === pg && now - lastDot.t < 450 &&
         Math.hypot(pt.x - lastDot.x, pt.y - lastDot.y) < (e.pointerType === 'touch' ? 14 : 7) && pg.past.length) {   // a finger lands less precisely
@@ -2321,7 +2445,7 @@
       if (!e.shiftKey) sel.clear();
       return;
     }
-    const hit = hitTest(P().items, pt, tol);
+    const hit = hitPick(P().items, pt, tol);
     const now = performance.now();
     if (hit && lastTap && lastTap.id === hit.id && now - lastTap.t < 450 && Math.hypot(pt.x - lastTap.x, pt.y - lastTap.y) < 18) {
       lastTap = null;
@@ -2370,7 +2494,7 @@
   // Which picture or graph each thing lies on: the topmost one below it (in drawing order) that contains it.
   function ownersOf(base) {
     const pics = [], own = new Map();
-    base.forEach((it, i) => { if (it.k === 'img' || it.k === 'graph') pics.push(i); });
+    base.forEach((it, i) => { if (it.k === 'img' || it.k === 'graph' || it.k === 'table') pics.push(i); });
     if (!pics.length) return own;
     const inside = (q, b) => q[0] >= b[0] - 6 && q[1] >= b[1] - 6 && q[2] <= b[2] + 6 && q[3] <= b[3] + 6;
     for (let j = 0; j < base.length; j++) {
@@ -2531,7 +2655,7 @@
       const h = info && pickHandle(info, pt, 'mouse', tool !== 'select');
       if (h) c = h.end ? 'move' : CURSORS[h.id];
       else if (tool === 'select' && pt) {
-        const hit = hitTest(P().items, pt, 6);
+        const hit = hitPick(P().items, pt, 6);
         if (hit) c = sel.has(hit.id) ? 'move' : 'pointer';
         else if (info && !info.isLine && inBox(padBox(info.box), pt, 2)) c = 'move';
       }
@@ -2901,7 +3025,14 @@
     const one = shared.length && shared.every((c) => c === shared[0]) ? shared[0] : null;
     selbar.querySelectorAll('[data-c]').forEach((b) => { b.hidden = !anyColor; b.classList.toggle('on', b.dataset.c === one); });
     selbar.querySelector('[data-part="csep"]').hidden = !anyColor;
-    const editable = info.single && (info.single.k === 'text' || info.single.k === 'math' || info.single.k === 'graph');
+    const editable = info.single && (info.single.k === 'text' || info.single.k === 'math' || info.single.k === 'graph' || info.single.k === 'table');
+    const isTable = full && !!info.single && info.single.k === 'table';
+    selbar.querySelectorAll('[data-tb]').forEach((b) => { b.hidden = !isTable; });
+    if (isTable) {
+      selbar.querySelector('[data-sb="thead"]').classList.toggle('on', !!info.single.hd);
+      selbar.querySelector('[data-sb="trow-"]').disabled = info.single.R < 2;
+      selbar.querySelector('[data-sb="tcol-"]').disabled = info.single.C < 2;
+    }
     selbar.querySelector('[data-sb="edit"]').hidden = !(full && editable);
     selbar.querySelector('[data-sb="dup"]').hidden = !full;
     selbar.querySelector('[data-sb="front"]').hidden = !full;
@@ -2943,8 +3074,100 @@
       case 'back': reorder(false); break;
       case 'del': deleteSel(); break;
       case 'pin': togglePin(); break;
+      case 'trow+': case 'trow-': case 'tcol+': case 'tcol-': case 'thead': { closeCell(); const info = selInfo(); if (info && info.single && info.single.k === 'table') tableOp(info.single, b.dataset.sb); break; }
     }
   });
+  // ----- tables -----
+  function cellAt(it, pt) {
+    return [clamp(Math.floor((pt.y - it.y) / (it.H / it.R)), 0, it.R - 1), clamp(Math.floor((pt.x - it.x) / (it.W / it.C)), 0, it.C - 1)];
+  }
+  function replaceItem(id, fn) {           // a new version of one item (one undo step); it stays selected
+    const items = P().items;
+    let nu = null;
+    const next = items.map((q) => (q.id === id ? (nu = fn(q)) : q));
+    if (!nu) return null;
+    commit(next);
+    return nu;
+  }
+  function tableOp(it, op) {
+    const R = it.R, C = it.C, rh = it.H / R, cw = it.W / C;
+    let nu = null;
+    if (op === 'trow+') nu = { R: R + 1, H: r1(it.H + rh), t: it.t.concat(new Array(C).fill('')) };
+    else if (op === 'trow-' && R > 1) nu = { R: R - 1, H: r1(it.H - rh), t: it.t.slice(0, (R - 1) * C) };
+    else if (op === 'tcol+') { const t = []; for (let j = 0; j < R; j++) t.push(...it.t.slice(j * C, j * C + C), ''); nu = { C: C + 1, W: r1(it.W + cw), t }; }
+    else if (op === 'tcol-' && C > 1) { const t = []; for (let j = 0; j < R; j++) t.push(...it.t.slice(j * C, j * C + C - 1)); nu = { C: C - 1, W: r1(it.W - cw), t }; }
+    else if (op === 'thead') nu = { hd: it.hd ? 0 : 1 };
+    if (!nu) return;
+    replaceItem(it.id, (q) => Object.assign({}, q, nu));
+    sel = new Set([it.id]);
+    renderNow();
+  }
+  function insertTable() {
+    finishText(); cancelGesture(); abortErase(); closeCell();
+    rect = board.getBoundingClientRect();
+    const R = 3, C = 3, s = textSize(textSizeKey), cw = Math.round(s * 5.2), rh = Math.round(s * 2);
+    const W = C * cw, H = R * rh, spot = insertSpot(W, H);
+    const it = { id: nid++, k: 'table', c: color, s, R, C, t: new Array(R * C).fill(''), hd: 1, x: spot.x, y: spot.y, W, H };
+    lastText = textAfter(it.x, r1(it.y + H + s * 0.6));
+    sel = new Set([it.id]);
+    commit(P().items.concat([it]));
+    openCell(it, 0, 0);
+    toast('Table: type in the cell. Tab = next cell, Enter = the cell below. Double-' + (lastPointer === 'touch' ? 'tap' : 'click') + ' a cell to change it later.', 4000);
+  }
+  let cellEdit = null;                     // the table cell being typed in: {id, r, c}
+  const cellEd = $('cellEd');
+  function openCell(it, r, c) {
+    closeCell();
+    finishText();
+    cellEdit = { id: it.id, r, c };
+    const cw = it.W / it.C, rh = it.H / it.R;
+    cellEd.style.left = (it.x + c * cw + 1) + 'px'; cellEd.style.top = (it.y + r * rh + 1) + 'px';
+    cellEd.style.width = Math.max(20, cw - 2) + 'px'; cellEd.style.height = Math.max(16, rh - 2) + 'px';
+    cellEd.style.font = (it.hd && r === 0 ? '700 ' : '') + it.s + 'px ' + FONT;
+    cellEd.style.color = it.c;
+    cellEd.style.paddingTop = Math.max(0, (rh - 2 - it.s * 1.25) / 2) + 'px';
+    cellEd.value = it.t[r * it.C + c] || '';
+    cellEd.hidden = false;
+    cellEd.focus({ preventScroll: true });
+    cellEd.select();
+  }
+  function closeCell() {                   // keep what was typed (one undo step per changed cell)
+    if (!cellEdit) return;
+    const ce = cellEdit;
+    cellEdit = null;
+    cellEd.hidden = true;
+    const it = P().items.find((q) => q.id === ce.id);
+    const v = cellEd.value.replace(/\r\n?/g, '\n');
+    if (it && it.t[ce.r * it.C + ce.c] !== v) {
+      replaceItem(it.id, (q) => { const t = q.t.slice(); t[ce.r * q.C + ce.c] = v; return Object.assign({}, q, { t }); });
+      sel = new Set([it.id]);
+    }
+    renderNow();
+    if (document.activeElement === cellEd) cellEd.blur();
+  }
+  function moveCell(dr, dc, grow) {        // Tab / Enter: on to another cell (Tab after the last cell adds a row)
+    const ce = cellEdit;
+    closeCell();
+    let it = P().items.find((q) => q.id === ce.id);
+    if (!it) return;
+    let r = ce.r, c = ce.c + dc;
+    if (c >= it.C) { c = 0; r++; } else if (c < 0) { c = it.C - 1; r--; }
+    r += dr;
+    if (r < 0) return;
+    if (r >= it.R) {
+      if (!grow) return;
+      tableOp(it, 'trow+');
+      it = P().items.find((q) => q.id === ce.id);
+    }
+    openCell(it, r, c);
+  }
+  cellEd.addEventListener('keydown', (e) => {
+    e.stopPropagation();                   // typing here is never a shortcut
+    if (e.key === 'Tab') { e.preventDefault(); moveCell(0, e.shiftKey ? -1 : 1, !e.shiftKey); }
+    else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); moveCell(1, 0, false); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeCell(); }
+  });
+  cellEd.addEventListener('blur', () => { if (cellEdit) closeCell(); });
   function recolor(c) {
     color = c;
     syncToolUI();
@@ -3007,6 +3230,7 @@
     if (it.k === 'text') { openEditor(it, 0, 0, '', pt ? caretAt(it, pt) : null); return true; }
     if (it.k === 'math') { openFormula(it); return true; }
     if (it.k === 'graph') { openGraph(it); return true; }
+    if (it.k === 'table') { const c = pt ? cellAt(it, pt) : [0, 0]; openCell(it, c[0], c[1]); return true; }
     return false;
   }
 
@@ -3014,6 +3238,7 @@
   //  tools and the top bar
   // ======================================================================
   function setTool(t) {
+    closeCell();
     if (!(t === 'text' && tool === 'text')) finishText();
     const prev = tool;
     tool = t;
@@ -3051,10 +3276,26 @@
       setTool('eraser');
     });
   });
-  penBtns.forEach((b) => { if (b !== cpenBtn) b.addEventListener('click', () => { color = b.dataset.color; setTool('pen'); }); });
+  penBtns.forEach((b) => { if (b !== cpenBtn) b.addEventListener('click', () => { if (penColours(b.dataset.color)) return; color = b.dataset.color; setTool('pen'); }); });
+  // Math board: while a shape tool is on, a pen press gives the next shapes that colour (the tool stays); while
+  // something is selected in Select, it recolours it. Pressing the same pen again then picks the pen.
+  function penColours(c) {
+    if (mode !== 'math') return false;
+    if (isShape(tool) && color !== c) {
+      color = c; syncToolUI();
+      toast(TOOL_NAMES[tool] + ' in this colour. Press the pen again to write.', 2600);
+      return true;
+    }
+    if (tool === 'select' && sel.size) {
+      const info = selInfo(), list = info ? info.list.filter(colorable) : [];
+      if (list.some((it) => it.c !== c)) { recolor(c); toast('Colour changed. Press the pen again to write.', 2600); return true; }
+    }
+    return false;
+  }
   // The colour pen: a press picks it in its colour; pressing it again (while it's the pen) opens its colours.
   // The very first time it opens them straight away.
   cpenBtn.addEventListener('click', () => {
+    if (penColours(cpen.c)) return;
     const was = tool === 'pen' && color === cpen.c && cpenBtn.getAttribute('aria-pressed') === 'true';
     color = cpen.c;
     setTool('pen');
@@ -3145,8 +3386,9 @@
     text: 'Click to type, or just start typing. Drag a text to move it, tap it to change it. While typing: blue handle = move, corner = size.',
     rect: 'Drag to draw. Nearly square becomes a square. Drag the handles to stretch it.',
     ellipse: 'Drag to draw. Nearly round becomes a circle. Drag the handles to stretch it.',
-    line: 'Drag to draw a line. Nearly level or upright snaps straight.',
-    arrow: 'Drag to draw an arrow. Nearly level or upright snaps straight.',
+    line: 'Drag to draw a line. Shift = 15 degree steps.',
+    arrow: 'Drag to draw an arrow. Shift = 15 degree steps.',
+    dashed: 'Drag to draw a dashed line. Shift = 15 degree steps.',
     laser: 'Hold the mouse button and move to point. The red trail fades by itself.',
   };
   const hinted = new Set();
@@ -3280,7 +3522,7 @@
     document.title = m === 'ar' ? 'السبورة' : 'Math board';
     favicon.setAttribute('href', m === 'ar' ? FAV_AR : FAV_MATH);
     bar2.hidden = m !== 'math';
-    closeTray(); closeCpal();
+    closeTray(); closeCpal(); closePj(); closeCell();
     moreBtn.innerHTML = m === 'ar' ? '<span class="glyph" aria-hidden="true">π</span>' : '<span class="glyph ar" lang="ar" aria-hidden="true">ع</span>';
     moreBtn.setAttribute('aria-label', m === 'ar' ? 'Math tools' : 'Back to the Arabic board');
     if (m === 'ar') moreBtn.removeAttribute('title'); else moreBtn.title = 'Back to the Arabic board';
@@ -3377,6 +3619,51 @@
   }, true);
   tray.addEventListener('click', onToolButton);
   bar2.addEventListener('click', onToolButton);
+  // Math board: the page number opens a list of the pages (and a box to type one), like a PDF viewer.
+  const pgj = $('pgjump'), pjIn = $('pjIn'), pjList = $('pjList');
+  bar2.addEventListener('click', (e) => {
+    const lb = e.target.closest('.pageLbl');
+    if (!lb || mode !== 'math') return;
+    if (pgj.hidden) openPj(lb); else closePj();
+  });
+  function openPj(lb) {
+    closeTray(); closeCpal(); closeCell(); finishText();
+    $('pjN').textContent = pages.length;
+    const f = document.createDocumentFragment();
+    for (let i = 0; i < pages.length; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = i + 1; b.dataset.pg = i;
+      if (i === cur) b.className = 'on';
+      f.appendChild(b);
+    }
+    pjList.textContent = ''; pjList.appendChild(f);
+    pjIn.value = '';
+    pgj.hidden = false;
+    const r = lb.getBoundingClientRect(), w = pgj.offsetWidth;
+    pgj.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 8, Math.max(8, window.innerWidth - w - 8))) + 'px';
+    pgj.style.top = Math.round(r.bottom + 6) + 'px';
+    const on = pjList.querySelector('.on');
+    if (on) pjList.scrollTop = on.offsetTop - pjList.clientHeight / 2;
+    if (lastPointer !== 'touch') pjIn.focus({ preventScroll: true });
+  }
+  function closePj() { if (pgj.hidden) return; pgj.hidden = true; if (document.activeElement === pjIn) pjIn.blur(); }
+  pjList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pg]');
+    if (!b) return;
+    closePj(); goPage(+b.dataset.pg);
+  });
+  pjIn.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); closePj(); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const n = parseInt(pjIn.value, 10);
+    if (n >= 1 && n <= pages.length) { closePj(); goPage(n - 1); }
+    else { pjIn.select(); toast('There are ' + pages.length + ' pages.', 1800); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!pgj.hidden && !pgj.contains(e.target) && !(e.target.closest && e.target.closest('#bar2 .pageLbl'))) closePj();
+  }, true);
   function pickColor(c) {                 // the colour for what comes next; the tool stays
     color = c;
     if (editing) { editing.c = c; styleEditor(); }
@@ -3393,6 +3680,7 @@
       case 'file': closeTray(); filePic.click(); break;
       case 'formula': closeTray(); openFormula(null); break;
       case 'graph': closeTray(); openGraph(null); break;
+      case 'table': closeTray(); insertTable(); break;
       case 'squares': userGrid(grid === 'sq' ? 'off' : 'sq'); if (mode === 'ar') closeTray(); break;
       case 'dots': userGrid(grid === 'dot' ? 'off' : 'dot'); if (mode === 'ar') closeTray(); break;
       case 'prev': goPage(cur - 1); break;
@@ -3428,6 +3716,7 @@
   const pageToast = () => (mode === 'ar' ? 'صفحة ' + (cur + 1) + ' من ' + pages.length : 'Page ' + (cur + 1) + ' of ' + pages.length);
   function goPage(i) {
     i = clamp(i, 0, pages.length - 1);
+    closeCell(); closePj();
     finishText(); cancelGesture(); abortErase();
     // (math board) leaving an empty last page, one Next too many: it goes away again. The Arabic board keeps it:
     // its page buttons lead back to it.
@@ -3605,7 +3894,7 @@
   // ======================================================================
   const typingIn = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
   const KEYS = { p: 'pen', e: 'eraser', v: 'select', t: 'text', h: 'hl', k: 'laser', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow' };
-  const TOOL_NAMES = { pen: 'Pen', eraser: 'Eraser', select: 'Select', text: 'Text', hl: 'Highlighter', laser: 'Laser', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow' };
+  const TOOL_NAMES = { pen: 'Pen', eraser: 'Eraser', select: 'Select', text: 'Text', hl: 'Highlighter', laser: 'Laser', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', dashed: 'Dashed line' };
   let textKeysOff = false;               // Esc just finished a text: letter keys are shortcuts again
   let keyRun = null;                     // the first key of a possibly typed word
   document.addEventListener('keydown', (e) => {
@@ -3889,6 +4178,8 @@
     if (!src) throw new Error('Type a formula first.');
     const MJ = await loadMathJax();
     const tex = src.indexOf('\\') >= 0;
+    // infinity -> the sign (not inside "text"); "text" gets a space on each side so it does not stick to its neighbours
+    if (!tex) src = src.replace(/"([^"]*)"|\b(?:infinity|inf)\b/gi, (m, q) => q === undefined ? 'oo' : '" ' + q.trim() + ' "');
     const node = tex ? await MJ.tex2svgPromise(src, { display: true }) : await MJ.asciimath2svgPromise(src, { display: true });
     const svg = node.querySelector('svg');
     if (!svg) throw new Error('Could not read that formula.');
@@ -3914,7 +4205,9 @@
     finishText(); closeTray(); closeCpal(); cancelGesture();
     keyRun = null;
     dlg = { kind, edit: edit || null, c: edit && edit.c ? edit.c : color };
+    closeCell(); closePj();
     dlgEl.hidden = false;
+    placeDlg();
     fBox.hidden = kind !== 'formula';
     gBox.hidden = kind !== 'graph';
     dColors.style.visibility = kind === 'formula' ? 'visible' : 'hidden';
@@ -3922,6 +4215,47 @@
     dOk.textContent = edit ? 'Update' : 'Add';
     syncDlgColors();
   }
+  // The window can be dragged by its title row (so the formula it is about stays in view); it stays there.
+  let dlgPos = null;
+  function placeDlg() {
+    if (!dlgPos) { dlgEl.style.left = ''; dlgEl.style.transform = ''; dlgEl.style.top = Math.round(rect.top + uPx * 0.8) + 'px'; return; }
+    const w = dlgEl.offsetWidth, h = dlgEl.offsetHeight;
+    dlgEl.style.transform = 'none';
+    dlgEl.style.left = Math.round(clamp(dlgPos.x, 4 - w * 0.6, window.innerWidth - w * 0.4)) + 'px';
+    dlgEl.style.top = Math.round(clamp(dlgPos.y, 0, window.innerHeight - 48)) + 'px';
+  }
+  (() => {
+    const head = $('dlgHead');
+    let drag = null;
+    head.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const r = dlgEl.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { head.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      dlgPos = { x: e.clientX - drag.dx, y: e.clientY - drag.dy };
+      placeDlg();
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+    head.addEventListener('pointerup', end);
+    head.addEventListener('pointercancel', end);
+    window.addEventListener('resize', () => { if (!dlgEl.hidden) placeDlg(); });
+  })();
+  // Quick buttons: put the piece at the caret (‸ = where the caret goes; a selection goes there too).
+  $('fKeys').addEventListener('pointerdown', (e) => e.preventDefault());       // keep typing focus
+  $('fKeys').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ins]');
+    if (!b) return;
+    const t = b.dataset.ins, k = t.indexOf('‸'), a = fIn.selectionStart, z = fIn.selectionEnd, pick = fIn.value.slice(a, z);
+    const before = t.slice(0, k) + pick, after = t.slice(k + 1);
+    fIn.value = fIn.value.slice(0, a) + before + after + fIn.value.slice(z);
+    fIn.focus();
+    fIn.setSelectionRange(a + before.length, a + before.length);
+    fIn.dispatchEvent(new Event('input'));
+  });
   function syncDlgColors() { dColors.querySelectorAll('[data-dc]').forEach((b) => b.classList.toggle('on', dlg && b.dataset.dc === dlg.c)); }
   let fDraft = '', gDraft = null;          // a new formula / graph closed without adding it: kept for next time
   function closeDialog(keep) {
@@ -4339,6 +4673,7 @@
       case 'line':
         if (![o.x1, o.y1, o.x2, o.y2, o.w].every(num)) return null;
         it = { k: 'line', c: col(o.c), w: clamp(o.w, 0.5, 60), x1: o.x1, y1: o.y1, x2: o.x2, y2: o.y2, arr: o.arr ? 1 : 0 };
+        if (o.dash) it.dash = 1;
         break;
       case 'text':
         if (!num(o.x) || !num(o.y) || !num(o.s) || typeof o.t !== 'string' || !o.t) return null;
@@ -4361,6 +4696,15 @@
         it = { k: 'graph', f, x0: o.x0, x1: o.x1, y0: manual ? o.y0 : null, y1: manual ? o.y1 : null, x: o.x, y: o.y, W: o.W, H: o.H };
         if (Array.isArray(o.rx) && o.rx.length === 4 && o.rx.every((s) => typeof s === 'string')) it.rx = o.rx.map((s) => s.slice(0, 40));
         if (o.pin) it.pin = 1;
+        break;
+      }
+      case 'table': {
+        const n = (v, a, b) => (num(v) ? clamp(Math.round(v), a, b) : 0);
+        const Rr = n(o.R, 1, 80), Cc = n(o.C, 1, 30);
+        if (!box() || !Rr || !Cc || !num(o.s) || !Array.isArray(o.t)) return null;
+        const t = [];
+        for (let i = 0; i < Rr * Cc; i++) t.push(typeof o.t[i] === 'string' ? o.t[i].slice(0, 2000) : '');
+        it = { k: 'table', c: col(o.c), s: clamp(o.s, 6, 300), R: Rr, C: Cc, t, hd: o.hd ? 1 : 0, x: o.x, y: o.y, W: o.W, H: o.H };
         break;
       }
       default: return null;
