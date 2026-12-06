@@ -2247,7 +2247,9 @@
   function boardDown(e) {
     if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800)) { e.preventDefault(); return; }
     if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); dropTouches(); }
-    if (cellEdit) closeCell();                   // a press on the board ends typing in a table cell, then does its own job
+    if (closeTapId !== null && closeTapId !== e.pointerId && !live.has(closeTapId)) closeTapId = null;   // (left over from a stroke that was dropped)
+    let closing = false;                         // this press closes something: if it is only a tap, it draws nothing (a stroke still writes)
+    if (cellEdit) { closeCell(); closing = true; }   // a press on the board ends typing in a table cell
     if ((e.pointerType === 'mouse' || (e.pointerType === 'pen' && mode === 'math')) && e.button === 2) { rightSelect(e); return; }   // (pen side button = right button)
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
@@ -2281,12 +2283,13 @@
         renderNow();
         return;
       }
-      if (!isShape(tool)) { sel.clear(); renderNow(); }   // a stroke elsewhere just writes
+      if (!isShape(tool)) { sel.clear(); renderNow(); closing = true; }   // a stroke elsewhere just writes; a tap only closes the selection
     }
     if (tool === 'text' && !stylusEraser) { textDown(e, pt); return; }
     finishText();
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     if (tool === 'pen' || tool === 'hl' || tool === 'eraser' || stylusEraser) {
+      if (closing && !stylusEraser && tool !== 'eraser') closeTapId = e.pointerId;
       startInk(e, pt, stylusEraser || tool === 'eraser');
       const st = live.get(e.pointerId);
       if (st) st.size = (e.width || 0) * (e.height || 0);
@@ -2385,7 +2388,7 @@
       if (s.guarded) guardEnd(s, null);
       return;
     }
-    if (closeTapId === e.pointerId) {      // it closed the tray: a plain tap draws nothing
+    if (closeTapId === e.pointerId) {      // it closed the tray / colours / a selection / a table cell: a plain tap draws nothing
       closeTapId = null;
       let far = 0;
       for (let i = 2; i < s.p.length; i += 2) far = Math.max(far, Math.hypot(s.p[i] - s.p[0], s.p[i + 1] - s.p[1]));
