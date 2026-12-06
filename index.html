@@ -2247,6 +2247,7 @@
   function boardDown(e) {
     if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800)) { e.preventDefault(); return; }
     if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); dropTouches(); }
+    if (cellEdit) closeCell();                   // a press on the board ends typing in a table cell, then does its own job
     if ((e.pointerType === 'mouse' || (e.pointerType === 'pen' && mode === 'math')) && e.button === 2) { rightSelect(e); return; }   // (pen side button = right button)
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
@@ -3277,6 +3278,14 @@
     });
   });
   penBtns.forEach((b) => { if (b !== cpenBtn) b.addEventListener('click', () => { if (penColours(b.dataset.color)) return; color = b.dataset.color; setTool('pen'); }); });
+  // Picking a tool, a pen, the eraser or something to insert closes an open formula / graph window, so the next
+  // press on the board does its job (what was typed is kept for next time, as with a tap on the board).
+  document.addEventListener('click', (e) => {
+    if (!dlg) return;
+    const b = e.target.closest && e.target.closest('#bar button, #bar2 button, #tray button');
+    if (!b || b.disabled) return;
+    if (b.dataset.tool || penBtns.includes(b) || b === eraserBtn || sizeBtns.includes(b) || ['table', 'paste', 'file'].includes(b.dataset.act)) closeDialog(true);
+  }, true);
   // Math board: while a shape tool is on, a pen press gives the next shapes that colour (the tool stays); while
   // something is selected in Select, it recolours it. Pressing the same pen again then picks the pen.
   function penColours(c) {
