@@ -92,6 +92,40 @@
   .pen { width: calc(var(--u) * 3.8); height: 100%; }
   .pen svg { width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); transition: transform .12s; }
   .pen[aria-pressed="true"] svg { transform: translateY(calc(var(--u) * -0.18)); }
+  /* Arabic board: two people at once. The button right of the pens opens two pen menus that can be dragged anywhere. */
+  #duoGroup { justify-content: center; }
+  #duoBtn { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4); }
+  #duoBtn svg { width: calc(var(--u) * 3.3); height: calc(var(--u) * 3.3); }
+  #duoBtn[aria-pressed="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  body.math #duoSep, body.math #duoGroup, body.math .duo, body.math #duoSz { display: none !important; }
+  body.duo-on #eraserGroup, body.duo-on #penGroup { opacity: 0.35; }
+  @media (max-width: 760px) { body.ar { --u: 2.05vw; } body.ar #bar { gap: calc(var(--u) * 0.8); } #duoBtn { width: calc(var(--u) * 3.6); } }   /* the extra button still fits on a phone */
+  .duo {
+    position: fixed; z-index: 16; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.2);
+    padding: calc(var(--u) * 0.35); background: #fff; border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  .duo[hidden], #duoSz[hidden] { display: none; }
+  .duo button { touch-action: none; }
+  .duo .dgrip { width: 100%; height: calc(var(--u) * 2.5); background: var(--press); cursor: move; color: #4b5565; }
+  .duo .dgrip svg { width: calc(var(--u) * 1.9); height: calc(var(--u) * 1.9); }
+  .duo .dpen, .duo .dera { position: relative; width: calc(var(--u) * 3.7); height: calc(var(--u) * 3.5); }
+  .duo .dpen svg { width: calc(var(--u) * 3); height: calc(var(--u) * 3); }
+  .duo .dera svg { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); }
+  .duo .on { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  .duo hr { width: 70%; height: 0; margin: calc(var(--u) * 0.1) 0; border: 0; border-top: 1px solid var(--bar-line); }
+  .duo .dsz { position: absolute; left: calc(var(--u) * 0.35); bottom: calc(var(--u) * 0.35); width: var(--d); height: var(--d); border-radius: 50%; background: #9aa1ab; }
+  .duo .dera.on .dsz { background: var(--accent); }
+  #duoSz {
+    position: fixed; z-index: 17; display: flex; flex-direction: column; gap: calc(var(--u) * 0.15);
+    padding: calc(var(--u) * 0.4); background: #fff; border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 0.9);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18); touch-action: none;
+  }
+  #duoSz .dsize { height: calc(var(--u) * 2.8); justify-content: flex-start; padding: 0 calc(var(--u) * 0.7); gap: calc(var(--u) * 0.45); color: var(--muted); }
+  #duoSz .dsize i { display: block; flex: none; width: var(--d); height: var(--d); border-radius: 50%; background: #b8bcc3; margin-inline-end: calc(1.4 * var(--u) - var(--d)); }
+  #duoSz .dsize span { font-size: calc(var(--u) * 1.05); font-weight: 600; line-height: 1; white-space: nowrap; }
+  #duoSz .dsize[aria-pressed="true"] i { background: var(--accent); }
+  #duoSz .dsize[aria-pressed="true"] span { color: var(--accent); }
   /* the math board's colour pen: a fourth pen (a small rainbow dot on it), its colour picked from a palette */
   .cpen { position: relative; }
   .cpen::after {
@@ -166,7 +200,7 @@
   #c, #live, #ui { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
   #live, #ui { pointer-events: none; }
   #live.mult { mix-blend-mode: multiply; }
-  #ring {
+  #ring, #ring2 {
     position: absolute; left: 0; top: 0; display: none; pointer-events: none; border-radius: 50%;
     border: 1.5px solid rgba(0, 0, 0, 0.55);
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95), inset 0 0 0 1.5px rgba(255, 255, 255, 0.95);
@@ -435,7 +469,7 @@
   <div class="sep"></div>
 
   <!-- 3. Pen: "Pen" above, 3 coloured pens below -->
-  <div class="group">
+  <div class="group" id="penGroup">
     <div class="label" lang="ar" data-ar="قلم" data-en="Pen">قلم</div>
     <div class="row pens">
       <button class="pen tool" type="button" data-color="#16181d" aria-label="قلم أسود" data-ar-aria="قلم أسود" data-en-aria="Black pen" data-en-title="Black pen (P)" aria-pressed="true" style="color:#16181d"></button>
@@ -443,6 +477,19 @@
       <button class="pen tool" type="button" data-color="#dc2626" aria-label="قلم أحمر" data-ar-aria="قلم أحمر" data-en-aria="Red pen" data-en-title="Red pen" aria-pressed="false" style="color:#dc2626"></button>
       <button class="pen tool cpen" type="button" data-color="#2563eb" aria-label="Colour pen" data-en-title="Colour pen (4): press it again to change its colour" aria-pressed="false" aria-haspopup="true" aria-expanded="false" style="color:#2563eb"></button>
     </div>
+  </div>
+
+  <!-- 4. Arabic board: two people write at the same time (two pen menus) -->
+  <div class="sep" id="duoSep"></div>
+  <div class="group" id="duoGroup">
+    <button id="duoBtn" type="button" aria-label="شخصان يكتبان معاً" title="شخصان يكتبان معاً" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="41" cy="19" r="8.5" fill="#9aa4b4"/>
+        <path d="M25.5 49c0-9.6 6.9-16.5 15.5-16.5S56.5 39.4 56.5 49v2.5h-31z" fill="#9aa4b4"/>
+        <circle cx="23.5" cy="23.5" r="10" fill="#4b5565" stroke="#f5f4f0" stroke-width="2.5"/>
+        <path d="M5.5 56.5c0-11 8-19 18-19s18 8 18 19v2.5h-36z" fill="#4b5565" stroke="#f5f4f0" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -711,6 +758,7 @@
   const liveCanvas = $('live'), lctx = liveCanvas.getContext('2d');
   const uiCanvas = $('ui'), uctx = uiCanvas.getContext('2d');
   const ring = $('ring');
+  const ring2 = ring.cloneNode(); ring2.id = 'ring2'; ring.after(ring2);     // the second person's eraser ring
   const clearBtn = $('clear'), undoBtn = $('undo'), redoBtn = $('redo');
   const eraserBtn = $('eraser'), eraserGroup = $('eraserGroup');
   const sizeBtns = Array.from(document.querySelectorAll('.size'));
@@ -804,6 +852,10 @@
   let tool = 'pen';
   let color = '#16181d';
   let eraserSize = 'm';
+  // Arabic board, two people: each one's pen / eraser (p), where each menu is (pos: fractions of the board), and
+  // curWho = whose press is being handled (undefined when it's one person)
+  const duo = { on: false, p: [{ tool: 'pen', c: '#16181d', size: 'm' }, { tool: 'pen', c: '#16181d', size: 'm' }], pos: [null, null] };
+  let curWho, penWho;
   let textSizeKey = 'm';
   let grid = 'off';
   const newPage = () => ({ items: [], past: [], future: [] });
@@ -2158,13 +2210,14 @@
   // ======================================================================
   function pos(e) { return { x: r1(e.clientX - rect.left), y: r1(e.clientY - rect.top) }; }
 
-  function showRing(x, y, w) {
-    ring.style.width = w + 'px';
-    ring.style.height = w + 'px';
-    ring.style.transform = 'translate(' + (x - w / 2) + 'px,' + (y - w / 2) + 'px)';
-    ring.style.display = 'block';
+  function showRing(x, y, w, who) {
+    const r = who === 1 ? ring2 : ring;
+    r.style.width = w + 'px';
+    r.style.height = w + 'px';
+    r.style.transform = 'translate(' + (x - w / 2) + 'px,' + (y - w / 2) + 'px)';
+    r.style.display = 'block';
   }
-  function hideRing() { ring.style.display = 'none'; }
+  function hideRing() { ring.style.display = 'none'; ring2.style.display = 'none'; }
 
   // Right-click on a picture (or anything else) selects it, whatever tool is on, and can drag it.
   function rightSelect(e) {
@@ -2194,12 +2247,12 @@
   // nothing (until it lifts); a hand that lands wrist first gives way as soon as the finger starts to write.
   const waitTouch = new Map();           // touches that came while another one was writing: id -> where they went
   const farOf = (p) => { let f = 0; for (let i = 2; i < p.length; i += 2) f = Math.max(f, Math.hypot(p[i] - p[0], p[i + 1] - p[1])); return f; };
-  function touchWaits(e, pt) {           // true: this touch doesn't write (another finger is writing)
+  function touchWaits(e, pt, who) {      // true: this touch doesn't write (another finger is writing; with two people: the same person's)
     let busy = false;
-    live.forEach((st) => { if (st.touch) busy = true; });
+    live.forEach((st) => { if (st.touch && st.who === who) busy = true; });
     if (!busy) return false;
     if (tool === 'pen' || tool === 'hl') {
-      waitTouch.set(e.pointerId, { p: [pt.x, pt.y], size: (e.width || 0) * (e.height || 0) });
+      waitTouch.set(e.pointerId, { p: [pt.x, pt.y], size: (e.width || 0) * (e.height || 0), who });
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     }
     return true;
@@ -2209,13 +2262,14 @@
     w.p.push(pt.x, pt.y);
     if (farOf(w.p) < 15) return;
     let wid = null, ws = null;
-    live.forEach((st, id) => { if (st.touch && !st.erase) { wid = id; ws = st; } });
+    live.forEach((st, id) => { if (st.touch && !st.erase && st.who === w.who) { wid = id; ws = st; } });
     if (!ws) return;                     // the finger has lifted: this one is a resting hand, it stays out
     const sized = w.size > 1 && ws.size > 1;
     if (sized && w.size > ws.size * 1.5) return;                          // the bigger touch is the palm
     if (farOf(ws.p) >= 10 && !(sized && w.size * 1.5 < ws.size)) return;  // the other one really writes
     live.delete(wid);                    // the other one was a resting wrist: it gives way
     waitTouch.delete(e.pointerId);
+    if (w.who !== undefined) usePerson(w.who);
     startInk(e, { x: w.p[0], y: w.p[1] }, false);
     const s = live.get(e.pointerId);
     if (s) { s.size = w.size; for (let i = 2; i < w.p.length; i += 2) extend(s, w.p[i], w.p[i + 1]); }
@@ -2224,29 +2278,32 @@
   function waitTap(e, w) {               // a waiting touch lifted where it landed: the finger's dot, if the one
     if (e.type !== 'pointerup' || farOf(w.p) >= 15) return false;          // drawing is a resting wrist
     let wid = null, ws = null;
-    live.forEach((st, id) => { if (st.touch && !st.erase) { wid = id; ws = st; } });
+    live.forEach((st, id) => { if (st.touch && !st.erase && st.who === w.who) { wid = id; ws = st; } });
     if (!ws || farOf(ws.p) >= 10) return false;
     if (w.size > 1 && ws.size > 1 && w.size > ws.size * 1.5) return false;  // the tap is the bigger touch: the palm
     live.delete(wid);
+    if (w.who !== undefined) usePerson(w.who);
     startInk(e, { x: w.p[0], y: w.p[1] }, false);
     const s = live.get(e.pointerId);
     if (s) { s.size = w.size; for (let i = 2; i < w.p.length; i += 2) extend(s, w.p[i], w.p[i + 1]); }
     return true;
   }
-  function dropTouches() {
+  function dropTouches(who) {             // a pen landed: the hand's touches go (with two people: only that person's)
     let n = 0;
-    live.forEach((st, id) => { if (st.touch && !st.erase) { live.delete(id); n++; } });
+    live.forEach((st, id) => { if (st.touch && !st.erase && (who === undefined || st.who === who)) { live.delete(id); n++; } });
     if (n) renderLive();
-    waitTouch.clear();
+    if (who === undefined) waitTouch.clear(); else waitTouch.forEach((w, id) => { if (w.who === who) waitTouch.delete(id); });
     if (gesture && gesture.touch) cancelGesture();
   }
   const penGone = (e) => { if (e.pointerType === 'pen') { penIds.delete(e.pointerId); lastPenAt = performance.now(); } };
   document.addEventListener('pointerup', penGone, true);
   document.addEventListener('pointercancel', penGone, true);
-  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'pen') lastPenAt = performance.now(); }, true);
+  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'pen') { lastPenAt = performance.now(); penWho = duoWho(e); } }, true);
   function boardDown(e) {
-    if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800)) { e.preventDefault(); return; }
-    if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); dropTouches(); }
+    const who = duoWho(e);                       // two people: this press uses the menu nearest to it
+    if (who !== undefined) usePerson(who);
+    if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800) && who === penWho) { e.preventDefault(); return; }
+    if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); penWho = who; dropTouches(who); }
     if (closeTapId !== null && closeTapId !== e.pointerId && !live.has(closeTapId)) closeTapId = null;   // (left over from a stroke that was dropped)
     let closing = false;                         // this press closes something: if it is only a tap, it draws nothing (a stroke still writes)
     if (cellEdit) { closeCell(); closing = true; }   // a press on the board ends typing in a table cell
@@ -2255,7 +2312,7 @@
     e.preventDefault();
     if (mode === 'ar' && e.pointerType === 'touch') {         // (a wrist that waits changes nothing)
       rect = board.getBoundingClientRect();
-      if (touchWaits(e, pos(e))) return;
+      if (touchWaits(e, pos(e), who)) return;
     }
     lastPointer = e.pointerType || 'mouse';
     lastPress = { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), page: cur };
@@ -2312,7 +2369,7 @@
       if (!evs || !evs.length) evs = [e];
       if (s.erase) {
         for (const ev of evs) eraseStep(s, pos(ev));
-        const last = pos(e); showRing(last.x, last.y, s.w);
+        const last = pos(e); showRing(last.x, last.y, s.w, s.who);
       } else {
         for (const ev of evs) { const pt = pos(ev); extend(s, pt.x, pt.y); }
         requestRender(false);
@@ -2324,7 +2381,9 @@
     if (gesture) return;
     if (e.pointerType !== 'touch') {
       hover = { x: pt.x, y: pt.y, t: performance.now() };
-      if (tool === 'eraser') showRing(pt.x, pt.y, eraserWidth());
+      const who = duoWho(e);
+      if (who !== undefined) { usePerson(who); (who ? ring : ring2).style.display = 'none'; if (tool !== 'eraser') (who ? ring2 : ring).style.display = 'none'; }
+      if (tool === 'eraser') showRing(pt.x, pt.y, eraserWidth(), who);
       setCursor(pt);
     }
   });
@@ -2353,15 +2412,15 @@
   // ----- pen, highlighter, eraser (several fingers at once) -----
   function startInk(e, pt, erasing) {
     if (erasing) {
-      const s = { erase: true, w: r1(eraserWidth()), last: pt, x0: pt.x, y0: pt.y, far: 0, mode: null, touch: e.pointerType === 'touch' };
+      const s = { erase: true, w: r1(eraserWidth()), last: pt, x0: pt.x, y0: pt.y, far: 0, mode: null, touch: e.pointerType === 'touch', who: curWho };
       live.set(e.pointerId, s);
       beginErase();
       eraseAt(pt, pt, s);
-      showRing(pt.x, pt.y, s.w);
+      showRing(pt.x, pt.y, s.w, curWho);
       flushArea();
     } else {
       const hl = tool === 'hl';
-      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y], touch: e.pointerType === 'touch' });
+      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y], touch: e.pointerType === 'touch', who: curWho });
       requestRender(false);
     }
   }
@@ -2381,6 +2440,7 @@
   function endInk(e, s) {
     live.delete(e.pointerId);
     if (s.erase) {
+      if (closeTapId === e.pointerId) closeTapId = null;
       if (!s.guarded) lastInkEnd = performance.now();
       endErase();
       if (e.pointerType === 'touch' || tool !== 'eraser') hideRing();   // also after a stylus's eraser end
@@ -3242,6 +3302,7 @@
   //  tools and the top bar
   // ======================================================================
   function setTool(t) {
+    if (duo.on && EXTRA.has(t)) duoSet(false);   // a maths tool from π: back to one person
     closeCell();
     if (!(t === 'text' && tool === 'text')) finishText();
     const prev = tool;
@@ -3281,6 +3342,164 @@
     });
   });
   penBtns.forEach((b) => { if (b !== cpenBtn) b.addEventListener('click', () => { if (penColours(b.dataset.color)) return; color = b.dataset.color; setTool('pen'); }); });
+  // ----- Arabic board: two people write at the same time -----
+  // The button right of the pens opens two pen menus (black, green, red pen and the eraser; hold the eraser for its
+  // three sizes). Each menu can be dragged anywhere. A press on the board uses the menu nearest to it, so each
+  // person keeps their menu on their own side. One finger at a time still holds, but for each person on their own.
+  // A pen or the eraser in the top bar, the button again, a maths tool or the math board: back to one person.
+  const DUO_KEY = 'arabic-board-duo', duoBtn = $('duoBtn');
+  const DUO_PENS = [['#16181d', 'قلم أسود'], ['#16a34a', 'قلم أخضر'], ['#dc2626', 'قلم أحمر']];
+  const DUO_SIZES = [['s', 'صغيرة', 0.5], ['m', 'متوسطة', 0.9], ['l', 'كبيرة', 1.4]];
+  const PERSON_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="21" r="11" fill="currentColor"/><path d="M11 56c0-12 9.4-21 21-21s21 9 21 21v2H11z" fill="currentColor"/></svg>';
+  try {
+    const d = JSON.parse(localStorage.getItem(DUO_KEY) || 'null');
+    if (d && Array.isArray(d.p)) d.p.slice(0, 2).forEach((q, i) => {
+      if (q && (q.tool === 'pen' || q.tool === 'eraser')) duo.p[i].tool = q.tool;
+      if (q && DUO_PENS.some((pp) => pp[0] === q.c)) duo.p[i].c = q.c;
+      if (q && ERASER[q.size]) duo.p[i].size = q.size;
+    });
+    if (d && Array.isArray(d.pos)) d.pos.slice(0, 2).forEach((q, i) => {
+      if (q && isFinite(q.fx) && isFinite(q.fy)) duo.pos[i] = { fx: clamp(+q.fx, -0.5, 1.5), fy: clamp(+q.fy, -0.5, 1.5) };
+    });
+  } catch (_) {}
+  const saveDuo = () => { try { localStorage.setItem(DUO_KEY, JSON.stringify({ p: duo.p, pos: duo.pos })); } catch (_) {} };
+  const duoEls = [0, 1].map((i) => {
+    const el = document.createElement('div');
+    el.className = 'duo'; el.hidden = true; el.dataset.who = String(i);
+    el.setAttribute('role', 'toolbar'); el.setAttribute('aria-label', i ? 'أدوات الشخص الثاني' : 'أدوات الشخص الأول');
+    el.innerHTML = '<button type="button" class="dgrip" aria-label="اسحب لتحريك القائمة" title="اسحب لتحريك القائمة">' + PERSON_SVG + '</button>' +
+      DUO_PENS.map((pp) => '<button type="button" class="dpen" data-c="' + pp[0] + '" aria-label="' + pp[1] + '" style="color:' + pp[0] + '">' + PEN_SVG + '</button>').join('') +
+      '<hr><button type="button" class="dera" aria-label="ممحاة (اضغط مطولاً لاختيار الحجم)" title="ممحاة: اضغط مطولاً لاختيار الحجم">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>';
+    document.body.appendChild(el);
+    return el;
+  });
+  const duoSz = document.createElement('div');                  // the eraser's three sizes (hold the eraser)
+  duoSz.id = 'duoSz'; duoSz.hidden = true; duoSz.dir = 'rtl'; duoSz.setAttribute('role', 'menu');
+  duoSz.innerHTML = DUO_SIZES.map((z) => '<button type="button" class="dsize" data-dsz="' + z[0] + '" aria-label="ممحاة ' + z[1] + '"><i style="--d: calc(var(--u) * ' + z[2] + ')"></i><span lang="ar">' + z[1] + '</span></button>').join('');
+  document.body.appendChild(duoSz);
+  let duoSzWho = null, solo = null;
+  function duoWho(e) {                                           // whose press this is: the nearest menu (undefined: one person)
+    if (!duo.on || mode !== 'ar') return undefined;
+    let best = 0, bd = Infinity;
+    duoEls.forEach((el, i) => {
+      const q = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (q.left + q.right) / 2, e.clientY - (q.top + q.bottom) / 2);
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  function usePerson(i) {                                        // this person's pen / eraser for the press
+    const q = duo.p[i];
+    curWho = i; tool = q.tool; color = q.c; eraserSize = q.size;
+  }
+  function placeDuo(i) {
+    const el = duoEls[i], r = board.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, m = uPx * 0.7, q = duo.pos[i];
+    const x = q ? r.left + q.fx * r.width : i ? r.right - m - w : r.left + m;
+    const y = q ? r.top + q.fy * r.height : r.top + (r.height - h) / 2;
+    el.style.left = Math.round(clamp(x, r.left, r.right - w)) + 'px';
+    el.style.top = Math.round(clamp(y, r.top, Math.max(r.top, r.bottom - h))) + 'px';
+  }
+  function syncDuo() {
+    duoEls.forEach((el, i) => {
+      const q = duo.p[i];
+      el.querySelectorAll('.dpen').forEach((b) => { const on = q.tool === 'pen' && b.dataset.c === q.c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      const er = el.querySelector('.dera');
+      er.classList.toggle('on', q.tool === 'eraser'); er.setAttribute('aria-pressed', String(q.tool === 'eraser'));
+      er.querySelector('.dsz').style.setProperty('--d', 'calc(var(--u) * ' + { s: 0.4, m: 0.65, l: 0.95 }[q.size] + ')');
+    });
+    duoSz.querySelectorAll('[data-dsz]').forEach((b) => b.setAttribute('aria-pressed', String(duoSzWho !== null && duo.p[duoSzWho].size === b.dataset.dsz)));
+  }
+  function duoSet(on) {
+    on = !!on && mode === 'ar';
+    if (on === duo.on) return;
+    closeDuoSz();
+    if (on) {
+      finishText(); closeTray();
+      if (EXTRA.has(tool)) setTool('pen');
+      solo = { tool, color, eraserSize };
+      duo.on = true;
+    } else {
+      duo.on = false;
+      if (solo) { tool = solo.tool; color = solo.color; eraserSize = solo.eraserSize; }
+      solo = null; curWho = undefined; penWho = undefined;
+    }
+    duoEls.forEach((el, i) => { el.hidden = !duo.on; if (duo.on) placeDuo(i); });
+    document.body.classList.toggle('duo-on', duo.on);
+    duoBtn.setAttribute('aria-pressed', String(duo.on));
+    hideRing(); syncDuo(); syncToolUI();
+    try { if (duo.on) sessionStorage.setItem(DUO_KEY, '1'); else sessionStorage.removeItem(DUO_KEY); } catch (_) {}
+  }
+  function openDuoSz(i) {
+    duoSzWho = i; syncDuo();
+    duoSz.hidden = false;
+    const pr = duoEls[i].getBoundingClientRect(), er = duoEls[i].querySelector('.dera').getBoundingClientRect();
+    const w = duoSz.offsetWidth, h = duoSz.offsetHeight, m = uPx * 0.5;
+    let x = pr.right + m;
+    if (x + w > window.innerWidth - 4) x = pr.left - m - w;       // beside the menu, on the side with room
+    duoSz.style.left = Math.round(clamp(x, 4, window.innerWidth - w - 4)) + 'px';
+    duoSz.style.top = Math.round(clamp(er.top + er.height / 2 - h / 2, 4, window.innerHeight - h - 4)) + 'px';
+  }
+  function closeDuoSz() { duoSz.hidden = true; duoSzWho = null; }
+  duoBtn.addEventListener('click', () => duoSet(!duo.on));
+  // a pen or the eraser (or its sizes) in the top bar: back to one person, with that pen / eraser
+  $('bar').addEventListener('click', (e) => {
+    if (duo.on && e.target.closest && (e.target.closest('#eraserGroup') || e.target.closest('#penGroup'))) duoSet(false);
+  }, true);
+  duoEls.forEach((el, i) => {
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const q = duo.p[i];
+      if (b.dataset.c) { q.tool = 'pen'; q.c = b.dataset.c; }
+      else if (b.classList.contains('dera')) { if (b._held) { b._held = false; return; } q.tool = 'eraser'; }
+      else return;
+      closeDuoSz(); syncDuo(); saveDuo(); hideRing();
+    });
+    const er = el.querySelector('.dera');                        // hold the eraser: its three sizes
+    let holdT = null;
+    er.addEventListener('pointerdown', () => { er._held = false; clearTimeout(holdT); holdT = setTimeout(() => { er._held = true; openDuoSz(i); }, 450); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => er.addEventListener(t, () => clearTimeout(holdT)));
+    const grip = el.querySelector('.dgrip');                     // drag the menu by its top
+    let drag = null;
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+      closeDuoSz();
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const r = board.getBoundingClientRect();
+      duo.pos[i] = { fx: (e.clientX - drag.dx - r.left) / r.width, fy: (e.clientY - drag.dy - r.top) / r.height };
+      placeDuo(i);
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      const r = board.getBoundingClientRect(), q = el.getBoundingClientRect();
+      duo.pos[i] = { fx: (q.left - r.left) / r.width, fy: (q.top - r.top) / r.height };   // where it really is (kept on the board)
+      saveDuo();
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+  });
+  duoSz.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dsz]');
+    if (!b || duoSzWho === null) return;
+    const q = duo.p[duoSzWho];
+    q.size = b.dataset.dsz; q.tool = 'eraser';
+    closeDuoSz(); syncDuo(); saveDuo();
+  });
+  document.addEventListener('pointerdown', (e) => {              // a press elsewhere closes the sizes (a tap on the board only closes them)
+    if (duoSz.hidden || duoSz.contains(e.target) || (e.target.closest && e.target.closest('.dera'))) return;
+    closeDuoSz();
+    if (e.target === canvas) closeTapId = e.pointerId;
+  }, true);
+  window.addEventListener('resize', () => { if (duo.on) { closeDuoSz(); duoEls.forEach((_, i) => placeDuo(i)); } });
+  syncDuo();
+  setTimeout(() => { try { if (sessionStorage.getItem(DUO_KEY) === '1') duoSet(true); } catch (_) {} }, 0);   // a reload in the same tab keeps it
+
   // Picking a tool, a pen, the eraser or something to insert closes an open formula / graph window, so the next
   // press on the board does its job (what was typed is kept for next time, as with a tap on the board).
   document.addEventListener('click', (e) => {
@@ -3527,6 +3746,7 @@
     syncFs();
   }
   function setMode(m) {
+    if (m !== 'ar' && duo.on) duoSet(false);
     mode = m;
     document.body.classList.toggle('ar', m === 'ar');
     document.body.classList.toggle('math', m === 'math');
@@ -4999,7 +5219,7 @@
     state: () => ({
       mode, tool, color, grid, page: cur, pages: pages.length,
       undo: P().past.length, redo: P().future.length, sel: Array.from(sel),
-      editing: !!editing, dialog: dlg ? dlg.kind : null, tray: !tray.hidden,
+      editing: !!editing, dialog: dlg ? dlg.kind : null, tray: !tray.hidden, duo: duo.on ? duo.p.map((q) => Object.assign({}, q)) : null,
       cpen: cpen.c, cmine: cpen.u, cpal: !cpal.hidden, cmore: !cmore.hidden,
       items: P().items.map((it) => Object.assign({}, it, it.p ? { p: undefined, n: it.p.length / 2 } : null, it.svg ? { svg: it.svg.length } : null, { box: bbox(it).map(r1) })),
     }),
