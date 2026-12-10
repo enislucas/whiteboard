@@ -326,13 +326,15 @@
   }
   #dlg h2 { font-size: calc(var(--u) * 1.15); font-weight: 700; }
   .dcol { display: flex; flex-direction: column; gap: calc(var(--u) * 0.6); }
-  #dlg input {
+  #dlg input, #dlg textarea {
     font-size: calc(var(--u) * 1.05); padding: calc(var(--u) * 0.45) calc(var(--u) * 0.6);
     border: 1px solid #cfd4db; border-radius: calc(var(--u) * 0.5); width: 100%; outline: none; background: #fff; min-width: 0;
   }
-  #dlg input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #dlg input:focus, #dlg textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #fIn { display: block; resize: none; overflow: hidden; white-space: pre; }   /* one line, like a text field; Shift+Enter adds lines (math board) */
   .prev { min-height: calc(var(--u) * 5); border: 1px dashed #d5d9df; border-radius: calc(var(--u) * 0.5); display: flex; align-items: center; justify-content: center; padding: calc(var(--u) * 0.5); overflow: hidden; color: #9aa0a9; }
   .prev img { max-width: 100%; max-height: calc(var(--u) * 9); }
+  body.math .prev img { max-height: calc(var(--u) * 16); object-fit: contain; }      /* a formula of several lines, not squashed */
   .hint { color: var(--muted); font-size: calc(var(--u) * 0.8); line-height: 1.5; }
   #fCalc { display: flex; align-items: center; gap: calc(var(--u) * 0.6); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.35) calc(var(--u) * 0.3) calc(var(--u) * 0.75); border-radius: calc(var(--u) * 0.55); background: #edf7f0; color: #166534; }
   #fCalc[hidden] { display: none; }
@@ -628,7 +630,7 @@
 <div id="dlg" role="dialog" aria-labelledby="dlgTitle" hidden>
   <div id="dlgHead" title="Drag to move this window"><span class="grip" aria-hidden="true">⠿</span><h2 id="dlgTitle">Formula</h2><span class="gtip">drag to move</span></div>
   <div id="fBox" class="dcol">
-    <input id="fIn" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g.  x^2/3    sqrt(x+1)    sum_(i=1)^n i^2">
+    <textarea id="fIn" rows="1" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g.  x^2/3    sqrt(x+1)    sum_(i=1)^n i^2"></textarea>
     <div id="fKeys">
       <button type="button" data-ins="d/dx ‸" title="Derivative d/dx">d/dx</button>
       <button type="button" data-ins="dy/dx‸" title="dy/dx">dy/dx</button>
@@ -645,8 +647,8 @@
       <button type="button" data-ins="&quot;‸&quot;" title="Plain text: what is between the quotes stays text, not maths">"Text"</button>
     </div>
     <div id="fPrev" class="prev">Preview</div>
-    <div id="fCalc" hidden><span id="fCalcV"></span><button id="fCalcAdd" class="btn" type="button" title="Put the answer at the end of the formula">Put the answer in</button></div>
-    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;oo)</code>, <code>vec v</code>. Derivatives: <code>d/dx (x^2) = 2x</code>, <code>dy/dx</code>, <code>f'(x)</code>, <code>f''(x)</code>. Infinity: <code>infinity</code> or <code>oo</code>. Words between double quotes stay plain text: <code>"area of" pi r^2</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.<span class="mathonly"> Calculate: <code>e^7</code>, <code>sqrt(2)</code>, <code>sin(30°)</code>, or <code>f(2)</code> when <code>f(x) = …</code> is written on this page; the answer shows under the preview.</span></div>
+    <div id="fCalc" hidden><span id="fCalcV"></span><button id="fCalcAdd" class="btn" type="button" title="Put the answer into the formula, right after what was worked out">Put the answer in</button></div>
+    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;oo)</code>, <code>vec v</code>. Derivatives: <code>d/dx (x^2) = 2x</code>, <code>dy/dx</code>, <code>f'(x)</code>, <code>f''(x)</code>. Infinity: <code>infinity</code> or <code>oo</code>. Words between double quotes stay plain text: <code>"area of" pi r^2</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.<span class="mathonly"> Calculate: <code>e^7</code>, <code>sin(30°)</code>, <code>sum_(k=1)^10 k^2</code>; after <code>f(x) = x^2 =&gt;</code> (or with <code>f(x) = …</code> anywhere on this page): <code>f(2)</code>, <code>f'(2)</code>, <code>int_0^1 f(x) dx</code>. The answer shows under the preview. <b>Shift+Enter</b> starts a new line in the same formula.</span></div>
   </div>
   <div id="gBox" class="dcol">
     <div class="gfn"><i style="background:#2563eb"></i><span>y =</span><input data-g="0" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - 3"></div>
@@ -1226,9 +1228,181 @@
     if (!(n >= 0) || n > 170 || Math.floor(n) !== n) return NaN;
     let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
   }
-  // opt (for calculating): {fns: {f: fn, …} functions written on the page, v: the variable's letter, or null for none}
+  // ----- f'(2) is worked out exactly (not with small steps): a "jet" [a0, a1, …, a(N-1)] is a value with its
+  // derivatives (a_k = the k-th derivative / k!), and every step of a formula has its rule for jets.
+  const jetCache = {};
+  function jetOps(N) {
+    if (jetCache[N]) return jetCache[N];
+    const z = () => new Array(N).fill(0);
+    const c = (v) => { const r = z(); r[0] = v; return r; };
+    const id = (v) => { const r = c(v); if (N > 1) r[1] = 1; return r; };
+    const flat = (a) => { for (let k = 1; k < N; k++) if (a[k] !== 0) return false; return true; };
+    const nanTail = (r) => { for (let k = 1; k < N; k++) r[k] = NaN; return r; };
+    const add = (a, b) => a.map((v, k) => calcSum(v, b[k]));
+    const sub = (a, b) => a.map((v, k) => calcSum(v, -b[k]));
+    const neg = (a) => a.map((v) => -v);
+    const mul = (a, b) => {
+      const r = z();
+      for (let k = 0; k < N; k++) { let t = 0; for (let i = 0; i <= k; i++) t = calcSum(t, a[i] * b[k - i]); r[k] = t; }
+      return r;
+    };
+    const div = (a, b) => {
+      const r = z();
+      for (let k = 0; k < N; k++) { let t = a[k]; for (let i = 1; i <= k; i++) t = calcSum(t, -b[i] * r[k - i]); r[k] = t / b[0]; }
+      return r;
+    };
+    const chain = (a, h0, q) => {            // h(a) when h'(a) = q is known: h_k = (1/k) Σ i·a_i·q_(k-i)
+      const r = z(); r[0] = h0;
+      for (let k = 1; k < N; k++) { let t = 0; for (let i = 1; i <= k; i++) t = calcSum(t, i * a[i] * q[k - i]); r[k] = t / k; }
+      return r;
+    };
+    const exp = (a) => {
+      const r = z(); r[0] = Math.exp(a[0]);
+      for (let k = 1; k < N; k++) { let t = 0; for (let i = 1; i <= k; i++) t = calcSum(t, i * a[i] * r[k - i]); r[k] = t / k; }
+      return r;
+    };
+    const one = c(1);
+    const ln = (a) => chain(a, Math.log(a[0]), div(one, a));
+    const sincos = (a, hyp) => {
+      const sn = z(), cs = z();
+      sn[0] = hyp ? Math.sinh(a[0]) : csin(a[0]); cs[0] = hyp ? Math.cosh(a[0]) : ccos(a[0]);
+      for (let k = 1; k < N; k++) {
+        let p = 0, q = 0;
+        for (let i = 1; i <= k; i++) { p = calcSum(p, i * a[i] * cs[k - i]); q = calcSum(q, i * a[i] * sn[k - i]); }
+        sn[k] = p / k; cs[k] = (hyp ? q : -q) / k;
+      }
+      return [sn, cs];
+    };
+    const powc = (a, e, v0) => {             // a^e for a number e (v0: its value)
+      if (flat(a)) return c(v0);
+      if (Number.isInteger(e)) {                           // multiply (x^2 at 0 works too)
+        let b = e < 0 ? div(one, a) : a, n = Math.abs(e), r = c(1);
+        for (;;) { if (n % 2) r = mul(r, b); n = Math.floor(n / 2); if (!n) break; b = mul(b, b); }
+        return r;
+      }
+      const r = z(); r[0] = v0;
+      if (a[0] === 0) return nanTail(r);     // sqrt(x) at 0: no derivative
+      for (let k = 1; k < N; k++) { let t = 0; for (let i = 1; i <= k; i++) t = calcSum(t, ((e + 1) * i - k) * a[i] * r[k - i]); r[k] = t / (k * a[0]); }
+      return r;
+    };
+    const rpow = (a, e) => powc(a, e, powr(a[0], e));
+    const pow = (a, b) => {
+      if (flat(b)) return powc(a, b[0], powr(a[0], b[0]));
+      if (flat(a) && a[0] > 0) return exp(mul(b, c(Math.log(a[0]))));     // 2^x, e^x
+      const r = exp(mul(b, ln(a))); r[0] = powr(a[0], b[0]); return r;    // x^x (a negative base: no derivative)
+    };
+    const step = (fn, jump) => (a) => { const r = c(fn(a[0])); return !flat(a) && jump(a[0]) ? nanTail(r) : r; };
+    const sq1 = (a) => sub(one, mul(a, a));
+    const asin = (a) => chain(a, Math.asin(a[0]), rpow(sq1(a), -0.5));
+    const acos = (a) => chain(a, Math.acos(a[0]), neg(rpow(sq1(a), -0.5)));
+    const atan = (a) => chain(a, Math.atan(a[0]), div(one, add(one, mul(a, a))));
+    const sin = (a) => sincos(a)[0], cos = (a) => sincos(a)[1];
+    const f = {
+      sin, cos, tan: (a) => { const t = sincos(a); return div(t[0], t[1]); }, cot: (a) => { const t = sincos(a); return div(t[1], t[0]); },
+      sec: (a) => div(one, cos(a)), csc: (a) => div(one, sin(a)), cosec: (a) => div(one, sin(a)),
+      asin, acos, atan, arcsin: asin, arccos: acos, arctan: atan,
+      sinh: (a) => sincos(a, true)[0], cosh: (a) => sincos(a, true)[1], tanh: (a) => { const t = sincos(a, true); return div(t[0], t[1]); },
+      sqrt: (a) => powc(a, 0.5, Math.sqrt(a[0])), cbrt: (a) => powc(a, 1 / 3, Math.cbrt(a[0])),
+      abs: (a) => {
+        if (a[0] > 0) return a;
+        if (a[0] < 0) return neg(a);
+        let m = 1;
+        while (m < N && a[m] === 0) m++;
+        if (m === N) return a;
+        return m % 2 ? nanTail(c(0)) : a[m] > 0 ? a : neg(a);     // |x| at 0: a corner; |x^2| at 0: no corner
+      },
+      ln, log: (a) => chain(a, Math.log10(a[0]), div(c(Math.LOG10E), a)), exp,
+      floor: step(Math.floor, Number.isInteger), ceil: step(Math.ceil, Number.isInteger),
+      round: step(Math.round, (v) => Math.abs(v % 1) === 0.5), sign: step(Math.sign, (v) => v === 0),
+    };
+    const inv = {
+      sin: asin, cos: acos, tan: atan,
+      sinh: (a) => chain(a, Math.asinh(a[0]), rpow(add(mul(a, a), one), -0.5)),
+      cosh: (a) => chain(a, Math.acosh(a[0]), rpow(sub(mul(a, a), one), -0.5)),
+      tanh: (a) => chain(a, Math.atanh(a[0]), div(one, sq1(a))),
+      sec: (a) => acos(div(one, a)), csc: (a) => asin(div(one, a)), cosec: (a) => asin(div(one, a)), cot: (a) => atan(div(one, a)),
+    };
+    const fact = (a) => { const r = c(factorial(a[0])); return flat(a) ? r : nanTail(r); };
+    return (jetCache[N] = { c, id, add, sub, neg, mul, div, pow, fact, abs: f.abs, f, inv });
+  }
+  function jetCompose(t, u) {                // t(u): t = Taylor coefficients around u[0]; u a jet of the same length
+    const J = jetOps(u.length), d = u.slice();
+    d[0] = 0;
+    let r = J.c(t[t.length - 1]);
+    for (let j = t.length - 2; j >= 0; j--) r = J.add(J.mul(r, d), J.c(t[j]));
+    return r;
+  }
+  function calcNote(msg) { const err = new Error(msg); err.note = msg; return err; }
+  // ∫ from a to b: Gauss–Kronrod (15 points); the piece with the biggest error is halved until the answer settles
+  const GK_X = [0.991455371120812639, 0.949107912342758525, 0.864864423359769073, 0.741531185599394440, 0.586087235467691130, 0.405845151377397167, 0.207784955007898468];
+  const GK_W = [0.022935322010529225, 0.063092092629978553, 0.104790010322250184, 0.140653259715525919, 0.169004726639267903, 0.190350578064785410, 0.204432940075298892, 0.209482141084727828];
+  const G_W = [0.129484966168869693, 0.279705391489276668, 0.381830050505118945, 0.417959183673469388];
+  let calcWork = 0;                            // values worked out for one answer: a cap keeps typing smooth
+  function calcCount(n) { if ((calcWork += n) > 1e6) throw calcNote('No answer: that is too much to work out here.'); }
+  // Each piece is done whole and as two halves: the halves see what the nodes of the whole piece miss (a jump near
+  // its end, a narrow peak). The piece with the biggest error is split, until the answer settles. It starts from 8
+  // uneven pieces, so a pole on each side (tan x from -pi to pi) cannot cancel out to an exact 0.
+  const GK_CUTS = [0, 0.1093, 0.2381, 0.3627, 0.5171, 0.6389, 0.7613, 0.8857, 1];
+  function calcIntegral(f, a, b) {
+    if (!isFinite(a) || !isFinite(b)) throw calcNote('An integral needs limits that are numbers.');
+    if (a === b) return 0;
+    const tiny = Math.abs(b - a) * 1e-12;
+    const gk = (lo, hi) => {
+      const m = (lo + hi) / 2, h = (hi - lo) / 2;
+      let bad = false;
+      const at = (x) => { const y = f(x); if (isFinite(y)) return y; bad = true; return 0; };
+      const fm = at(m);
+      let k = GK_W[7] * fm, g = G_W[3] * fm, ab = GK_W[7] * Math.abs(fm);
+      for (let j = 0; j < 7; j++) {
+        const u = at(m - h * GK_X[j]), w = at(m + h * GK_X[j]);
+        k += GK_W[j] * (u + w); ab += GK_W[j] * (Math.abs(u) + Math.abs(w));
+        if (j % 2) g += G_W[(j - 1) / 2] * (u + w);
+      }
+      calcCount(15);
+      return { k: k * h, g: g * h, ab: ab * Math.abs(h), bad };
+    };
+    const piece = (lo, hi) => {
+      const mid = (lo + hi) / 2, W = gk(lo, hi), L = gk(lo, mid), R = gk(mid, hi), v = L.k + R.k;
+      const bad = W.bad || L.bad || R.bad;            // a value that is not a number: split until it is only a point
+      const e = bad && Math.abs(hi - lo) > tiny ? Infinity : Math.max(Math.abs(v - W.k), Math.abs(L.k - L.g) + Math.abs(R.k - R.g));
+      return { lo, hi, v, e, ab: L.ab + R.ab };
+    };
+    const ps = [];
+    for (let i = 0; i < 8; i++) ps.push(piece(a + (b - a) * GK_CUTS[i], i === 7 ? b : a + (b - a) * GK_CUTS[i + 1]));
+    for (let n = 0; ; n++) {
+      let v = 0, e = 0, ab = 0, w = 0;
+      ps.forEach((q, i) => { v += q.v; e += q.e; ab += q.ab; if (q.e > ps[w].e) w = i; });
+      const size = Math.max(Math.abs(v), ab);
+      if (e <= 1e-13 * size || (n >= 300 && e <= 1e-8 * size)) {
+        if (ab === 0) {                                 // only zeros seen: really 0, or a peak too narrow for this range?
+          for (let i = 0; i <= 256; i++) { const y = f(a + (b - a) * i / 256); if (y !== 0 && isFinite(y)) throw calcNote('No answer: the range is too wide to work this integral out; try smaller limits.'); }
+          return 0;
+        }
+        return Math.abs(v) <= 1e-13 * ab ? 0 : v;      // the integral of x - 2 from 0 to 4 is 0, not 1.2 × 10⁻¹⁶
+      }
+      if (n >= 300) {
+        if (e === Infinity) return NaN;                 // a stretch where it is not a real number (sqrt(1 - x) past 1)
+        throw calcNote('No answer: this integral does not settle (is it infinite somewhere between the limits?).');
+      }
+      const q = ps[w], mid = (q.lo + q.hi) / 2;
+      if (!(mid > q.lo && mid < q.hi)) { q.e = 0; continue; }     // too small to split (next to a pole at the end): keep it
+      ps.splice(w, 1, piece(q.lo, mid), piece(mid, q.hi));
+    }
+  }
+  function calcSigma(f, lo, hi) {             // Σ from lo to hi
+    const a = Math.round(lo), b = Math.round(hi);
+    if (!(Math.abs(a - lo) < 1e-9 && Math.abs(b - hi) < 1e-9)) throw calcNote('A sum needs whole numbers as its limits.');
+    if (b - a > 100000) throw calcNote('That sum has too many terms to add up here.');
+    calcCount(Math.max(0, b - a + 1));
+    let t = 0;
+    for (let k = a; k <= b; k++) t = calcSum(t, f(k));
+    return t;
+  }
+  // opt (for calculating): {fns: {f: fn, …} functions written on the page, v: the variable's letter, or null for none,
+  // n: jet length when working out a derivative (else numbers), deriv / derivJet: f'(…) of a function in fns}
   function compileExpr(src, opt) {
     const ufns = opt && opt.fns ? opt.fns : null, uv = opt ? opt.v : 'x', FN = opt ? CALC_FUNCS : FUNCS;
+    const J = opt && opt.n ? jetOps(opt.n) : null;          // working out a derivative: every value carries its derivatives
     const names = !opt ? NAMES : Object.keys(FUNCS).concat(Object.keys(CONSTS), uv ? [uv] : [], ufns ? Object.keys(ufns) : [])
       .filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => b.length - a.length);
     let s = String(src).toLowerCase()
@@ -1263,6 +1437,12 @@
         i += word.length; continue;
       }
       if ('+-*/^()|!'.indexOf(ch) >= 0) { toks.push({ t: ch }); i++; continue; }
+      const last = toks[toks.length - 1];
+      if (opt && /['′″‴]/.test(ch) && last && last.t === 'fn' && ufns && ufns[last.v]) {     // f'(2), f''(2)
+        last.d = (last.d || 0) + (ch === '″' ? 2 : ch === '‴' ? 3 : 1);
+        if (last.d > 10) throw new Error('Too many dashes');
+        i++; continue;
+      }
       throw new Error('Cannot use "' + ch + '" here');
     }
     let p = 0, absDepth = 0;
@@ -1274,7 +1454,8 @@
       let a = term();
       while (is('+') || is('-')) {
         const op = toks[p++].t, b = term(), l = a;
-        if (opt) a = op === '+' ? (x) => calcSum(l(x), b(x)) : (x) => calcSum(l(x), -b(x));
+        if (J) a = op === '+' ? (x) => J.add(l(x), b(x)) : (x) => J.sub(l(x), b(x));
+        else if (opt) a = op === '+' ? (x) => calcSum(l(x), b(x)) : (x) => calcSum(l(x), -b(x));
         else a = op === '+' ? (x) => l(x) + b(x) : (x) => l(x) - b(x);
       }
       return a;
@@ -1283,76 +1464,83 @@
       let a = unary();
       while (is('*') || is('/')) {
         const op = toks[p++].t;
-        if (op === '*') { const b = unary(), l = a; a = (x) => l(x) * b(x); }
+        if (op === '*') { const b = unary(), l = a; a = J ? (x) => J.mul(l(x), b(x)) : (x) => l(x) * b(x); }
         else {
           // 1/2x = (1/2)x, the same way the Formula tool shows it
           const b = divisor(), l = a;
-          a = (x) => l(x) / b(x);
-          while (startsPrimary(peek())) { const c = power(), q = a; a = (x) => q(x) * c(x); }
+          a = J ? (x) => J.div(l(x), b(x)) : (x) => l(x) / b(x);
+          while (startsPrimary(peek())) { const c = power(), q = a; a = J ? (x) => J.mul(q(x), c(x)) : (x) => q(x) * c(x); }
         }
       }
       return a;
     }
     function divisor() {
-      if (is('-')) { p++; const a = divisor(); return (x) => -a(x); }
+      if (is('-')) { p++; const a = divisor(); return J ? (x) => J.neg(a(x)) : (x) => -a(x); }
       if (is('+')) { p++; return divisor(); }
       return power();
     }
     function unary() {
-      if (is('-')) { p++; const a = unary(); return (x) => -a(x); }
+      if (is('-')) { p++; const a = unary(); return J ? (x) => J.neg(a(x)) : (x) => -a(x); }
       if (is('+')) { p++; return unary(); }
       return implicit();
     }
     function implicit() {           // 2x, 3(x+1), x sin x
       let a = power();
-      while (startsPrimary(peek())) { const b = power(), l = a; a = (x) => l(x) * b(x); }
+      while (startsPrimary(peek())) { const b = power(), l = a; a = J ? (x) => J.mul(l(x), b(x)) : (x) => l(x) * b(x); }
       return a;
     }
     function exponent() {
-      if (is('-')) { p++; const a = exponent(); return (x) => -a(x); }
+      if (is('-')) { p++; const a = exponent(); return J ? (x) => J.neg(a(x)) : (x) => -a(x); }
       if (is('+')) { p++; return exponent(); }
       return power();
     }
     function power() {
       const b = postfix();
-      if (is('^')) { p++; const e = exponent(); return (x) => powr(b(x), e(x)); }
+      if (is('^')) { p++; const e = exponent(); return J ? (x) => J.pow(b(x), e(x)) : (x) => powr(b(x), e(x)); }
       return b;
     }
     function postfix() {
       let a = primary();
-      while (is('!')) { p++; const l = a; a = (x) => factorial(l(x)); }
+      while (is('!')) { p++; const l = a; a = J ? (x) => J.fact(l(x)) : (x) => factorial(l(x)); }
       return a;
     }
     function primary() {
       const tk = toks[p++];
       if (!tk) throw new Error('Something is missing at the end');
       switch (tk.t) {
-        case 'num': { const v = tk.v; return () => v; }
+        case 'num': { const v = tk.v; if (J) { const cv = J.c(v); return () => cv; } return () => v; }
         case 'x': return (x) => x;
         case '(': { const a = expr(); expect(')'); return a; }
-        case '|': { absDepth++; const a = expr(); absDepth--; expect('|'); return (x) => Math.abs(a(x)); }
+        case '|': { absDepth++; const a = expr(); absDepth--; expect('|'); return J ? (x) => J.abs(a(x)) : (x) => Math.abs(a(x)); }
         case 'fn': {
           let pw = null, inverse = false;
           if (is('^')) {
             const a1 = toks[p + 1], a2 = toks[p + 2], a3 = toks[p + 3], a4 = toks[p + 4];
-            const one = (t) => t && t.t === 'num' && t.v === 1;
+            const one = (t) => t && t.t === 'num' && t.v === 1, a5 = toks[p + 5];
+            if (ufns && ufns[tk.v] && a1 && a1.t === '(' && a2 && a2.t === '(' && a3 && a3.t === 'num' && Number.isInteger(a3.v) && a3.v >= 1 && a3.v <= 10 &&
+                a4 && a4.t === ')' && a5 && a5.t === ')') {
+              p += 6; tk.d = (tk.d || 0) + a3.v;      // f^((3))(0), f^{(3)}(0): the third derivative
+            } else {
             if (ufns && ufns[tk.v] && a1 && ((a1.t === '-' && one(a2)) || (a1.t === '(' && a2 && a2.t === '-' && one(a3) && a4 && a4.t === ')'))) {
               const err = new Error('inverse'); err.note = calcName(tk.v) + '⁻¹ is the inverse function: the calculator cannot work it out.'; throw err;
             }
             if (INVERSE[tk.v] && a1 && a1.t === '-' && one(a2) && !(a3 && (a3.t === '^' || a3.t === '!'))) { p += 3; inverse = true; }
             else if (INVERSE[tk.v] && a1 && a1.t === '(' && a2 && a2.t === '-' && one(a3) && a4 && a4.t === ')') { p += 5; inverse = true; }
             else { p++; pw = exponent(); }
+            }
           }
-          const f = inverse ? INVERSE[tk.v] : (ufns && ufns[tk.v]) || FN[tk.v];
+          const f = tk.d ? (J ? (u) => opt.derivJet(tk.v, tk.d, u) : (x0) => opt.deriv(tk.v, tk.d, x0))   // f'(…)
+            : J ? (inverse ? J.inv[tk.v] : (ufns && ufns[tk.v]) || J.f[tk.v])
+            : inverse ? INVERSE[tk.v] : (ufns && ufns[tk.v]) || FN[tk.v];
           let arg;
           if (is('(')) { p++; arg = expr(); expect(')'); }
           else {
             if (!startsPrimary(peek())) throw new Error(tk.v + ' needs something after it, like ' + tk.v + '(x)');
             arg = power();
-            while (startsPrimary(peek()) && peek().t !== 'fn') { const b = power(), l = arg; arg = (x) => l(x) * b(x); }
+            while (startsPrimary(peek()) && peek().t !== 'fn') { const b = power(), l = arg; arg = J ? (x) => J.mul(l(x), b(x)) : (x) => l(x) * b(x); }
           }
           const a = arg;
-          if (pw) { const e = pw; return (x) => powr(f(a(x)), e(x)); }
+          if (pw) { const e = pw; return J ? (x) => J.pow(f(a(x)), e(x)) : (x) => powr(f(a(x)), e(x)); }
           return (x) => f(a(x));
         }
         default: throw new Error('Unexpected "' + tk.t + '"');
@@ -1403,13 +1591,15 @@
     }
     return String(s).replace(supBack.re, (m) => '^(' + m.split('').map((c) => supBack[c]).join('') + ')');
   }
-  function calcSource(src, v) {               // v: the variable of an f(v) = … (kept as it is), or null
-    let s = unSup(src);
+  function calcSource(src, v, sp) {           // v: the variable of an f(v) = … (kept as it is), or null; sp: collects ∫ and Σ
+    let s = unSup(src).replace(/∫/g, ' int ').replace(/[∑Σ]/g, ' sum ');
     if (s.indexOf('\\') >= 0) {                // LaTeX
-      s = s.replace(/\\(?:left|right|displaystyle|quad|qquad|[,;:! ])/g, ' ').replace(/\\operatorname\s*\{(\w+)\}/g, '$1');
+      s = s.replace(/\\(?:left|right|displaystyle|limits|quad|qquad|[,;:! ])/g, ' ').replace(/\\operatorname\s*\{(\w+)\}/g, '$1')
+        .replace(/\\math(?:rm|it)\s*\{\s*d\s*\}/g, ' d')
+        .replace(/\^\s*\{\s*((?:\\prime\s*)+)\}|\^\s*\\prime/g, (m, g) => "'".repeat(g ? g.split('\\prime').length - 1 : 1));
       s = calcRewrite(s, /\\[dt]?frac/, (t, i) => { const a = calcGroup(t, i), b = calcGroup(t, a[1]); return ['((' + a[0] + ')/(' + b[0] + '))', b[1]]; });
       s = calcRewrite(s, /\\sqrt\s*\[/, (t, i) => { const k = t.indexOf(']', i); if (k < 0) throw new Error('A bracket is not closed'); const a = calcGroup(t, k + 1); return ['((' + a[0] + ')^(1/(' + t.slice(i, k) + ')))', a[1]]; });
-      s = s.replace(/\\(cdot|times|ast)/g, '*').replace(/\\div/g, '/').replace(/\\(pi|sqrt|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp)(?![a-z])/gi, ' $1 ');
+      s = s.replace(/\\(cdot|times|ast)/g, '*').replace(/\\div/g, '/').replace(/\\(pi|sqrt|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp|int|sum)(?![a-z])/gi, ' $1 ');
       if (s.indexOf('\\') >= 0) throw new Error('This LaTeX cannot be calculated');
     }
     s = s.replace(/xx|\*\*|cdot|\bast\b/g, '*').replace(/-:/g, '/');
@@ -1421,44 +1611,207 @@
       if (pw && !/^\s*[({]/.test(t.slice(bse[1]))) { const ex = calcGroup(t, a[1] + pw[0].length); a = [a[0] + '^(' + ex[0] + ')', ex[1]]; }   // log_2 8^2 = log_2(8^2)
       return ['(ln(' + a[0] + ')/ln(' + bse[0] + '))', a[1]];
     });
-    s = s.replace(/(?<![A-Za-z])([A-Z])(?=\s*(?:\^\s*(?:[-+]?\d+|\(\s*[-+]?\d+\s*\)|\{\s*[-+]?\d+\s*\})\s*)?\()/g, (m, c) => (v && c.toLowerCase() === v ? m : calcKey(c)));
+    s = s.replace(/(?<![A-Za-z])([A-Z])(?=['′″‴]*\s*(?:\^\s*(?:[-+]?\d+|\(\s*[-+]?\d+\s*\)|\{\s*[-+]?\d+\s*\})\s*)?\()/g, (m, c) => (v && c.toLowerCase() === v ? m : calcKey(c)));
+    if (sp) s = calcSpecials(s, v, sp);
+    return s;
+  }
+  // int_0^2 x^2 dx and sum_(k=1)^10 k^2 become a stand-in function qqqa(…) (worked out by calcIntegral / calcSigma)
+  function calcBound(s, i) {                   // a limit: 0, -1, 2.5, pi, (…) or {…}
+    const m = /^\s*[-+]?\s*\d+(?:[.,]\d+)?/.exec(s.slice(i));
+    return m ? [m[0], i + m[0].length] : calcGroup(s, i);
+  }
+  function calcIntegralEnd(s, i) {             // where its dx is: {at, end, v}
+    let depth = 0, nest = 0;
+    for (let j = i; j < s.length; j++) {
+      const ch = s[j];
+      if ('({['.indexOf(ch) >= 0) depth++;
+      else if (')}]'.indexOf(ch) >= 0) { if (--depth < 0) return null; }
+      else if (!depth && /[a-z]/i.test(ch) && !/[a-z]/i.test(s[j - 1] || '')) {
+        if (/^int(?![a-z])/i.test(s.slice(j))) nest++;
+        const d = /^d\s*([a-z])(?![a-z(])/i.exec(s.slice(j));
+        if (d) { if (nest) nest--; else return { at: j, end: j + d[0].length, v: d[1].toLowerCase() }; }
+      }
+    }
+    return null;
+  }
+  function calcSigmaEnd(s, i) {                // a sum takes what follows it up to the next + or - (sum_(k=1)^3 k + 1 = 7)
+    let depth = 0, seen = false;
+    for (let j = i; j < s.length; j++) {
+      const ch = s[j];
+      if ('({['.indexOf(ch) >= 0) depth++;
+      else if (')}]'.indexOf(ch) >= 0) { if (--depth < 0) return j; }
+      else if (!depth && seen && (ch === '+' || ch === '-') && !/[\^*/_]\s*$/.test(s.slice(i, j))) return j;
+      if (ch.trim()) seen = true;
+    }
+    return s.length;
+  }
+  function calcSpecials(s, v, sp) {
+    for (let n = 0; n < 20; n++) {
+      const m = /(?<![A-Za-z])(int|sum)\s*_/.exec(s);
+      if (!m) break;
+      const lo = calcBound(s, m.index + m[0].length), up = /^\s*\^/.exec(s.slice(lo[1]));
+      if (!up) break;                          // no upper limit: it stays, and cannot be worked out
+      const hi = calcBound(s, lo[1] + up[0].length), q = { k: m[1], lo: lo[0], hi: hi[0] };
+      let end;
+      if (q.k === 'sum') {
+        const k = /^\s*([a-z])\s*=([\s\S]+)$/i.exec(q.lo);
+        if (!k) break;
+        q.v = k[1].toLowerCase(); q.lo = k[2]; end = calcSigmaEnd(s, hi[1]); q.body = s.slice(hi[1], end);
+      } else {
+        const d = calcIntegralEnd(s, hi[1]);
+        if (!d) break;
+        q.v = d.v; q.body = s.slice(hi[1], d.at); end = d.end;
+      }
+      if (!q.body.trim()) break;
+      const name = 'qqq' + String.fromCharCode(97 + n);
+      sp[name] = q;
+      s = s.slice(0, m.index) + ' (' + name + '(' + (v || '0') + ')) ' + s.slice(end);
+    }
     return s;
   }
   const CALC_SPLIT = /~~|≈|(?<![<>!:=~])=(?!=)/;
-  // f(x) = … written on this page (formula, text, graph): the last one that uses its letter counts, so
-  // f(x) = 0, f(a) = 7 or f(x) = g(x) written while solving do not replace f(x) = x^2 - 5x + 6
-  function pageDefs() {
+  function calcSplitEq(t) {                    // a = b ≈ c -> [a, b, c], but not at the = of sum_(k=1)
+    const out = [], re = /~~|≈|(?<![<>!:=~])=(?!=)/y;
+    let depth = 0, start = 0;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if ('([{'.indexOf(ch) >= 0) depth++;
+      else if (')]}'.indexOf(ch) >= 0) { if (depth) depth--; }
+      else if (!depth) {
+        re.lastIndex = i;
+        const m = re.exec(t);
+        if (m) { out.push(t.slice(start, i)); start = i + m[0].length; i = start - 1; }
+      }
+    }
+    out.push(t.slice(start));
+    return out;
+  }
+  // A formula can say several things: f(x) = x^2 => f(2) = 4, on several lines, or with ; or , or "words" between.
+  // The pieces: [{s, a, b}] (each one's text, and where it starts and ends in the formula)
+  const CALC_SEP = /^(?:<?=+>|⇒|⟹|⇔|;|,(?=\s)|\\\\|\\(?:Rightarrow|Longrightarrow|implies|iff|Leftrightarrow|Longleftrightarrow|quad|qquad)(?![a-zA-Z])|\\text\s*\{[^}]*\})/;
+  function calcStatements(raw) {
+    const out = [], n = raw.length;
+    let depth = 0, start = 0, i = 0, w = false;           // w: this piece comes after "words" or \text{…}
+    const push = (a, b) => {
+      while (a < b && /[\s$]/.test(raw[a])) a++;
+      while (b > a && /[\s$]/.test(raw[b - 1])) b--;
+      if (b > a) out.push({ s: raw.slice(a, b), a, b, w });
+    };
+    while (i < n) {
+      const ch = raw[i];
+      if (ch === '\n') { push(start, i); depth = 0; w = false; start = ++i; continue; }
+      if (ch === '"') {
+        push(start, i);
+        let j = raw.indexOf('"', i + 1);
+        const nl = raw.indexOf('\n', i + 1);
+        if (j < 0 || (nl >= 0 && nl < j)) j = (nl < 0 ? n : nl) - 1;      // no closing quote on this line (5" wide)
+        i = j + 1; start = i; w = true; continue;
+      }
+      if (!depth && raw[i - 1] !== '\\') {
+        const rest = raw.slice(i);
+        let m = CALC_SEP.exec(rest);
+        if (!m && !/[a-zA-Z]/.test(raw[i - 1] || '')) m = /^(?:implies|iff|rArr)(?![a-zA-Z])/.exec(rest);
+        if (m) { push(start, i); i += m[0].length; start = i; w = /^\\text/.test(m[0]); continue; }
+      }
+      if ('([{'.indexOf(ch) >= 0) depth++;
+      else if (')]}'.indexOf(ch) >= 0 && depth) depth--;
+      i++;
+    }
+    push(start, n);
+    return out;
+  }
+  // f(x) = … : the last one that uses its letter counts, so f(x) = 0, f(a) = 7 or f(x) = g(x) written while solving
+  // do not replace f(x) = x^2 - 5x + 6
+  function defsFrom(list) {
     const defs = {}, mid = {}, weak = {};
-    const look = (str) => String(str || '').split(/\n/).forEach((line) => {
-      const m = /^\s*([a-zA-Z])\s*\(\s*([a-zA-Z])\s*\)\s*:?=\s*(.+)$/.exec(line.replace(/\\left|\\right/g, ''));
+    list.forEach((str) => calcStatements(String(str || '')).forEach((q) => {
+      const m = /^\s*([a-zA-Z])\s*\(\s*([a-zA-Z])\s*\)\s*:?=\s*(.+)$/.exec(q.s.replace(/\\left|\\right/g, ''));
       if (!m) return;
-      const name = calcKey(m[1]), v = m[2].toLowerCase(), body = m[3].split(CALC_SPLIT)[0].trim();
+      const name = calcKey(m[1]), v = m[2].toLowerCase(), body = calcSplitEq(m[3])[0].trim();
       if (name === 'e' || name === 'x' || v === 'e' || m[1].toLowerCase() === v || !body) return;
       const b = unSup(body), call = /(?<![A-Za-z])[A-Za-z]\s*\(\s*[A-Za-z]\s*\)/g;
       const uses = new RegExp('(?<![A-Za-z])' + v + '(?![A-Za-z])', 'i').test(b.replace(call, ' '));
       const via = new RegExp('(?<![A-Za-z])[A-Za-z]\\s*\\(\\s*' + v + '\\s*\\)', 'i').test(b);   // f(x) = g(x)
       (uses ? defs : via ? mid : weak)[name] = { v, body };
-    });
-    P().items.forEach((it) => {
-      if (it.k === 'math') look(it.src);
-      else if (it.k === 'text') look(it.t);
-      else if (it.k === 'graph') (it.f || []).forEach((q) => look(q.e));
-    });
+    }));
     [mid, weak].forEach((o) => Object.keys(o).forEach((k) => { if (!defs[k]) defs[k] = o[k]; }));   // f(x) = 5 alone still counts
     return defs;
   }
-  function userFns(defs) {
-    const out = {};
-    let depth = 0;
+  // written on this page (formula, text, graph); skip: the formula being changed (its window says what counts now)
+  function pageDefList(skip) {
+    const list = [];
+    P().items.forEach((it) => {
+      if (it.id === skip) return;
+      if (it.k === 'math') list.push(it.src);
+      else if (it.k === 'text') list.push(it.t);
+      else if (it.k === 'graph') (it.f || []).forEach((q) => list.push(q.e));
+    });
+    return list;
+  }
+  // the functions, for numbers (N = 0) or for jets of length N (derivatives)
+  // A few more derivatives than asked are worked out: then sqrt(x^2) at 0 is seen as a corner (x^2 is not "flat" there)
+  const JET_GUARD = 6;
+  function calcCtx(defs) {
+    const ctx = { defs, by: {}, depth: 0 };
+    ctx.fns = (N) => {
+      if (N > 60) throw calcNote('No answer: too many derivatives (does a function use itself?).');
+      return ctx.by[N] || (ctx.by[N] = calcFns(ctx, N));
+    };
+    ctx.deriv = (name, d, x0) => {                  // f^(d)(x0)
+      const M = d + 1 + JET_GUARD, r = ctx.fns(M)[name](jetOps(M).id(x0));
+      if (isFinite(r[d])) return r[d] * factorial(d);
+      if (!isFinite(r[0])) return r[0];             // not a real number / too big there: the answer line says so
+      throw calcNote('No answer: the calculator cannot work out ' + calcName(name) + "'".repeat(d) + ' there (a corner, a jump or a vertical tangent?).');
+    };
+    ctx.derivJet = (name, d, u) => {                // f^(d)(u), u a jet: g(x) = f'(x), then g'(2)
+      const N = u.length, M = N + d + JET_GUARD, r = ctx.fns(M)[name](jetOps(M).id(u[0])), t = [];
+      for (let j = 0; j < N; j++) t.push(r[d + j] * factorial(d + j) / factorial(j));
+      return jetCompose(t, u);
+    };
+    return ctx;
+  }
+  function calcFns(ctx, N) {
+    const out = {}, defs = ctx.defs;
     Object.keys(defs).forEach((name) => {
       let comp = null;
       out[name] = (x) => {
-        if (!comp) comp = compileExpr(calcSource(defs[name].body, defs[name].v), { fns: out, v: defs[name].v });
-        if (++depth > 80) throw new Error(calcName(name) + '(' + defs[name].v + ') uses itself');
-        try { return comp(x); } finally { depth--; }
+        if (!comp) { const sp = {}; comp = compileExpr(calcSource(defs[name].body, defs[name].v, sp), calcOpt(ctx, N, defs[name].v, sp)); }
+        if (++ctx.depth > 80) throw new Error(calcName(name) + '(' + defs[name].v + ') uses itself');
+        try { return comp(x); } finally { ctx.depth--; }
       };
     });
     return out;
+  }
+  function calcOpt(ctx, N, v, sp) {
+    const fns = Object.assign({}, ctx.fns(N));
+    Object.keys(sp).forEach((k) => { fns[k] = calcSpecial(ctx, N, sp[k], v); });
+    return { fns, v, n: N, deriv: ctx.deriv, derivJet: ctx.derivJet };
+  }
+  function calcSpecial(ctx, N, q, v) {        // an ∫ or Σ: its limits may use the variable (F(x) = int_0^x f(t) dt)
+    const part = (src, w, n) => { const sp = {}; return compileExpr(calcSource(src, w, sp), calcOpt(ctx, n, w, sp)); };
+    const lo = part(q.lo, v, 0), hi = part(q.hi, v, 0), body = part(q.body, q.v, 0);   // compiled now: mistakes show at once
+    const run = q.k === 'int' ? calcIntegral : calcSigma;
+    if (!N) return (xv) => run(body, lo(xv), hi(xv));
+    // derivatives: d/dx of int_a(x)^b(x) g(t) dt = g(b)·b' - g(a)·a' (and the higher ones); a sum's are 0
+    const J = jetOps(N), loJ = part(q.lo, v, N), hiJ = part(q.hi, v, N), bodyJ = q.k === 'int' ? part(q.body, q.v, N) : null;
+    return (u) => {
+      const L = loJ(u), H = hiJ(u), moves = (B) => B.some((t, k) => k > 0 && t !== 0);
+      if (!bodyJ) {                                // a sum: its limits must stay put (S(n) = sum_(k=1)^n k has no S')
+        if (moves(L) || moves(H)) throw calcNote('No answer: a sum whose limit changes has no derivative.');
+        return J.c(run(body, L[0], H[0]));
+      }
+      let v0;
+      try { v0 = run(body, L[0], H[0]); } catch (_) { v0 = NaN; }    // F'(100) needs no F(100)
+      const r = J.c(v0);
+      [[H, 1], [L, -1]].forEach(([B, sign]) => {
+        if (!moves(B)) return;                     // a fixed limit adds nothing (int_0^x ln t dt: ln 0 is never needed)
+        const g = bodyJ(J.id(B[0])), G = [0];
+        for (let j = 1; j < N; j++) G.push(g[j - 1] / j);
+        const d = jetCompose(G, B);
+        for (let k = 1; k < N; k++) r[k] = calcSum(r[k], sign * d[k]);
+      });
+      return r;
+    };
   }
   function calcNum(v) {                        // {s: AsciiMath, tex: LaTeX, pretty: to show, exact}
     if (v === 0) return { s: '0', tex: '0', pretty: '0', exact: true };
@@ -1479,9 +1832,9 @@
     // rounded: 6 significant digits, but big numbers keep 2 decimals (e^20 ≈ 485165195.41)
     return plain(String(Number(v.toPrecision(Math.min(15, Math.max(6, Math.floor(Math.log10(a)) + 3))))), false);
   }
-  // What the Formula window can work out from what is typed: {show, add} (an answer), {note} (why not), or null
-  function calcInfo(src) {
-    try { return calcAnswer(src); } catch (_) { return null; }     // never break typing
+  // What the Formula window can work out from what is typed: {show, add, at} (an answer), {note} (why not), or null
+  function calcInfo(src, skip) {
+    try { return calcAnswer(src, skip); } catch (_) { return null; }     // never break typing
   }
   function calcCommaOk(t) {                    // decimal commas (2,5 + 1,5; sqrt(6,25)) yes; 1,000 / 1,2,3 / (2,3) no
     if (t.indexOf(',') < 0) return true;
@@ -1491,10 +1844,12 @@
     return !/^[(\[{]\s*[-+]?\d+(?:[.,]\d+)?\s*[,;]\s*[-+]?\d+(?:[.,]\d+)?\s*[)\]}]$/.test(t);   // a point (2,3) or [1,2]
   }
   let calcStrip = null;
-  function calcAnswer(src) {
-    src = String(src || '').trim().replace(/^\$+|\$+$/g, '').trim();
-    if (!src || /["]/.test(src)) return null;
-    const parts = src.split(CALC_SPLIT).map((q) => q.trim());
+  function calcAnswer(raw, skip) {
+    raw = String(raw || '');
+    const st = calcStatements(raw);                  // the last piece is worked out; the ones before may define f(x)
+    if (!st.length) return null;
+    const last = st[st.length - 1], src = last.s;
+    const parts = calcSplitEq(src).map((q) => q.trim());
     const trailing = parts.length > 1 && !parts[parts.length - 1];
     const eqEnd = trailing && /(?<![<>!:=~])=$/.test(src);       // ends with = (not ≈)
     while (parts.length && !parts[parts.length - 1]) parts.pop();
@@ -1503,8 +1858,12 @@
     if (/^[-+]?\d+(?:[.,]\d+)?$/.test(target)) return null;        // a number (… = 5): nothing to work out
     if (/[<>≤≥]|->|\boo\b|\binf/i.test(target)) return null;
     // not one number: 3 +- 1, points and intervals (2,3), 1,000,000, 3 1/2
-    if (/\+-|-\+|±|∓|\\pm|\\mp/.test(target) || !calcCommaOk(target)) return null;
+    // a piece right after "words" that starts with + - × …: one sum with a word in it (3 "apples" + 2), not two things
+    if (last.w && /^(?:[+\-*/×·÷^]|\\(?:times|cdot|div|pm)(?![a-zA-Z]))/.test(src)) return null;
+    target = target.replace(/(\d)\\[,;:! ]\s*(?=\d{3}(?!\d))/g, '$1');          // 1\,000 (a LaTeX thousands space) is 1000
+    if (/\+-|-\+|±|∓|\\pm|\\mp/.test(target) || !calcCommaOk(target.replace(/\\[,;:!]/g, ' '))) return null;   // \, is a LaTeX space
     if (target.indexOf('\\') < 0 && /(?<![\d.,_^])(?<!\^[-+])\d+(?:[.,]\d+)?\s+\d/.test(target)) return null;
+    if (/\d\s*\\[,;:! ]\s*\d/.test(target)) return null;                     // 2\,5: not one number
     if (/\d[eE][-+]?\d/.test(target)) return null;                // 1e-20 (computer notation), not 1·e − 20
     // only angles (180° - 60° - 70°): worked out in degrees, = 50°. With a function (sin 30°, f(30°)) ° is pi/180
     let deg = false;
@@ -1512,29 +1871,37 @@
       deg = true; target = target.replace(/°/g, '');
       if (/^\s*[-+]?\d+(?:[.,]\d+)?\s*$/.test(target)) return null;   // just 90°
     }
-    const defs = pageDefs();
+    // f(x) = … in this formula wins over the page
+    // ranked together, the formula's own last: its f(x) = x^3 wins, but its f(x) = 0 (a step while solving) does not
+    const defs = defsFrom(pageDefList(skip).concat(st.slice(0, -1).map((q) => q.s)));
+    calcWork = 0;
+    const ctx = calcCtx(defs), sp = {};
     let fn;
-    try { fn = compileExpr(calcSource(target, null), { fns: userFns(defs), v: null }); }
+    try { fn = compileExpr(calcSource(target, null, sp), calcOpt(ctx, 0, null, sp)); }
     catch (err) {
       if (err.note) return { note: err.note };
       if (!/^Unknown "/.test(err.message)) return null;
-      // f(2) with no f(x) = … on the page: say so (but not for algebra like y = m(x - 2) or A = P(1 + r)^n)
+      // f(2) with no f(x) = … : say so (but not for algebra like y = m(x - 2) or A = P(1 + r)^n)
       const calls = [];
-      target.replace(/(?<![A-Za-z\\])([A-Za-z])\s*\(/g, (m0, c) => { calls.push(c); return m0; });
+      target.replace(/(?<![A-Za-z\\])([A-Za-z])['′″‴]*\s*\(/g, (m0, c) => { calls.push(c); return m0; });
       const miss = calls.find((c) => !defs[calcKey(c)] && c !== 'e' && c !== 'x');
       if (!calcStrip) {
         const words = Object.keys(FUNCS).concat(Object.keys(CONSTS), ['root', 'xx', 'cdot', 'ast', 'frac', 'dfrac', 'tfrac']).sort((p, q) => q.length - p.length);
         calcStrip = new RegExp('\\\\[a-zA-Z]+|' + words.join('|'), 'gi');
       }
-      const rest = target.replace(/(?<![A-Za-z\\])[A-Za-z]\s*\(/g, '(').replace(calcStrip, ' ');
-      if (miss && !/[a-zA-Z]/.test(rest)) return { note: 'To work out ' + miss + '(…), write ' + miss + '(x) = … on this page first (as a formula or a text).' };
+      const rest = target.replace(/(?<![A-Za-z\\])[A-Za-z]['′″‴]*\s*\(/g, '(').replace(calcStrip, ' ');
+      if (miss && !/[a-zA-Z]/.test(rest)) return { note: 'To work out ' + miss + '(…), first write ' + miss + '(x) = … in this formula (then => or a new line) or anywhere on this page.' };
       return null;
     }
     let v;
-    try { v = fn(0); } catch (err) { return { note: err.note || 'Cannot work it out: ' + err.message.replace(/zz([a-z])/g, (m, c) => c.toUpperCase()) + '.' }; }
+    try { v = fn(0); } catch (err) {
+      if (err instanceof RangeError) return { note: 'No answer: a function uses itself.' };      // f(x) = f'(x)
+      return { note: err.note || 'Cannot work it out: ' + err.message.replace(/zz([a-z])/g, (m, c) => c.toUpperCase()) + '.' };
+    }
     if (Number.isNaN(v)) return { note: 'No answer: it is not a real number here (a root of a negative number, a log of 0, …).' };
     if (!isFinite(v)) return { note: 'No answer: it is too big, or it divides by 0.' };
-    const f = calcNum(v), tex = src.indexOf('\\') >= 0;
+    const lineA = raw.lastIndexOf('\n', last.a - 1) + 1, lineB = raw.indexOf('\n', last.b);
+    const f = calcNum(v), tex = raw.slice(lineA, lineB < 0 ? raw.length : lineB).indexOf('\\') >= 0;
     const bare = (q) => q.replace(/[\s(){}°]/g, '');
     if (bare(target) === bare(f.s) || bare(target) === bare(f.tex)) return null;  // the answer is already in
     const num = (tex ? f.tex : f.s) + (deg ? '°' : ''), approx = tex ? ' \\approx ' : ' ~~ ';
@@ -1542,7 +1909,7 @@
     return {
       show: (f.exact ? '= ' : '≈ ') + f.pretty + (deg ? '°' : ''),
       add: trailing && !cut ? ' ' + num : (f.exact ? ' = ' : approx) + num,
-      cut, value: v,
+      cut, value: v, at: last.b,                      // at: where the answer goes (after the piece worked out)
     };
   }
 
@@ -4639,7 +5006,43 @@
     if (lastPress && lastPress.page === cur && performance.now() - lastPress.t < 120000) return freeSpot(lastPress.x, lastPress.y, W, H);
     return freeSpot(rect.width / 2 - W / 2, rect.height / 2 - H / 2, W, H);
   }
+  // A formula of several lines (Shift+Enter): each line drawn, one under the other, lined up on the left
   async function renderFormula(src) {
+    src = String(src);
+    if (src.indexOf('\n') < 0) return renderLine(src);
+    const rs = [];
+    for (const q of formulaLines(src)) {
+      const t = q.t.trim();
+      if (!t || /^\$+$/.test(t)) continue;
+      try { rs.push(await renderLine(t)); }
+      catch (err) {
+        if (err && (err.message === 'offline' || err.message === 'timeout')) throw err;
+        throw new Error('Line ' + q.n + ': ' + ((err && err.message) || 'Could not read that formula.'));
+      }
+    }
+    if (rs.length < 2) return rs.length ? rs[0] : renderLine('');
+    const gap = FORMULA_PX() * 0.45;
+    let y = 0, w = 0;
+    const body = rs.map((r) => {
+      const t = r.svg.replace(/^<svg\b/, '<svg x="0" y="' + y.toFixed(2) + '"');
+      y += r.h + gap; w = Math.max(w, r.w);
+      return t;
+    }).join('');
+    const h = y - gap;
+    return { svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) + '" viewBox="0 0 ' + w.toFixed(2) + ' ' + h.toFixed(2) + '">' + body + '</svg>', w, h };
+  }
+  function formulaLines(src) {               // [{t, n}]: the lines, but \begin{cases} … \end{cases} pasted over lines is one
+    const out = [];
+    let cur = null, depth = 0;
+    src.split('\n').forEach((line, i) => {
+      if (cur) cur.t += ' ' + line; else cur = { t: line, n: i + 1 };
+      depth += (line.match(/\\begin(?![a-zA-Z])|(?<!\\)\{/g) || []).length - (line.match(/\\end(?![a-zA-Z])|(?<!\\)\}/g) || []).length;
+      if (depth <= 0) { out.push(cur); cur = null; depth = 0; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  async function renderLine(src) {
     src = String(src).trim().replace(/^\$+|\$+$/g, '').trim();      // people paste $...$ from LaTeX
     if (!src) throw new Error('Type a formula first.');
     const MJ = await loadMathJax();
@@ -4665,7 +5068,7 @@
     return { svg: out, w, h };
   }
 
-  let prevTimer = 0, prevSeq = 0;
+  let prevTimer = 0, prevSeq = 0, calcTimer = 0;
   function showDialog(kind, edit) {
     if (dlg) closeDialog(true);                           // the other window (or this one again): keep what was typed
     finishText(); closeTray(); closeCpal(); cancelGesture();
@@ -4733,13 +5136,14 @@
     dlg = null;
     dlgEl.hidden = true;
     $('fCalc').hidden = true;
-    clearTimeout(prevTimer);
+    clearTimeout(prevTimer); clearTimeout(calcTimer);
     if (typingIn(document.activeElement)) document.activeElement.blur();
   }
   function openFormula(edit) {
     showDialog('formula', edit);
     dlgTitle.textContent = edit ? 'Edit formula' : 'Formula';
     fIn.value = edit ? edit.src : fDraft;
+    sizeFIn();
     fPrev.textContent = 'Preview';
     fIn.focus();
     if (edit) fIn.select(); else fIn.setSelectionRange(fIn.value.length, fIn.value.length);   // a draft: go on typing
@@ -4765,12 +5169,25 @@
       if (fPrev.textContent === 'Loading the maths font…') fPrev.textContent = 'Preview';
     }
   }
-  fIn.addEventListener('input', () => { clearTimeout(prevTimer); prevTimer = setTimeout(previewFormula, 220); updateCalc(); });
+  fIn.addEventListener('input', () => {
+    if (mode !== 'math' && fIn.value.indexOf('\n') >= 0) {     // the Arabic board keeps one line: a break becomes a space, as in the old box
+      const c = fIn.selectionStart;
+      fIn.value = fIn.value.replace(/\n+$/, '').replace(/\n/g, ' ');
+      fIn.setSelectionRange(Math.min(c, fIn.value.length), Math.min(c, fIn.value.length));
+    }
+    sizeFIn(); clearTimeout(prevTimer); prevTimer = setTimeout(previewFormula, 220);
+    clearTimeout(calcTimer); calcTimer = setTimeout(updateCalc, 120);   // a big sum or integral does not slow the typing
+  });
+  function sizeFIn() {                         // as many rows as lines (Shift+Enter), up to 8
+    const n = fIn.value.split('\n').length;
+    fIn.rows = Math.min(n, 8);
+    fIn.style.overflowY = n > 8 ? 'auto' : '';
+  }
   // The answer line: e^7 -> ≈ 1096.63, f(2) -> = 5 (with f(x) = … on the page). The button puts it into the formula.
   const fCalc = $('fCalc'), fCalcV = $('fCalcV'), fCalcAdd = $('fCalcAdd');
   let calcNow = null;
   function updateCalc() {
-    const r = mode === 'math' && dlg && dlg.kind === 'formula' ? calcInfo(fIn.value) : null;   // math board only
+    const r = mode === 'math' && dlg && dlg.kind === 'formula' ? calcInfo(fIn.value, dlg.edit && dlg.edit.id) : null;   // math board only
     calcNow = r && r.add ? r : null;
     fCalc.hidden = !r;
     if (!r) return;
@@ -4780,12 +5197,18 @@
   }
   fCalcAdd.addEventListener('pointerdown', (e) => e.preventDefault());       // keep typing focus
   fCalcAdd.addEventListener('click', () => {
+    clearTimeout(calcTimer); updateCalc();     // typed a moment ago: the answer for what is there now
     if (!calcNow) return;
-    let val = fIn.value.trim().replace(/^\$+|\$+$/g, '').trim();      // $…$ pasted from LaTeX: the answer goes inside
-    if (calcNow.cut) val = val.replace(/=$/, '').replace(/\s+$/, '');
-    fIn.value = val + calcNow.add;
+    const v = fIn.value;                      // the answer goes right after the piece worked out (f(2) = on line 2: there)
+    let pre = v.slice(0, calcNow.at), post = v.slice(calcNow.at);
+    if (calcNow.cut) pre = pre.replace(/=$/, '').replace(/\s+$/, '');
+    pre += calcNow.add;
+    if (/^\s*\$/.test(v) && /\$\s*$/.test(v)) { pre = pre.replace(/^\s*\$+/, ''); post = post.replace(/\$+\s*$/, ''); }   // $…$ pasted from LaTeX
+    if (!post.trim()) post = '';
+    if (v.indexOf('\n') < 0) pre = pre.replace(/^\s+/, '');
+    fIn.value = pre + post;
     fIn.focus();
-    fIn.setSelectionRange(fIn.value.length, fIn.value.length);
+    fIn.setSelectionRange(pre.length, pre.length);
     fIn.dispatchEvent(new Event('input'));
   });
   async function submitFormula() {
@@ -4932,8 +5355,9 @@
     if (dlg.kind === 'formula') { previewFormula(); fIn.focus(); }
   });
   // clicking the window's background must not take the keyboard away from its text field
-  dlgEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('input, button')) e.preventDefault(); });
+  dlgEl.addEventListener('pointerdown', (e) => { if (!e.target.closest('input, textarea, button')) e.preventDefault(); });
   dlgEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.shiftKey && e.target === fIn && mode === 'math') return;     // Shift+Enter: a new line in the same formula
     if (e.key === 'Enter' && typingIn(e.target)) { e.preventDefault(); dOk.click(); }
   });
 
@@ -5484,7 +5908,7 @@
     }),
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
     evalExpr: (src, x) => { try { return { value: compileExpr(src)(x) }; } catch (err) { return { error: err.message }; } },
-    calc: (src) => calcInfo(src),
+    calc: (src, skip) => calcInfo(src, skip),
     points: (id) => { const it = P().items.find((q) => q.id === id); return it && it.p ? it.p.slice() : null; },
     graphView: (id) => { const it = P().items.find((q) => q.id === id); return it && it.k === 'graph' ? graphView(it) : null; },
   };
