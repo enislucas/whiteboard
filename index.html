@@ -334,6 +334,13 @@
   .prev { min-height: calc(var(--u) * 5); border: 1px dashed #d5d9df; border-radius: calc(var(--u) * 0.5); display: flex; align-items: center; justify-content: center; padding: calc(var(--u) * 0.5); overflow: hidden; color: #9aa0a9; }
   .prev img { max-width: 100%; max-height: calc(var(--u) * 9); }
   .hint { color: var(--muted); font-size: calc(var(--u) * 0.8); line-height: 1.5; }
+  #fCalc { display: flex; align-items: center; gap: calc(var(--u) * 0.6); padding: calc(var(--u) * 0.3) calc(var(--u) * 0.35) calc(var(--u) * 0.3) calc(var(--u) * 0.75); border-radius: calc(var(--u) * 0.55); background: #edf7f0; color: #166534; }
+  #fCalc[hidden] { display: none; }
+  #fCalc.note { background: #f6f5f1; color: var(--muted); }
+  #fCalcV { flex: 1; min-width: 0; font-weight: 700; font-size: calc(var(--u) * 1.1); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  #fCalc.note #fCalcV { font-weight: 600; font-size: calc(var(--u) * 0.85); }
+  #fCalcAdd { height: calc(var(--u) * 2.2); padding: 0 calc(var(--u) * 0.8); background: #fff; color: #166534; box-shadow: inset 0 0 0 1.5px #86c79a; white-space: nowrap; }
+  @media (hover: hover) { #fCalcAdd:hover { background: #dcf1e3 !important; } }
   .hint code { background: #f1f2f4; border-radius: 4px; padding: 0 0.3em; font-family: Consolas, "Courier New", monospace; white-space: nowrap; }
   .err { color: #b91c1c; font-size: calc(var(--u) * 0.85); min-height: 1.3em; }
   .dlg-foot { display: flex; align-items: center; gap: calc(var(--u) * 0.4); }
@@ -638,7 +645,8 @@
       <button type="button" data-ins="&quot;‸&quot;" title="Plain text: what is between the quotes stays text, not maths">"Text"</button>
     </div>
     <div id="fPrev" class="prev">Preview</div>
-    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;oo)</code>, <code>vec v</code>. Derivatives: <code>d/dx (x^2) = 2x</code>, <code>dy/dx</code>, <code>f'(x)</code>, <code>f''(x)</code>. Infinity: <code>infinity</code> or <code>oo</code>. Words between double quotes stay plain text: <code>"area of" pi r^2</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.</div>
+    <div id="fCalc" hidden><span id="fCalcV"></span><button id="fCalcAdd" class="btn" type="button" title="Put the answer at the end of the formula">Put the answer in</button></div>
+    <div class="hint">Type it like a calculator: <code>x^2</code> power, <code>(a+b)/c</code> fraction, <code>sqrt(x)</code>, <code>pi</code>, <code>&lt;=</code>, <code>!=</code>, <code>+-</code>, <code>int_0^1 x dx</code>, <code>lim_(x-&gt;oo)</code>, <code>vec v</code>. Derivatives: <code>d/dx (x^2) = 2x</code>, <code>dy/dx</code>, <code>f'(x)</code>, <code>f''(x)</code>. Infinity: <code>infinity</code> or <code>oo</code>. Words between double quotes stay plain text: <code>"area of" pi r^2</code>. LaTeX works too, e.g. <code>\frac{a}{b}</code>.<span class="mathonly"> Calculate: <code>e^7</code>, <code>sqrt(2)</code>, <code>sin(30°)</code>, or <code>f(2)</code> when <code>f(x) = …</code> is written on this page; the answer shows under the preview.</span></div>
   </div>
   <div id="gBox" class="dcol">
     <div class="gfn"><i style="background:#2563eb"></i><span>y =</span><input data-g="0" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - 3"></div>
@@ -810,9 +818,30 @@
     b4.innerHTML = '<i style="--c:' + cpen.c + '"></i>';
     picks.appendChild(b4);
     bar2.appendChild(picks);
-    tray.querySelectorAll('.trow:not(.only-tray)').forEach((row) => {
+    // The second bar has its own grouping: Tools | Shapes | Insert | Paper | Pages | File. The buttons are copied
+    // from the tray, which keeps its own rows (the Arabic board's pi panel stays as it is).
+    const T = (v) => '[data-tool="' + v + '"]', A = (v) => '[data-act="' + v + '"]';
+    const BAR2_GROUPS = [
+      [T('select'), T('text'), T('hl'), T('laser')],
+      [T('rect'), T('ellipse'), T('line'), T('dashed'), T('arrow')],
+      [A('paste'), A('file'), A('formula'), A('graph'), A('table')],
+      [A('squares'), A('dots')],
+      [A('prev'), '.pageLbl', A('next'), A('newpage'), A('duppage'), '.tgap', A('delpage')],
+      [A('png'), A('copy'), A('save'), A('open'), A('pdf')],
+    ];
+    const used = new Set();
+    BAR2_GROUPS.forEach((sels) => {
+      const row = document.createElement('div'); row.className = 'trow';
+      sels.forEach((sel) => {
+        const el = tray.querySelector('.trow:not(.only-tray) ' + sel);
+        if (el && !used.has(el)) { used.add(el); row.appendChild(el.cloneNode(true)); }
+      });
       const sep = document.createElement('div'); sep.className = 'gsep'; bar2.appendChild(sep);
-      bar2.appendChild(row.cloneNode(true));
+      bar2.appendChild(row);
+    });
+    // anything added to the tray later and not listed above still gets into the bar, at the end
+    tray.querySelectorAll('.trow:not(.only-tray) > *').forEach((el) => {
+      if (!used.has(el) && !el.classList.contains('tgap')) bar2.lastElementChild.appendChild(el.cloneNode(true));
     });
   })();
   SYMBOLS.forEach((s) => {
@@ -1176,13 +1205,32 @@
     }
     return Math.pow(b, e);
   }
+  // calculating: sin 180° = 0 and tan 90° = no answer (not 1.2 × 10⁻¹⁶ and 1.6 × 10¹⁶); graphs keep FUNCS as they are
+  function trigQuarter(x) {                  // x a whole number of quarter turns (pi/2)? 0..3, else -1
+    const k = x / (Math.PI / 2), r = Math.round(k);
+    return r !== 0 && Math.abs(k - r) <= 1e-13 * Math.abs(k) ? ((r % 4) + 4) % 4 : -1;
+  }
+  const csin = (x) => { const q = trigQuarter(x); return q < 0 ? Math.sin(x) : [0, 1, 0, -1][q]; };
+  const ccos = (x) => { const q = trigQuarter(x); return q < 0 ? Math.cos(x) : [1, 0, -1, 0][q]; };
+  const CALC_FUNCS = Object.assign({}, FUNCS, {
+    sin: csin, cos: ccos, tan: (x) => csin(x) / ccos(x), cot: (x) => ccos(x) / csin(x),
+    sec: (x) => 1 / ccos(x), csc: (x) => 1 / csin(x), cosec: (x) => 1 / csin(x),
+  });
+  function calcSum(u, w) {                   // 0.1 + 0.2 - 0.3 = 0, not 5.6 × 10⁻¹⁷
+    const t = u + w;
+    return isFinite(t) && Math.abs(t) < 4 * Number.EPSILON * Math.max(Math.abs(u), Math.abs(w)) ? 0 : t;
+  }
   const CONSTS = { pi: Math.PI, e: Math.E, tau: 2 * Math.PI };
   const NAMES = Object.keys(FUNCS).concat(Object.keys(CONSTS), ['x']).sort((a, b) => b.length - a.length);
   function factorial(n) {
     if (!(n >= 0) || n > 170 || Math.floor(n) !== n) return NaN;
     let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
   }
-  function compileExpr(src) {
+  // opt (for calculating): {fns: {f: fn, …} functions written on the page, v: the variable's letter, or null for none}
+  function compileExpr(src, opt) {
+    const ufns = opt && opt.fns ? opt.fns : null, uv = opt ? opt.v : 'x', FN = opt ? CALC_FUNCS : FUNCS;
+    const names = !opt ? NAMES : Object.keys(FUNCS).concat(Object.keys(CONSTS), uv ? [uv] : [], ufns ? Object.keys(ufns) : [])
+      .filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => b.length - a.length);
     let s = String(src).toLowerCase()
       .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√/g, 'sqrt')
       .replace(/[×·∙]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/(\d),(\d)/g, '$1.$2')
@@ -1204,9 +1252,10 @@
         const word = /^[a-z]+/.exec(s.slice(i))[0];
         let j = 0;
         while (j < word.length) {
-          const name = NAMES.find((n) => word.startsWith(n, j));
-          if (!name) throw new Error('Unknown "' + word.slice(j) + '". Use x as the variable.');
-          if (name === 'x') toks.push({ t: 'x' });
+          const name = names.find((n) => word.startsWith(n, j));
+          if (!name) throw new Error('Unknown "' + word.slice(j) + '"' + (opt ? '' : '. Use x as the variable.'));
+          if (name === uv) toks.push({ t: 'x' });
+          else if (ufns && ufns[name]) toks.push({ t: 'fn', v: name });
           else if (name in CONSTS) toks.push({ t: 'num', v: CONSTS[name] });
           else toks.push({ t: 'fn', v: name });
           j += name.length;
@@ -1225,7 +1274,8 @@
       let a = term();
       while (is('+') || is('-')) {
         const op = toks[p++].t, b = term(), l = a;
-        a = op === '+' ? (x) => l(x) + b(x) : (x) => l(x) - b(x);
+        if (opt) a = op === '+' ? (x) => calcSum(l(x), b(x)) : (x) => calcSum(l(x), -b(x));
+        else a = op === '+' ? (x) => l(x) + b(x) : (x) => l(x) - b(x);
       }
       return a;
     }
@@ -1286,11 +1336,14 @@
           if (is('^')) {
             const a1 = toks[p + 1], a2 = toks[p + 2], a3 = toks[p + 3], a4 = toks[p + 4];
             const one = (t) => t && t.t === 'num' && t.v === 1;
+            if (ufns && ufns[tk.v] && a1 && ((a1.t === '-' && one(a2)) || (a1.t === '(' && a2 && a2.t === '-' && one(a3) && a4 && a4.t === ')'))) {
+              const err = new Error('inverse'); err.note = calcName(tk.v) + '⁻¹ is the inverse function: the calculator cannot work it out.'; throw err;
+            }
             if (INVERSE[tk.v] && a1 && a1.t === '-' && one(a2) && !(a3 && (a3.t === '^' || a3.t === '!'))) { p += 3; inverse = true; }
             else if (INVERSE[tk.v] && a1 && a1.t === '(' && a2 && a2.t === '-' && one(a3) && a4 && a4.t === ')') { p += 5; inverse = true; }
             else { p++; pw = exponent(); }
           }
-          const f = inverse ? INVERSE[tk.v] : FUNCS[tk.v];
+          const f = inverse ? INVERSE[tk.v] : (ufns && ufns[tk.v]) || FN[tk.v];
           let arg;
           if (is('(')) { p++; arg = expr(); expect(')'); }
           else {
@@ -1312,6 +1365,187 @@
     }
     return fn;
   }
+  // ----- calculating in the Formula window -----
+  // AsciiMath / LaTeX -> what compileExpr reads: xx -> *, root(3)(8), log_2(8), \frac{a}{b}, \sqrt[3]{8}, …
+  function calcGroup(s, i) {                   // a (…) or {…} group, or one number / letter / \command: [inside, end]
+    while (s[i] === ' ') i++;
+    const open = s[i], close = open === '(' ? ')' : open === '{' ? '}' : null;
+    if (close) {
+      let d = 0;
+      for (let j = i; j < s.length; j++) {
+        if (s[j] === open) d++;
+        else if (s[j] === close && --d === 0) return [s.slice(i + 1, j), j + 1];
+      }
+      throw new Error('A bracket is not closed');
+    }
+    const m = /^(\\?[a-zA-Z]+|\d+(?:\.\d+)?|.)/.exec(s.slice(i));
+    if (!m || !m[0].trim()) throw new Error('Something is missing');
+    return [m[0], i + m[0].length];
+  }
+  function calcRewrite(s, re, make) {          // replace each match of re (a command) followed by its groups
+    for (let guard = 0; guard < 50; guard++) {
+      const m = re.exec(s);
+      if (!m) return s;
+      const r = make(s, m.index + m[0].length, m);
+      s = s.slice(0, m.index) + r[0] + s.slice(r[1]);
+    }
+    return s;
+  }
+  // F(…) and f(…) are different functions, but compileExpr reads everything in small letters: F( -> zzf(
+  const calcKey = (c) => c === c.toUpperCase() ? 'zz' + c.toLowerCase() : c;
+  const calcName = (k) => k.indexOf('zz') === 0 ? k.slice(2).toUpperCase() : k;
+  let supBack = null;
+  function unSup(s) {                         // a text box turns x^4 into x⁴ and x^(n+1) into x⁽ⁿ⁺¹⁾: back to ^(…)
+    if (!supBack) {
+      supBack = {};
+      Object.keys(SUP).forEach((k) => { supBack[SUP[k]] = k; });
+      supBack.re = new RegExp('[' + Object.keys(SUP).map((k) => SUP[k]).join('') + ']+', 'g');
+    }
+    return String(s).replace(supBack.re, (m) => '^(' + m.split('').map((c) => supBack[c]).join('') + ')');
+  }
+  function calcSource(src, v) {               // v: the variable of an f(v) = … (kept as it is), or null
+    let s = unSup(src);
+    if (s.indexOf('\\') >= 0) {                // LaTeX
+      s = s.replace(/\\(?:left|right|displaystyle|quad|qquad|[,;:! ])/g, ' ').replace(/\\operatorname\s*\{(\w+)\}/g, '$1');
+      s = calcRewrite(s, /\\[dt]?frac/, (t, i) => { const a = calcGroup(t, i), b = calcGroup(t, a[1]); return ['((' + a[0] + ')/(' + b[0] + '))', b[1]]; });
+      s = calcRewrite(s, /\\sqrt\s*\[/, (t, i) => { const k = t.indexOf(']', i); if (k < 0) throw new Error('A bracket is not closed'); const a = calcGroup(t, k + 1); return ['((' + a[0] + ')^(1/(' + t.slice(i, k) + ')))', a[1]]; });
+      s = s.replace(/\\(cdot|times|ast)/g, '*').replace(/\\div/g, '/').replace(/\\(pi|sqrt|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|ln|log|exp)(?![a-z])/gi, ' $1 ');
+      if (s.indexOf('\\') >= 0) throw new Error('This LaTeX cannot be calculated');
+    }
+    s = s.replace(/xx|\*\*|cdot|\bast\b/g, '*').replace(/-:/g, '/');
+    s = calcRewrite(s, /root\s*(?=[({])/, (t, i) => { const n = calcGroup(t, i), a = calcGroup(t, n[1]); return ['((' + a[0] + ')^(1/(' + n[0] + ')))', a[1]]; });
+    s = calcRewrite(s, /log\s*_/, (t, i) => {
+      const bse = calcGroup(t, i);
+      let a = calcGroup(t, bse[1]);
+      const pw = /^\s*\^/.exec(t.slice(a[1]));
+      if (pw && !/^\s*[({]/.test(t.slice(bse[1]))) { const ex = calcGroup(t, a[1] + pw[0].length); a = [a[0] + '^(' + ex[0] + ')', ex[1]]; }   // log_2 8^2 = log_2(8^2)
+      return ['(ln(' + a[0] + ')/ln(' + bse[0] + '))', a[1]];
+    });
+    s = s.replace(/(?<![A-Za-z])([A-Z])(?=\s*(?:\^\s*(?:[-+]?\d+|\(\s*[-+]?\d+\s*\)|\{\s*[-+]?\d+\s*\})\s*)?\()/g, (m, c) => (v && c.toLowerCase() === v ? m : calcKey(c)));
+    return s;
+  }
+  const CALC_SPLIT = /~~|≈|(?<![<>!:=~])=(?!=)/;
+  // f(x) = … written on this page (formula, text, graph): the last one that uses its letter counts, so
+  // f(x) = 0, f(a) = 7 or f(x) = g(x) written while solving do not replace f(x) = x^2 - 5x + 6
+  function pageDefs() {
+    const defs = {}, mid = {}, weak = {};
+    const look = (str) => String(str || '').split(/\n/).forEach((line) => {
+      const m = /^\s*([a-zA-Z])\s*\(\s*([a-zA-Z])\s*\)\s*:?=\s*(.+)$/.exec(line.replace(/\\left|\\right/g, ''));
+      if (!m) return;
+      const name = calcKey(m[1]), v = m[2].toLowerCase(), body = m[3].split(CALC_SPLIT)[0].trim();
+      if (name === 'e' || name === 'x' || v === 'e' || m[1].toLowerCase() === v || !body) return;
+      const b = unSup(body), call = /(?<![A-Za-z])[A-Za-z]\s*\(\s*[A-Za-z]\s*\)/g;
+      const uses = new RegExp('(?<![A-Za-z])' + v + '(?![A-Za-z])', 'i').test(b.replace(call, ' '));
+      const via = new RegExp('(?<![A-Za-z])[A-Za-z]\\s*\\(\\s*' + v + '\\s*\\)', 'i').test(b);   // f(x) = g(x)
+      (uses ? defs : via ? mid : weak)[name] = { v, body };
+    });
+    P().items.forEach((it) => {
+      if (it.k === 'math') look(it.src);
+      else if (it.k === 'text') look(it.t);
+      else if (it.k === 'graph') (it.f || []).forEach((q) => look(q.e));
+    });
+    [mid, weak].forEach((o) => Object.keys(o).forEach((k) => { if (!defs[k]) defs[k] = o[k]; }));   // f(x) = 5 alone still counts
+    return defs;
+  }
+  function userFns(defs) {
+    const out = {};
+    let depth = 0;
+    Object.keys(defs).forEach((name) => {
+      let comp = null;
+      out[name] = (x) => {
+        if (!comp) comp = compileExpr(calcSource(defs[name].body, defs[name].v), { fns: out, v: defs[name].v });
+        if (++depth > 80) throw new Error(calcName(name) + '(' + defs[name].v + ') uses itself');
+        try { return comp(x); } finally { depth--; }
+      };
+    });
+    return out;
+  }
+  function calcNum(v) {                        // {s: AsciiMath, tex: LaTeX, pretty: to show, exact}
+    if (v === 0) return { s: '0', tex: '0', pretty: '0', exact: true };
+    const a = Math.abs(v), tol = 64 * Number.EPSILON * a;     // only floating-point noise counts as exact
+    const plain = (t, exact) => ({ s: t, tex: t, pretty: t, exact });
+    if (a >= 1e15 || a < 1e-6) {
+      const parts = v.toExponential(5).split('e'), m = String(Number(parts[0])), e = Number(parts[1]);
+      return { s: m + ' xx 10^(' + e + ')', tex: m + ' \\times 10^{' + e + '}', pretty: m + ' × 10' + String(e).split('').map((c) => SUP[c]).join(''),
+               exact: Math.abs(Number(m + 'e' + e) - v) <= tol };
+    }
+    const r = Math.round(v);
+    if (Math.abs(v - r) <= tol) return plain(String(r), true);
+    const digits = (t) => String(t).replace(/^-/, '').replace('.', '').replace(/^0+/, '').length;
+    for (let d = 1; d <= 12; d++) {
+      const t = Number(v.toFixed(d));
+      if (Math.abs(t - v) <= tol && digits(t) <= 12) return plain(String(t), true);
+    }
+    // rounded: 6 significant digits, but big numbers keep 2 decimals (e^20 ≈ 485165195.41)
+    return plain(String(Number(v.toPrecision(Math.min(15, Math.max(6, Math.floor(Math.log10(a)) + 3))))), false);
+  }
+  // What the Formula window can work out from what is typed: {show, add} (an answer), {note} (why not), or null
+  function calcInfo(src) {
+    try { return calcAnswer(src); } catch (_) { return null; }     // never break typing
+  }
+  function calcCommaOk(t) {                    // decimal commas (2,5 + 1,5; sqrt(6,25)) yes; 1,000 / 1,2,3 / (2,3) no
+    if (t.indexOf(',') < 0) return true;
+    if (/,(?!\d)|(?<!\d),/.test(t)) return false;                               // a list: 1, 2
+    if (/\d,\d+,\d/.test(t)) return false;                                      // 1,2,3 or 1,000,000
+    if (/(?<![\d.,])[1-9]\d{0,2},\d{3}(?![\d,])/.test(t)) return false;          // 1,000 (a thousand or 1?)
+    return !/^[(\[{]\s*[-+]?\d+(?:[.,]\d+)?\s*[,;]\s*[-+]?\d+(?:[.,]\d+)?\s*[)\]}]$/.test(t);   // a point (2,3) or [1,2]
+  }
+  let calcStrip = null;
+  function calcAnswer(src) {
+    src = String(src || '').trim().replace(/^\$+|\$+$/g, '').trim();
+    if (!src || /["]/.test(src)) return null;
+    const parts = src.split(CALC_SPLIT).map((q) => q.trim());
+    const trailing = parts.length > 1 && !parts[parts.length - 1];
+    const eqEnd = trailing && /(?<![<>!:=~])=$/.test(src);       // ends with = (not ≈)
+    while (parts.length && !parts[parts.length - 1]) parts.pop();
+    if (!parts.length) return null;
+    let target = parts[parts.length - 1];
+    if (/^[-+]?\d+(?:[.,]\d+)?$/.test(target)) return null;        // a number (… = 5): nothing to work out
+    if (/[<>≤≥]|->|\boo\b|\binf/i.test(target)) return null;
+    // not one number: 3 +- 1, points and intervals (2,3), 1,000,000, 3 1/2
+    if (/\+-|-\+|±|∓|\\pm|\\mp/.test(target) || !calcCommaOk(target)) return null;
+    if (target.indexOf('\\') < 0 && /(?<![\d.,_^])(?<!\^[-+])\d+(?:[.,]\d+)?\s+\d/.test(target)) return null;
+    if (/\d[eE][-+]?\d/.test(target)) return null;                // 1e-20 (computer notation), not 1·e − 20
+    // only angles (180° - 60° - 70°): worked out in degrees, = 50°. With a function (sin 30°, f(30°)) ° is pi/180
+    let deg = false;
+    if (target.indexOf('°') >= 0 && !/[A-Za-z\\]/.test(target.replace(/°|xx/g, ''))) {        // 2 xx 45° too
+      deg = true; target = target.replace(/°/g, '');
+      if (/^\s*[-+]?\d+(?:[.,]\d+)?\s*$/.test(target)) return null;   // just 90°
+    }
+    const defs = pageDefs();
+    let fn;
+    try { fn = compileExpr(calcSource(target, null), { fns: userFns(defs), v: null }); }
+    catch (err) {
+      if (err.note) return { note: err.note };
+      if (!/^Unknown "/.test(err.message)) return null;
+      // f(2) with no f(x) = … on the page: say so (but not for algebra like y = m(x - 2) or A = P(1 + r)^n)
+      const calls = [];
+      target.replace(/(?<![A-Za-z\\])([A-Za-z])\s*\(/g, (m0, c) => { calls.push(c); return m0; });
+      const miss = calls.find((c) => !defs[calcKey(c)] && c !== 'e' && c !== 'x');
+      if (!calcStrip) {
+        const words = Object.keys(FUNCS).concat(Object.keys(CONSTS), ['root', 'xx', 'cdot', 'ast', 'frac', 'dfrac', 'tfrac']).sort((p, q) => q.length - p.length);
+        calcStrip = new RegExp('\\\\[a-zA-Z]+|' + words.join('|'), 'gi');
+      }
+      const rest = target.replace(/(?<![A-Za-z\\])[A-Za-z]\s*\(/g, '(').replace(calcStrip, ' ');
+      if (miss && !/[a-zA-Z]/.test(rest)) return { note: 'To work out ' + miss + '(…), write ' + miss + '(x) = … on this page first (as a formula or a text).' };
+      return null;
+    }
+    let v;
+    try { v = fn(0); } catch (err) { return { note: err.note || 'Cannot work it out: ' + err.message.replace(/zz([a-z])/g, (m, c) => c.toUpperCase()) + '.' }; }
+    if (Number.isNaN(v)) return { note: 'No answer: it is not a real number here (a root of a negative number, a log of 0, …).' };
+    if (!isFinite(v)) return { note: 'No answer: it is too big, or it divides by 0.' };
+    const f = calcNum(v), tex = src.indexOf('\\') >= 0;
+    const bare = (q) => q.replace(/[\s(){}°]/g, '');
+    if (bare(target) === bare(f.s) || bare(target) === bare(f.tex)) return null;  // the answer is already in
+    const num = (tex ? f.tex : f.s) + (deg ? '°' : ''), approx = tex ? ' \\approx ' : ' ~~ ';
+    const cut = eqEnd && !f.exact;                     // typed "… =" but the answer is rounded: the = becomes ≈
+    return {
+      show: (f.exact ? '= ' : '≈ ') + f.pretty + (deg ? '°' : ''),
+      add: trailing && !cut ? ' ' + num : (f.exact ? ' = ' : approx) + num,
+      cut, value: v,
+    };
+  }
+
   const fnCache = new Map();
   function getFn(src) {
     if (fnCache.has(src)) return fnCache.get(src);
@@ -4445,6 +4679,7 @@
     dColors.style.visibility = kind === 'formula' ? 'visible' : 'hidden';
     dErr.textContent = '';
     dOk.textContent = edit ? 'Update' : 'Add';
+    dOk.disabled = false;              // a formula still waiting for the maths font must not block this window
     syncDlgColors();
   }
   // The window can be dragged by its title row (so the formula it is about stays in view); it stays there.
@@ -4497,6 +4732,7 @@
     }
     dlg = null;
     dlgEl.hidden = true;
+    $('fCalc').hidden = true;
     clearTimeout(prevTimer);
     if (typingIn(document.activeElement)) document.activeElement.blur();
   }
@@ -4507,6 +4743,7 @@
     fPrev.textContent = 'Preview';
     fIn.focus();
     if (edit) fIn.select(); else fIn.setSelectionRange(fIn.value.length, fIn.value.length);   // a draft: go on typing
+    updateCalc();
     if (fIn.value) previewFormula();
     loadMathJax().catch(() => { if (dlg && dlg.kind === 'formula') dErr.textContent = 'Formulas need an internet connection (they load a maths font the first time).'; });
   }
@@ -4528,7 +4765,29 @@
       if (fPrev.textContent === 'Loading the maths font…') fPrev.textContent = 'Preview';
     }
   }
-  fIn.addEventListener('input', () => { clearTimeout(prevTimer); prevTimer = setTimeout(previewFormula, 220); });
+  fIn.addEventListener('input', () => { clearTimeout(prevTimer); prevTimer = setTimeout(previewFormula, 220); updateCalc(); });
+  // The answer line: e^7 -> ≈ 1096.63, f(2) -> = 5 (with f(x) = … on the page). The button puts it into the formula.
+  const fCalc = $('fCalc'), fCalcV = $('fCalcV'), fCalcAdd = $('fCalcAdd');
+  let calcNow = null;
+  function updateCalc() {
+    const r = mode === 'math' && dlg && dlg.kind === 'formula' ? calcInfo(fIn.value) : null;   // math board only
+    calcNow = r && r.add ? r : null;
+    fCalc.hidden = !r;
+    if (!r) return;
+    fCalc.classList.toggle('note', !r.add);
+    fCalcV.textContent = r.add ? r.show : r.note;
+    fCalcAdd.hidden = !r.add;
+  }
+  fCalcAdd.addEventListener('pointerdown', (e) => e.preventDefault());       // keep typing focus
+  fCalcAdd.addEventListener('click', () => {
+    if (!calcNow) return;
+    let val = fIn.value.trim().replace(/^\$+|\$+$/g, '').trim();      // $…$ pasted from LaTeX: the answer goes inside
+    if (calcNow.cut) val = val.replace(/=$/, '').replace(/\s+$/, '');
+    fIn.value = val + calcNow.add;
+    fIn.focus();
+    fIn.setSelectionRange(fIn.value.length, fIn.value.length);
+    fIn.dispatchEvent(new Event('input'));
+  });
   async function submitFormula() {
     const src = fIn.value.trim();
     const d = dlg;
@@ -4573,7 +4832,7 @@
     } catch (err) {
       if (dlg === d) { dErr.textContent = formulaError(err); fIn.focus(); }
     } finally {
-      dOk.disabled = false;
+      if (dlg === d) dOk.disabled = false;
     }
   }
 
@@ -5225,6 +5484,7 @@
     }),
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
     evalExpr: (src, x) => { try { return { value: compileExpr(src)(x) }; } catch (err) { return { error: err.message }; } },
+    calc: (src) => calcInfo(src),
     points: (id) => { const it = P().items.find((q) => q.id === id); return it && it.p ? it.p.slice() : null; },
     graphView: (id) => { const it = P().items.find((q) => q.id === id); return it && it.k === 'graph' ? graphView(it) : null; },
   };
