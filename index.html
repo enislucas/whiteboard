@@ -4747,12 +4747,12 @@
   // to its right (behind Arabic writing), never to its left (where the next word goes) and never onto writing.
   const FL_KEY = 'arabic-board-follow', flBtn = $('flBtn');
   // fl.pen / fl.esz: the menu's own pen colour and eraser size. Black and small until changed in this menu (hold the
-  // pen or the eraser); the pens and sizes in the top bar don't change them. fl.parked: moved by hand with the handle,
-  // so it stays there until writing comes onto it.
+  // pen or the eraser); the pens and sizes in the top bar don't change them. Moving it by hand with the handle is only
+  // for the moment: after the next line it follows again as usual (Enis, 2026-12-16).
   const FL_TOOLS = 'arabic-board-follow-tools';
   const FL_PENS = [['#16181d', 'قلم أسود'], ['#16a34a', 'قلم أخضر'], ['#dc2626', 'قلم أحمر']];
   const FL_SIZES = [['s', 'ممحاة صغيرة'], ['m', 'ممحاة متوسطة'], ['l', 'ممحاة كبيرة']];
-  const fl = { on: false, x: null, y: null, pen: '#16181d', esz: 's', parked: false };   // x, y: the menu's top-left, in board coordinates
+  const fl = { on: false, x: null, y: null, pen: '#16181d', esz: 's' };   // x, y: the menu's top-left, in board coordinates
   try {
     const q = JSON.parse(sessionStorage.getItem(FL_TOOLS) || 'null');
     if (q && FL_PENS.some((c) => c[0] === q.pen)) fl.pen = q.pen;
@@ -4841,7 +4841,7 @@
   });
   const flDrop = (e) => {
     if (e.pointerId !== flDrag.id) return;
-    flDrag.id = null; fl.parked = true;
+    flDrag.id = null;
     flMenu.classList.remove('drag');
   };
   moveBtn.addEventListener('pointerup', flDrop);
@@ -4863,7 +4863,7 @@
   }
   // Where a menu of mw x mh goes after a line (box sb) is finished; at = where it is now (board coordinates), avoid =
   // boxes it must keep clear of (the other person's menu). null: it can stay where it is.
-  function followSpot(sb, mw, mh, at, avoid, parked) {
+  function followSpot(sb, mw, mh, at, avoid) {
     const W = rect.width, H = rect.height, m0 = uPx * 0.4;
     const gap = clamp((sb[3] - sb[1]) * 0.6, uPx * 1.6, uPx * 5);
     const boxes = P().items.filter((it) => !it.ln).slice(-400).map(bbox);
@@ -4889,7 +4889,7 @@
     const cx = (sb[0] + sb[2]) / 2, cy = (sb[1] + sb[3]) / 2;
     const dist = (x, y) => Math.hypot(x + mw / 2 - cx, y + mh / 2 - cy);
     if (at && at[0] != null && !onLine(at[0], at[1]) && cover(at[0], at[1]) < 0.02 && clash(at[0], at[1]) < 0.01 &&
-        (parked || dist(at[0], at[1]) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12))) return null;   // clear and close (or put there by hand): it stays
+        dist(at[0], at[1]) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12)) return null;   // clear and close: it stays
     const C = [];
     for (const k of [1, 2.2, 3.6]) {
       const g = gap * k;
@@ -4908,8 +4908,8 @@
   }
   function flFollow(sb) {                                   // sb: the box of the line just finished
     if (!fl.on || flMenu.hidden || !sb) return;
-    const sp = followSpot(sb, flMenu.offsetWidth, flMenu.offsetHeight, [fl.x, fl.y], null, fl.parked);
-    if (sp) { fl.parked = false; closeFlOpts(); flMove(sp[0], sp[1]); }
+    const sp = followSpot(sb, flMenu.offsetWidth, flMenu.offsetHeight, [fl.x, fl.y], null);
+    if (sp) { closeFlOpts(); flMove(sp[0], sp[1]); }
   }
   function flPlace() {                                      // where the menu starts: beside the last line, or top right
     const ink = P().items.filter((it) => it.k === 'ink');
@@ -4921,7 +4921,6 @@
     if (on === fl.on) return;
     fl.on = on;
     flMenu.hidden = !on;
-    fl.parked = false;
     if (!on) closeFlOpts();
     syncFlBtn();
     if (on && !duo.on) flPlace();
