@@ -334,6 +334,10 @@
   }
   #apgPop button.cur { color: #fff; background: linear-gradient(150deg, #CDAE7F, #9C7A4C); box-shadow: 0 3px 10px rgba(138, 115, 86, 0.45); }
   #apgPop button.add { color: #9C7A4C; background: #fff; box-shadow: inset 0 0 0 2px #CDAE7F; font-family: var(--font); font-size: calc(var(--u) * 1.9); padding-bottom: 0; }
+  /* Holding a page circle (2026-12-16): it turns into a red bin; a press on the bin deletes that page (Undo brings it back). */
+  #apgPop button.armed { background: #fff; box-shadow: inset 0 0 0 calc(var(--u) * 0.16) #c8473b, 0 3px 12px rgba(200, 71, 59, 0.35); padding: 0; animation: apgArm 0.9s ease-in-out infinite; }
+  #apgPop button.armed svg { width: 58%; height: 58%; display: block; margin: auto; }
+  @keyframes apgArm { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 
   /* ؟ at the left end of the top bar (2026-12-16): every Arabic word on the board with its meaning, for the curious,
      and the numbers 1 to 10 next to the Arabic ones. Gold, in the Tajweed book's Qur'an font. */
@@ -2496,7 +2500,8 @@
       const t = pageTrash;
       pages.splice(Math.min(t.index, pages.length), 0, t.page);
       goPage(t.index);
-      toast('Page ' + (t.index + 1) + ' is back.', 1800);
+      if (mode === 'ar') toast('عادت الصفحة ' + arNum(t.index + 1), 1800, 'ar');
+      else toast('Page ' + (t.index + 1) + ' is back.', 1800);
       return;
     }
     const pg = P();
@@ -4608,10 +4613,40 @@
     apgPop.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 4, window.innerWidth - w - 4)) + 'px';
     apgPop.style.top = Math.round(clamp(top, 4, window.innerHeight - h - 4)) + 'px';
   }
-  function closeApgPop() { if (apgPop.hidden) return; apgPop.hidden = true; apgLbl.setAttribute('aria-expanded', 'false'); }
+  function closeApgPop() { if (apgPop.hidden) return; apgPop.hidden = true; apgLbl.setAttribute('aria-expanded', 'false'); clearTimeout(apgHold.timer); }
+  // Hold a number (0.6 s): a red bin takes its place. A press on the bin deletes that page; a press on any
+  // other circle works as usual. Only with 2 or more pages (the board always keeps one).
+  const BIN_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 13V9.5A3.5 3.5 0 0 1 28.5 6h7A3.5 3.5 0 0 1 39 9.5V13" fill="none" stroke="#a8362c" stroke-width="3.4"/>' +
+    '<rect x="9" y="12" width="46" height="8.5" rx="3.5" fill="#c8473b"/><path d="M13.5 23h37l-3.4 32a4.5 4.5 0 0 1-4.5 4H21.4a4.5 4.5 0 0 1-4.5-4z" fill="#e06b5f"/>' +
+    '<path d="M25 30v21M32 30v21M39 30v21" stroke="#fbe3df" stroke-width="3" stroke-linecap="round"/></svg>';
+  const apgHold = { timer: 0, id: null, x: 0, y: 0, swallow: false };
+  function apgDisarm() {
+    apgPop.querySelectorAll('button.armed').forEach((b) => {
+      b.classList.remove('armed'); b.textContent = arNum(+b.dataset.pg + 1); b.setAttribute('aria-label', 'صفحة ' + arNum(+b.dataset.pg + 1));
+    });
+  }
+  apgPop.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('button');
+    apgHold.swallow = false;
+    clearTimeout(apgHold.timer);
+    if (!b || b.dataset.pg === 'new' || b.classList.contains('armed') || pages.length < 2) return;
+    apgHold.id = e.pointerId; apgHold.x = e.clientX; apgHold.y = e.clientY;
+    apgHold.timer = setTimeout(() => {
+      apgDisarm();
+      b.classList.add('armed'); b.innerHTML = BIN_SVG; b.setAttribute('aria-label', 'حذف الصفحة ' + arNum(+b.dataset.pg + 1));
+      apgHold.swallow = true;                               // the click that ends this press must not open the page
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+    }, 600);
+  });
+  apgPop.addEventListener('pointermove', (e) => {
+    if (e.pointerId === apgHold.id && Math.hypot(e.clientX - apgHold.x, e.clientY - apgHold.y) > uPx * 0.8) clearTimeout(apgHold.timer);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => apgPop.addEventListener(t, (e) => { if (e.pointerId === apgHold.id) clearTimeout(apgHold.timer); }));
   apgPop.addEventListener('click', (e) => {
     const b = e.target.closest('button');
+    if (apgHold.swallow) { apgHold.swallow = false; return; }
     if (!b) return;
+    if (b.classList.contains('armed')) { closeApgPop(); deletePageAt(+b.dataset.pg); return; }
     closeApgPop();
     if (b.dataset.pg === 'new') { if (cur !== pages.length - 1) goPage(pages.length - 1); newPageAfter(); }
     else if (+b.dataset.pg !== cur) goPage(+b.dataset.pg);
@@ -5128,17 +5163,18 @@
     }
     doDeletePage();
   }
-  function doDeletePage() {
-    if (pages.length < 2) return;
+  function doDeletePage() { deletePageAt(cur); }
+  // Delete page idx (the one on screen or another one, from the Arabic page circles). Undo right after brings it back.
+  function deletePageAt(idx) {
+    if (pages.length < 2 || !(idx >= 0 && idx < pages.length)) return;
     finishText(); cancelGesture(); abortErase();
-    const idx = cur;
     boardTrash = null;
     const gone = pages.splice(idx, 1)[0];
-    cur = Math.min(idx, pages.length - 1);
-    goPage(cur);
+    goPage(idx === cur ? Math.min(idx, pages.length - 1) : idx < cur ? cur - 1 : cur);
     pageTrash = { page: gone, index: idx };
     updateButtons();
-    toast('Page ' + (idx + 1) + ' deleted. Press Undo to bring it back.', 3200);
+    if (mode === 'ar') toast('حُذِفَت الصفحة ' + arNum(idx + 1) + ' · لإرجاعها اضغط «تراجع»', 3200, 'ar');
+    else toast('Page ' + (idx + 1) + ' deleted. Press Undo to bring it back.', 3200);
   }
 
   // ======================================================================
