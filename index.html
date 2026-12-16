@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <style>
+  @font-face { font-family: "Hafs"; src: url(fonts/UthmanicHafs1Ver18.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Amiri"; src: url(fonts/amiri-arabic.woff2) format("woff2"); font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
   :root {
     --u: clamp(11px, 0.82vw, 26px);
     --bar: #f5f4f0;
@@ -28,6 +30,35 @@
     --gdot: #a9b3c2;
   }
   @media (max-width: 760px) { :root { --u: 2.2vw; } }
+  /* the Arabic board in the colours of the Tajweed book (2026-12-16): paper, sand, bronze and gold. The pens keep their colours. */
+  body.ar {
+    --bar: #F5F2EC; --bar-line: #DCD3C5; --ink: #26272A; --muted: #6E655A;
+    --accent: #B38E5D; --accent-soft: #F0E6D5; --press: #E8E0D2;
+    --gold: #B38E5D; --bronze: #8A7356; --gold-l: #CDAE7F; --gold-ink: #8A6A3F; --paper2: #FBF9F5;
+  }
+  body.ar svg [fill="#7a869a"], body.ar svg [fill="#2b62b5"], body.ar svg [fill="#4b5565"] { fill: #8A7356; }
+  body.ar svg [stroke="#677286"], body.ar svg [stroke="#6b7689"] { stroke: #8A7356; }
+  body.ar svg [stroke="#8590a4"] { stroke: #A3875F; }
+  body.ar #binBody stop:first-child { stop-color: #EEE2CD; }
+  body.ar #binBody stop:last-child { stop-color: #C7A97D; }
+  body.ar svg [fill="#3b7ddd"] { fill: #B38E5D; }
+  body.ar svg [fill="#6ea2f1"] { fill: #D4B88C; }
+  body.ar svg [stroke="#3b7ddd"] { stroke: #B38E5D; }
+  body.ar svg [fill="#9aa4b4"] { fill: #CDB894; }
+  body.ar svg [stroke="#f5f4f0"] { stroke: #F5F2EC; }
+  body.ar svg [stroke="#8a94a6"] { stroke: #B9A88C; }
+  body.ar svg [fill="#3f4856"] { fill: #57534C; }
+  body.ar svg [fill="#d3d8df"] { fill: #E4D5BC; }
+  body.ar .size i, body.ar #duoSz .dsize i { background: #D5CAB8; }
+  body.ar .duo, body.ar #duoSz { background: #FBF9F5; box-shadow: 0 10px 30px rgba(70, 52, 25, 0.18); }
+  body.ar .duo .dgrip { color: #8A7356; }
+  body.ar .duo .dsz { background: #B9A88C; }
+  body.ar #fs, body.ar #clock, body.ar #more { background: rgba(245, 242, 236, 0.95); }
+  body.ar #more { color: #9C8A6E; }
+  body.ar #toast { background: rgba(58, 48, 34, 0.92); }
+  body.ar #tblPop, body.ar #apgPop { background: #FBF9F5; }
+  body.ar #tblPop button { background: #F1EBE0; }
+  body.ar #tblPop button.on { background: var(--accent-soft); }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
@@ -99,7 +130,7 @@
   #duoBtn[aria-pressed="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   body.math #duoSep, body.math #duoGroup, body.math .duo, body.math #duoSz { display: none !important; }
   body.duo-on #eraserGroup, body.duo-on #penGroup { opacity: 0.35; }
-  @media (max-width: 760px) { body.ar { --u: 1.75vw; } body.ar #bar { gap: calc(var(--u) * 0.8); } #duoBtn { width: calc(var(--u) * 3.6); } #flGroup { display: none !important; } }   /* the extra buttons still fit on a phone (the follow-me switch is for big screens) */
+  @media (max-width: 760px) { body.ar { --u: 1.5vw; } body.ar #bar { gap: calc(var(--u) * 0.8); } #duoBtn { width: calc(var(--u) * 3.6); } #flGroup, #helpGroup { display: none !important; } }   /* the extra buttons still fit on a phone (the follow-me switch is for big screens) */
   .duo {
     position: fixed; z-index: 16; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.2);
     padding: calc(var(--u) * 0.35); background: #fff; border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 1);
@@ -276,38 +307,66 @@
   @media (hover: hover) { #more:hover { opacity: 1; } }   /* not on touch screens: π stays faint after a tap */
   #more.on { opacity: 1; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 
-  /* the Arabic board's pages (since 2026-12-16 always shown, at the left end of the top bar when there is room):
-     ‹ صفحة 1 من 3 ›. A press on the number opens gold page circles; › on the last page is + (a new page). */
-  #apg {
-    position: fixed; z-index: 21; display: flex; align-items: center; gap: calc(var(--u) * 0.2);
-    left: calc(var(--u) * 3.9 + env(safe-area-inset-left));
-    bottom: calc(var(--u) * 0.9 + env(safe-area-inset-bottom));
-    height: calc(var(--u) * 3.4); padding: 0 calc(var(--u) * 0.3);
-    color: var(--ink); background: rgba(245, 244, 240, 0.94); border: 1px solid var(--bar-line); border-radius: 999px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
-  }
-  #apg[hidden] { display: none; }
-  #apg button { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border-radius: 50%; font-size: calc(var(--u) * 2); line-height: 1; color: var(--ink); background: transparent; }
+  /* the Arabic board's pages (2026-12-16, in the top bar right of the two-people button): "صفحة" above,
+     › ١ من ٣ ‹ under it, in Arabic numbers. A press on the number opens gold page circles; ‹ on the last page is + (a new page). */
+  #apg { justify-content: space-between; }
+  #apg .row { gap: calc(var(--u) * 0.1); }
+  #apg button { width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); border-radius: 50%; font-size: calc(var(--u) * 1.75); line-height: 1; color: var(--ink); padding-bottom: calc(var(--u) * 0.15); }
   #apg button:disabled { opacity: 0.25; }
-  #apg button.add { color: #a87b14; font-weight: 700; box-shadow: inset 0 0 0 2px #dcb54e; font-size: calc(var(--u) * 1.8); }
-  #apg #apgLbl { width: auto; border-radius: 999px; padding: 0 calc(var(--u) * 0.55); gap: calc(var(--u) * 0.35); font-size: calc(var(--u) * 1.2); font-weight: 700; white-space: nowrap; }
+  #apg button.add { color: var(--bronze); font-weight: 700; box-shadow: inset 0 0 0 2px var(--gold-l); font-size: calc(var(--u) * 1.6); }
+  #apg #apgLbl { width: auto; border-radius: 999px; padding: 0 calc(var(--u) * 0.3); gap: calc(var(--u) * 0.35); white-space: nowrap; color: var(--muted);
+    font-family: "Amiri", var(--font); font-size: calc(var(--u) * 1.3); font-weight: normal; }
   #apgLbl b {
-    display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); padding: 0 calc(var(--u) * 0.3);
-    border-radius: 999px; color: #8a5f06; background: linear-gradient(160deg, #fff8e4, #f7e3a6); box-shadow: inset 0 0 0 2px #d7ac3c; font-size: calc(var(--u) * 1.3);
+    display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 2.05); height: calc(var(--u) * 2.05); padding: 0 calc(var(--u) * 0.3) calc(var(--u) * 0.15);
+    border-radius: 999px; color: #fff; background: linear-gradient(150deg, #CDAE7F, #9C7A4C); box-shadow: 0 2px 6px rgba(138, 115, 86, 0.35);
+    font-weight: normal; font-size: calc(var(--u) * 1.45);
   }
+  #apgLbl[aria-expanded="true"] { background-color: var(--accent-soft); }
   #apgPop {
     position: fixed; z-index: 22; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 0.6);
     max-width: calc(var(--u) * 24); padding: calc(var(--u) * 0.8);
-    background: #fffdf6; border: 1px solid #ecdba8; border-radius: calc(var(--u) * 1.3); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
-    font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; touch-action: none;
+    background: #FBF9F5; border: 1px solid #DCD3C5; border-top: calc(var(--u) * 0.3) solid #B38E5D; border-radius: calc(var(--u) * 1.3); box-shadow: 0 14px 36px rgba(70, 52, 25, 0.22);
+    font-family: "Amiri", var(--font); touch-action: none;
   }
   #apgPop button {
-    width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); border-radius: 50%; font-size: calc(var(--u) * 1.75); font-weight: 700; line-height: 1;
-    color: #8a5f06; background: radial-gradient(circle at 35% 28%, #fffbef, #f6e2a8); box-shadow: inset 0 0 0 2px #d7ac3c, 0 2px 6px rgba(160, 120, 20, 0.15);
+    width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); border-radius: 50%; font-size: calc(var(--u) * 2.1); line-height: 1; padding-bottom: calc(var(--u) * 0.25);
+    color: #8A6A3F; background: radial-gradient(circle at 35% 28%, #FFFDF8, #EFE4D2); box-shadow: inset 0 0 0 2px #CDAE7F, 0 2px 6px rgba(138, 115, 86, 0.15);
   }
-  #apgPop button.cur { color: #fff; background: linear-gradient(150deg, #e6bd52, #b07d0c); box-shadow: 0 3px 10px rgba(176, 125, 12, 0.4); }
-  #apgPop button.add { color: #b07d0c; background: #fff; box-shadow: inset 0 0 0 2px #d7ac3c; }
+  #apgPop button.cur { color: #fff; background: linear-gradient(150deg, #CDAE7F, #9C7A4C); box-shadow: 0 3px 10px rgba(138, 115, 86, 0.45); }
+  #apgPop button.add { color: #9C7A4C; background: #fff; box-shadow: inset 0 0 0 2px #CDAE7F; font-family: var(--font); font-size: calc(var(--u) * 1.9); padding-bottom: 0; }
+
+  /* ؟ at the left end of the top bar (2026-12-16): every Arabic word on the board with its meaning, for the curious,
+     and the numbers 1 to 10 next to the Arabic ones. Gold, in the Tajweed book's Qur'an font. */
+  #helpGroup { justify-content: center; margin-right: auto; }
+  #helpBtn { width: calc(var(--u) * 2.9); height: calc(var(--u) * 2.9); border-radius: 50%; color: #9C7A4C; box-shadow: inset 0 0 0 2px #D9C6A5;
+    font-family: "Amiri", var(--font); font-size: calc(var(--u) * 2); font-weight: 700; line-height: 1; padding-bottom: calc(var(--u) * 0.2); }
+  #helpBtn[aria-expanded="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  #help { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1.5vh 1.5vw; background: rgba(38, 33, 26, 0.34); touch-action: none; }
+  #help[hidden] { display: none; }
+  #help .hbox {
+    position: relative; width: min(97vw, calc(var(--u) * 80)); max-height: 97vh; overflow: auto; overscroll-behavior: contain;
+    padding: calc(var(--u) * 1.1) calc(var(--u) * 2) calc(var(--u) * 1.5); background: #F5F2EC; color: #26272A;
+    border-radius: calc(var(--u) * 1.4); border-top: calc(var(--u) * 0.45) solid #B38E5D; box-shadow: 0 24px 70px rgba(40, 30, 10, 0.35);
+  }
+  #help h2 { text-align: center; font-family: "Hafs", "Amiri", serif; font-weight: normal; color: #8A7356; font-size: calc(var(--u) * 2.7); line-height: 1.5; }
+  #help .hsub { text-align: center; font-family: var(--font-en); color: #8F887E; font-size: calc(var(--u) * 0.8); font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; margin-top: calc(var(--u) * -0.35); }
+  #help .hwords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.5); margin-top: calc(var(--u) * 0.9); direction: rtl; }
+  #help .hw { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(var(--u) * 5.6); padding: calc(var(--u) * 0.2) calc(var(--u) * 0.5) calc(var(--u) * 0.5);
+    background: #FBF9F5; border: 1px solid #DCD3C5; border-radius: calc(var(--u) * 0.8); text-align: center; }
+  #help .hw .a { font-family: "Hafs", "Amiri", serif; font-size: calc(var(--u) * 2.05); line-height: 1.75; color: #8A6A3F; white-space: nowrap; }
+  #help .hw .a.long { font-size: calc(var(--u) * 1.7); }
+  #help .hw .e { font-family: var(--font-en); font-size: calc(var(--u) * 0.92); line-height: 1.25; color: #57534C; direction: ltr; }
+  #help h3 { display: flex; align-items: center; gap: calc(var(--u) * 0.8); margin: calc(var(--u) * 1) 0 calc(var(--u) * 0.5); font-weight: normal; }
+  #help h3::before, #help h3::after { content: ''; flex: 1; border-top: 1px solid #DCD3C5; }
+  #help h3 span { font-family: "Hafs", "Amiri", serif; color: #8A7356; font-size: calc(var(--u) * 1.9); line-height: 1.4; }
+  #help h3 small { font-family: var(--font-en); color: #8F887E; font-size: calc(var(--u) * 0.75); font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+  #help .hnums { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: calc(var(--u) * 0.4); direction: ltr; }
+  #help .hn { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 0.55); height: calc(var(--u) * 3.6);
+    background: #FBF9F5; border: 1px solid #DCD3C5; border-radius: 999px; }
+  #help .hn .l { font-family: var(--font-en); font-weight: 600; font-size: calc(var(--u) * 1.25); color: #57534C; }
+  #help .hn .r { font-family: "Amiri", serif; font-size: calc(var(--u) * 2.1); color: #8A6A3F; line-height: 1; padding-bottom: calc(var(--u) * 0.3); }
+  #help .hclose { position: absolute; top: calc(var(--u) * 0.7); right: calc(var(--u) * 0.8); width: calc(var(--u) * 2.8); height: calc(var(--u) * 2.8); border-radius: 50%;
+    color: #8F887E; font-size: calc(var(--u) * 1.7); line-height: 1; font-family: var(--font-en); }
 
   /* the Arabic board's table: one button; it opens small pictures of the board split in 2, 3 or 4 columns, 1 to 3 rows */
   #tblGroup { justify-content: center; }
@@ -329,13 +388,13 @@
 
   /* the follow-me menu (for the helper, not the teacher; a small faint switch at the end of the top bar): a black pen and the small
      eraser that move next to the writing after each line, never onto it */
-  #flGroup { justify-content: center; }
-  #flBtn { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border-radius: 50%; opacity: 0.5; }
+  #flGroup { justify-content: center; margin-left: auto; }   /* in the top-right corner, out of the way (2026-12-16) */
+  #flBtn { width: calc(var(--u) * 2.9); height: calc(var(--u) * 2.9); border-radius: 50%; opacity: 0.5; }
   #flBtn svg { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); }
   #flBtn[aria-pressed="true"] { opacity: 1; background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   #flMenu {
     position: fixed; z-index: 16; display: flex; gap: calc(var(--u) * 0.2); padding: calc(var(--u) * 0.3);
-    background: rgba(255, 255, 255, 0.97); border: 1px solid var(--bar-line); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    background: rgba(251, 249, 245, 0.97); border: 1px solid var(--bar-line); border-radius: 999px; box-shadow: 0 8px 24px rgba(70, 52, 25, 0.18);
     transition: left .3s ease, top .3s ease; touch-action: none; user-select: none; -webkit-user-select: none;
   }
   #flMenu.still { transition: none; }
@@ -343,7 +402,17 @@
   #flMenu svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
   #flMenu button.on { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   #flMenu .dsz { position: absolute; left: calc(var(--u) * 0.45); bottom: calc(var(--u) * 0.45); width: calc(var(--u) * 0.4); height: calc(var(--u) * 0.4); border-radius: 50%; background: var(--accent); }
-  body.math #tblSep, body.math #tblGroup, body.math #flGroup, body.math #flMenu, body.math #tblPop, body.math #apgPop, body.duo-on #flMenu { display: none !important; }
+  body.math #tblSep, body.math #tblGroup, body.math #flGroup, body.math #flMenu, body.math #tblPop, body.math #apgPop, body.duo-on #flMenu,
+  body.math #helpGroup, body.math #help, body.math #apgSep, body.math #apg { display: none !important; }
+  /* two people: each menu has its own undo / redo and its own follow-me switch */
+  .duo .drow { display: flex; gap: calc(var(--u) * 0.15); }
+  .duo .dundo, .duo .dredo { width: calc(var(--u) * 1.8); height: calc(var(--u) * 2.6); color: var(--muted); }
+  .duo .dundo svg, .duo .dredo svg { width: calc(var(--u) * 1.55); height: calc(var(--u) * 1.55); }
+  .duo .dundo:disabled, .duo .dredo:disabled { opacity: 0.3; }
+  .duo .dfol { width: calc(var(--u) * 3.7); height: calc(var(--u) * 2.6); opacity: 0.5; }
+  .duo .dfol svg { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); }
+  .duo .dfol.on { opacity: 1; }
+  .duo.glide { transition: left .3s ease, top .3s ease; }
   #tray {
     position: fixed; z-index: 20;
     left: calc(var(--u) * 0.9 + env(safe-area-inset-left));
@@ -478,6 +547,10 @@
 <body class="ar">
 
 <header id="bar">
+  <!-- 0. Arabic board, left end: ؟ = every Arabic word on the board with its meaning, and the numbers 1-10 -->
+  <div class="group" id="helpGroup">
+    <button id="helpBtn" type="button" lang="ar" aria-label="كلمات السبورة" title="كلمات السبورة" aria-haspopup="dialog" aria-expanded="false">؟</button>
+  </div>
   <!-- 1. Clear board, with undo / redo under it -->
   <div class="group">
     <button id="clear" class="big" type="button" aria-label="مسح السبورة" data-ar-aria="مسح السبورة" data-en-aria="Clear board" data-en-title="Clear the whole board (Undo brings it back)">
@@ -567,7 +640,13 @@
       </svg>
     </button>
   </div>
-  <!-- 6. the follow-me menu (small and faint on purpose: a helper's tool) -->
+  <!-- 6. Arabic board: its pages, in Arabic numbers. A press on the number: gold page circles -->
+  <div class="sep" id="apgSep"></div>
+  <div class="group" id="apg" dir="rtl" hidden>
+    <div class="label" lang="ar">صفحة</div>
+    <div class="row"><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><button type="button" id="apgLbl" lang="ar" aria-haspopup="true" aria-expanded="false" aria-label="اختر صفحة"></button><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
+  </div>
+  <!-- 7. the follow-me menu, in the top-right corner (small and faint on purpose: a helper's tool) -->
   <div class="group" id="flGroup">
     <button id="flBtn" type="button" aria-label="قلم يتبعك" title="قلم يتبعك" aria-pressed="false">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -653,7 +732,6 @@
 
 <!-- Arabic board: this small π button opens the maths tools. Math board: it shows ع and goes back to Arabic. -->
 <button id="more" type="button" aria-label="Math tools" aria-expanded="false" aria-controls="tray"></button>
-<div id="apg" dir="rtl" hidden><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><button type="button" id="apgLbl" lang="ar" aria-haspopup="true" aria-label="اختر صفحة"></button><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
 <div id="tray" role="dialog" aria-label="Math tools" hidden>
   <div class="thead only-tray">Board</div>
   <div class="trow only-tray">
@@ -765,6 +843,7 @@
   </div>
 </div>
 
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" dir="rtl" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="filePic" type="file" accept="image/*" multiple hidden>
 <input id="fileLesson" type="file" accept=".json,application/json" hidden>
@@ -965,8 +1044,11 @@
   let eraserSize = 'm';
   // Arabic board, two people: each one's pen / eraser (p), where each menu is (pos: fractions of the board), and
   // curWho = whose press is being handled (undefined when it's one person)
-  const duo = { on: false, p: [{ tool: 'pen', c: '#16181d', size: 'm' }, { tool: 'pen', c: '#16181d', size: 'm' }], pos: [null, null] };
+  const duo = { on: false, p: [{ tool: 'pen', c: '#16181d', size: 'm' }, { tool: 'pen', c: '#16181d', size: 'm' }], pos: [null, null], fol: [false, false] };
   let curWho, penWho;
+  const duoHist = new WeakMap();         // two people: each person's own undo / redo steps, per page
+  const SPLIT_INK = '#BBA987';           // the Arabic board's table lines (the Tajweed book's sand gold)
+  const arNum = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);   // 12 -> ١٢
   let flMenu = null;                     // the follow-me menu (made further down)
   let textSizeKey = 'm';
   let grid = 'off';
@@ -1135,7 +1217,7 @@
   function drawTable(g, it) {
     if (it.ln) {                     // the Arabic board's table: lines only, always across the whole board
       const BW = rect.width, BH = rect.height;
-      g.save(); g.strokeStyle = it.c; g.lineWidth = Math.max(2, penWidth() * 0.9); g.lineCap = 'butt';
+      g.save(); g.strokeStyle = SPLIT_INK; g.lineWidth = Math.max(2, penWidth() * 0.9); g.lineCap = 'butt';
       g.beginPath();
       for (let i = 1; i < it.C; i++) { const px = Math.round(i * BW / it.C); g.moveTo(px, 0); g.lineTo(px, BH); }
       for (let j = 1; j < it.R; j++) { const py = Math.round(j * BH / it.R); g.moveTo(0, py); g.lineTo(BW, py); }
@@ -2331,17 +2413,7 @@
 
   // Give the top bar a whole number of screen pixels, so the board (and pasted screenshots) sit on the pixel grid.
   const barEl = $('bar');
-  function placeApg() {
-    if (apg.hidden) return;
-    apg.style.top = ''; apg.style.bottom = ''; apg.style.left = ''; apg.dataset.place = 'bottom';
-    const br = barEl.getBoundingClientRect(), ar = apg.getBoundingClientRect(), left = Math.round(uPx * 0.9);
-    let first = Infinity;
-    for (const c of barEl.children) { const r = c.getBoundingClientRect(); if (r.width) first = Math.min(first, r.left); }
-    if (left + ar.width + uPx <= first && ar.height <= br.height) {
-      apg.style.left = left + 'px'; apg.style.top = Math.round(br.top + (br.height - ar.height) / 2) + 'px'; apg.style.bottom = 'auto';
-      apg.dataset.place = 'bar';
-    }
-  }
+  function placeApg() { apg.dataset.place = 'bar'; }   // (the pages live in the top bar since 2026-12-16)
   function snapBar() {
     const d0 = window.devicePixelRatio || 1;
     [barEl, bar2].forEach((el) => {
@@ -2450,6 +2522,7 @@
     if (mode === 'ar' && grid !== 'off') setGrid('off');   // the professor's wipe always gives the plain board
     if (!P().items.length) { renderNow(); return; }      // already empty
     sel.clear();
+    duoHist.delete(P());                                 // (two people: their own undo starts again after a wipe)
     commit([]);
   }
   function updateButtons() {
@@ -2457,7 +2530,7 @@
       !(gridChange && gridChange.page === P() && gridChange.items === P().items);
     apg.hidden = mode !== 'ar';                              // the Arabic board always shows its pages (2026-12-16)
     if (!apg.hidden) {
-      const lbl = 'صفحة <b>' + (cur + 1) + '</b> من ' + pages.length, last = cur === pages.length - 1;
+      const lbl = '<b>' + arNum(cur + 1) + '</b> من ' + arNum(pages.length), last = cur === pages.length - 1;
       if (apgLbl.innerHTML !== lbl) apgLbl.innerHTML = lbl;
       apgPrev.disabled = cur === 0;
       apgNext.disabled = false;                              // on the last page it makes a new page
@@ -2467,6 +2540,7 @@
       placeApg();
     }
     redoBtn.disabled = P().future.length === 0;
+    if (duo.on) syncDuoHist();
     all('.pageLbl').forEach((el) => { el.textContent = (cur + 1) + ' / ' + pages.length; });
     all('[data-act="prev"]').forEach((b) => { b.disabled = cur === 0; });
     all('[data-act="next"]').forEach((b) => { b.disabled = cur === pages.length - 1 && !(mode === 'math' && bar2.contains(b)); });
@@ -2583,6 +2657,13 @@
     endErase();
     hideRing();
   }
+  // Two people: what one person's eraser stroke took away and put back (the cut pieces), for their own undo.
+  function trackErase(s, pg, prev, next) {
+    const a = s.act || (s.act = { pg, add: new Set(), rem: [] });
+    const inNext = new Set(next), inPrev = new Set(prev);
+    prev.forEach((it, ix) => { if (!inNext.has(it)) { if (a.add.has(it)) a.add.delete(it); else a.rem.push([it, ix]); } });
+    for (const it of next) if (!inPrev.has(it)) a.add.add(it);
+  }
   // s = the eraser stroke. What it touches first decides what it may remove: writing (the ring reaches it,
   // also when it sits on a shape: a length tick, an angle mark) -> it only rubs out writing, so the triangle's
   // side stays; a shape, line, text or formula under the eraser's CENTRE first -> those go whole too.
@@ -2597,6 +2678,7 @@
       toast('Rubbing out writing leaves shapes alone. To remove a shape, start rubbing on it.', 3500);
     }
     if (next !== pg.items) {
+      if (duo.on && s.who !== undefined) trackErase(s, pg, pg.items, next);
       if (eraseSession && !eraseSession.pushed) { pushPast(pg); eraseSession.pushed = true; updateButtons(); }
       pg.items = next;
       const m = R + cutW + 3;              // everything that changed lies inside the eraser's path plus a line width
@@ -3158,7 +3240,9 @@
       endErase();
       if (e.pointerType === 'touch' || tool !== 'eraser') hideRing();   // also after a stylus's eraser end
       flushArea();
-      if (fl.on && !s.guarded && s.bx) { const r = s.w / 2, b = s.bx; setTimeout(() => { if (!live.size) flFollow([b[0] - r, b[1] - r, b[2] + r, b[3] + r]); }, 0); }
+      if (s.act && s.who !== undefined) duoRecord(s.act.pg, s.who, [...s.act.add], s.act.rem);
+      if (fl.on && !duo.on && !s.guarded && s.bx) { const r = s.w / 2, b = s.bx; setTimeout(() => { if (!live.size) flFollow([b[0] - r, b[1] - r, b[2] + r, b[3] + r]); }, 0); }
+      if (duo.on && s.who !== undefined && duo.fol[s.who] && !s.guarded && s.bx) { const r = s.w / 2, b = s.bx; duoFollowSoon(s.who, [b[0] - r, b[1] - r, b[2] + r, b[3] + r]); }
       if (s.guarded) guardEnd(s, null);
       return;
     }
@@ -3169,11 +3253,13 @@
       if (far < 10) { renderLive(); return; }
     }
     if (!s.guarded) lastInkEnd = performance.now();
-    if (fl.on && !s.guarded) setTimeout(() => { if (!live.size) flFollow(inkBox(s.p, s.w)); }, 0);   // the follow-me menu moves beside it
+    if (fl.on && !duo.on && !s.guarded) setTimeout(() => { if (!live.size) flFollow(inkBox(s.p, s.w)); }, 0);   // the follow-me menu moves beside it
+    if (duo.on && s.who !== undefined && duo.fol[s.who] && !s.guarded) duoFollowSoon(s.who, inkBox(s.p, s.w));      // (two people: their own menu)
     if (dotEdit(e, s)) return;
     const it = { id: nid++, k: 'ink', c: s.c, w: s.w, p: densify(s.p) };
     if (s.hl) it.hl = 1;
     const pg = P();
+    if (duo.on && s.who !== undefined) duoRecord(pg, s.who, [it], []);
     if (dirtyMain || (gesture && gesture.preview)) { commit(pg.items.concat([it])); noteDot(); if (s.guarded) guardEnd(s, it); return; }
     // the usual case: the new line goes on top, so paint only it (fast even on a full board)
     pushPast(pg);
@@ -4091,7 +4177,10 @@
     el.setAttribute('role', 'toolbar'); el.setAttribute('aria-label', i ? 'أدوات الشخص الثاني' : 'أدوات الشخص الأول');
     el.innerHTML = '<button type="button" class="dgrip" aria-label="اسحب لتحريك القائمة" title="اسحب لتحريك القائمة">' + PERSON_SVG + '</button>' +
       DUO_PENS.map((pp) => '<button type="button" class="dpen" data-c="' + pp[0] + '" aria-label="' + pp[1] + '" style="color:' + pp[0] + '">' + PEN_SVG + '</button>').join('') +
-      '<hr><button type="button" class="dera" aria-label="ممحاة (اضغط مطولاً لاختيار الحجم)" title="ممحاة: اضغط مطولاً لاختيار الحجم">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>';
+      '<hr><button type="button" class="dera" aria-label="ممحاة (اضغط مطولاً لاختيار الحجم)" title="ممحاة: اضغط مطولاً لاختيار الحجم">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>' +
+      '<hr><div class="drow"><button type="button" class="dundo" aria-label="تراجع" title="تراجع" disabled>' + undoBtn.querySelector('svg').outerHTML + '</button>' +
+      '<button type="button" class="dredo" aria-label="إعادة" title="إعادة" disabled>' + redoBtn.querySelector('svg').outerHTML + '</button></div>' +
+      '<button type="button" class="dfol" aria-label="قلم يتبعك" title="قلم يتبعك" aria-pressed="false">' + $('flBtn').querySelector('svg').outerHTML + '</button>';
     document.body.appendChild(el);
     return el;
   });
@@ -4142,14 +4231,66 @@
       er.querySelector('.dsz').style.setProperty('--d', 'calc(var(--u) * ' + { s: 0.4, m: 0.65, l: 0.95 }[q.size] + ')');
     });
     duoSz.querySelectorAll('[data-dsz]').forEach((b) => b.setAttribute('aria-pressed', String(duoSzWho !== null && duo.p[duoSzWho].size === b.dataset.dsz)));
+    duoEls.forEach((el, i) => { const f = el.querySelector('.dfol'); f.classList.toggle('on', duo.fol[i]); f.setAttribute('aria-pressed', String(duo.fol[i])); });
+    syncDuoHist();
   }
+  // ----- two people: each person's own undo / redo (2026-12-16) -----
+  // Every line a person writes and every eraser stroke is one step for that person. Their undo takes back only their
+  // own last step (the other person's writing stays); their redo puts it back. The steps are kept per page.
+  const hOf = (pg, i) => { let h = duoHist.get(pg); if (!h) duoHist.set(pg, h = [{ past: [], future: [] }, { past: [], future: [] }]); return h[i]; };
+  function syncDuoHist() {
+    duoEls.forEach((el, i) => { const h = hOf(P(), i); el.querySelector('.dundo').disabled = !h.past.length; el.querySelector('.dredo').disabled = !h.future.length; });
+  }
+  function duoRecord(pg, i, add, rem) {                          // add: the items that came; rem: [item, where it was] that went
+    if (!add.length && !rem.length) return;
+    const h = hOf(pg, i);
+    h.past.push({ add, rem });
+    if (h.past.length > MAX_HISTORY) h.past.shift();
+    h.future = [];
+    if (duo.on && pg === P()) syncDuoHist();
+  }
+  function duoApply(act, back) {                                 // back: undo (what came goes, what went comes back)
+    const items = P().items, have = new Set(items);
+    const drop = new Set(back ? act.add : act.rem.map((r) => r[0]));
+    const put = (back ? act.rem : act.add.map((it) => [it, Infinity])).filter((r) => !have.has(r[0]));
+    if (!put.length && !items.some((it) => drop.has(it))) return false;   // (nothing of it is on the board any more)
+    const next = items.filter((it) => !drop.has(it));
+    put.slice().sort((a, b) => a[1] - b[1]).forEach((r) => next.splice(Math.min(r[1], next.length), 0, r[0]));
+    finishText(); sel.clear(); commit(next);
+    return true;
+  }
+  function duoUndo(i) {
+    const h = hOf(P(), i);
+    while (h.past.length) { const a = h.past.pop(); h.future.push(a); if (duoApply(a, true)) break; }
+    syncDuoHist();
+  }
+  function duoRedo(i) {
+    const h = hOf(P(), i);
+    while (h.future.length) { const a = h.future.pop(); h.past.push(a); if (duoApply(a, false)) break; }
+    syncDuoHist();
+  }
+  // each person's menu can follow their own writing (the same rules as the follow-me menu; it keeps clear of the other menu)
+  function duoFollow(i, sb) {
+    const el = duoEls[i];
+    if (!duo.on || !duo.fol[i] || el.hidden || !sb) return;
+    const q = el.getBoundingClientRect(), o = duoEls[1 - i].getBoundingClientRect();
+    const sp = followSpot(sb, q.width, q.height, [q.left - rect.left, q.top - rect.top],
+      [[o.left - rect.left, o.top - rect.top, o.right - rect.left, o.bottom - rect.top]]);
+    if (!sp) return;
+    duo.pos[i] = { fx: sp[0] / rect.width, fy: sp[1] / rect.height };
+    el.classList.add('glide'); placeDuo(i); saveDuo();
+  }
+  function duoFollowSoon(i, sb) {
+    setTimeout(() => { for (const st of live.values()) if (st.who === i) return; duoFollow(i, sb); }, 0);
+  }
+  function syncFlBtn() { $('flBtn').setAttribute('aria-pressed', String(duo.on ? duo.fol[0] || duo.fol[1] : fl.on)); }
   function duoSet(on) {
     on = !!on && mode === 'ar';
     if (on === duo.on) return;
     closeDuoSz();
     if (on) {
       finishText(); closeTray();
-      if (fl.on) flSet(false);                                   // two people: no follow-me menu
+      duo.fol = [fl.on, fl.on];                                  // follow-me on: both people's menus follow them
       if (EXTRA.has(tool)) setTool('pen');
       solo = { tool, color, eraserSize };
       duo.on = true;
@@ -4158,10 +4299,11 @@
       if (solo) { tool = solo.tool; color = solo.color; eraserSize = solo.eraserSize; }
       solo = null; curWho = undefined; penWho = undefined;
     }
-    duoEls.forEach((el, i) => { el.hidden = !duo.on; if (duo.on) placeDuo(i); });
+    duoEls.forEach((el, i) => { el.hidden = !duo.on; el.classList.remove('glide'); if (duo.on) placeDuo(i); });
     document.body.classList.toggle('duo-on', duo.on);
     duoBtn.setAttribute('aria-pressed', String(duo.on));
-    hideRing(); syncDuo(); syncToolUI();
+    hideRing(); syncDuo(); syncToolUI(); syncFlBtn();
+    if (!duo.on && fl.on) flPlace();
     try { if (duo.on) sessionStorage.setItem(DUO_KEY, '1'); else sessionStorage.removeItem(DUO_KEY); } catch (_) {}
   }
   function openDuoSz(i) {
@@ -4185,11 +4327,20 @@
       const b = e.target.closest('button');
       if (!b) return;
       const q = duo.p[i];
+      if (b.classList.contains('dundo') || b.classList.contains('dredo')) {
+        if (b._busy) { b._busy = false; return; }                // a palm while this person writes: nothing
+        if (b.classList.contains('dundo')) duoUndo(i); else duoRedo(i);
+        return;
+      }
+      if (b.classList.contains('dfol')) { duo.fol[i] = !duo.fol[i]; syncDuo(); syncFlBtn(); return; }
       if (b.dataset.c) { q.tool = 'pen'; q.c = b.dataset.c; }
       else if (b.classList.contains('dera')) { if (b._held) { b._held = false; return; } q.tool = 'eraser'; }
       else return;
       closeDuoSz(); syncDuo(); saveDuo(); hideRing();
     });
+    el.querySelectorAll('.dundo, .dredo').forEach((b) => b.addEventListener('pointerdown', (e) => {
+      b._busy = e.pointerType !== 'mouse' && [...live.values()].some((st) => writer(st) && st.who === i);
+    }, true));
     const er = el.querySelector('.dera');                        // hold the eraser: its three sizes
     let holdT = null;
     er.addEventListener('pointerdown', () => { er._held = false; clearTimeout(holdT); holdT = setTimeout(() => { er._held = true; openDuoSz(i); }, 450); });
@@ -4200,6 +4351,7 @@
       if (e.button > 0) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
+      el.classList.remove('glide');
       drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
       try { grip.setPointerCapture(e.pointerId); } catch (_) {}
       closeDuoSz();
@@ -4446,7 +4598,7 @@
   document.body.appendChild(apgPop);
   function openApgPop() {
     apgPop.innerHTML = pages.map((_, i) => '<button type="button" data-pg="' + i + '"' + (i === cur ? ' class="cur" aria-current="page"' : '') +
-      ' aria-label="صفحة ' + (i + 1) + '">' + (i + 1) + '</button>').join('') +
+      ' aria-label="صفحة ' + arNum(i + 1) + '">' + arNum(i + 1) + '</button>').join('') +
       '<button type="button" class="add" data-pg="new" aria-label="صفحة جديدة" title="صفحة جديدة">+</button>';
     apgPop.hidden = false;
     apgLbl.setAttribute('aria-expanded', 'true');
@@ -4470,16 +4622,16 @@
   // shows small pictures of the board in 2, 3 or 4 columns and 1, 2 or 3 rows, and "no table". A picture changes it.
   // The lines always fill the whole board (also after full screen), lie under the writing, and the eraser leaves
   // them alone. Clear board removes them with everything else (Undo brings them back).
-  const TBL_KEY = 'arabic-board-table', tblBtn = $('tblBtn'), SPLIT_C = '#8e98a8';
+  const TBL_KEY = 'arabic-board-table', tblBtn = $('tblBtn'), SPLIT_C = SPLIT_INK;
   let tblLast = { R: 1, C: 3 };
   try {
     const q = JSON.parse(localStorage.getItem(TBL_KEY) || 'null');
     if (q && q.R >= 1 && q.R <= 3 && q.C >= 2 && q.C <= 4) tblLast = { R: q.R | 0, C: q.C | 0 };
   } catch (_) {}
   const thumb = (R, C) => {
-    let s = '<svg viewBox="0 0 60 38" aria-hidden="true"><rect x="1" y="1" width="58" height="36" rx="3.5" fill="#fff" stroke="#c3c9d2" stroke-width="1.6"/>';
-    for (let i = 1; i < C; i++) s += '<path d="M' + (1 + 58 * i / C).toFixed(1) + ' 2v34" stroke="#4b5565" stroke-width="2.2"/>';
-    for (let j = 1; j < R; j++) s += '<path d="M2 ' + (1 + 36 * j / R).toFixed(1) + 'h56" stroke="#4b5565" stroke-width="2.2"/>';
+    let s = '<svg viewBox="0 0 60 38" aria-hidden="true"><rect x="1" y="1" width="58" height="36" rx="3.5" fill="#fff" stroke="#DCD3C5" stroke-width="1.6"/>';
+    for (let i = 1; i < C; i++) s += '<path d="M' + (1 + 58 * i / C).toFixed(1) + ' 2v34" stroke="#A3875F" stroke-width="2.2"/>';
+    for (let j = 1; j < R; j++) s += '<path d="M2 ' + (1 + 36 * j / R).toFixed(1) + 'h56" stroke="#A3875F" stroke-width="2.2"/>';
     return s + '</svg>';
   };
   const tblPop = document.createElement('div');
@@ -4561,9 +4713,10 @@
     const r = (w || 0) / 2;
     return [x0 - r, y0 - r, x1 + r, y1 + r];
   }
-  function flFollow(sb) {                                   // sb: the box of the line just finished
-    if (!fl.on || flMenu.hidden || !sb) return;
-    const W = rect.width, H = rect.height, mw = flMenu.offsetWidth, mh = flMenu.offsetHeight, m0 = uPx * 0.4;
+  // Where a menu of mw x mh goes after a line (box sb) is finished; at = where it is now (board coordinates), avoid =
+  // boxes it must keep clear of (the other person's menu). null: it can stay where it is.
+  function followSpot(sb, mw, mh, at, avoid) {
+    const W = rect.width, H = rect.height, m0 = uPx * 0.4;
     const gap = clamp((sb[3] - sb[1]) * 0.6, uPx * 1.6, uPx * 5);
     const boxes = P().items.filter((it) => !it.ln).slice(-400).map(bbox);
     const cover = (x, y) => {                               // writing under the menu (and a small margin), in menu areas
@@ -4575,12 +4728,20 @@
       }
       return a / (mw * mh);
     };
+    const clash = (x, y) => {
+      let a = 0;
+      for (const b of avoid || []) {
+        const ix = Math.min(x + mw, b[2]) - Math.max(x, b[0]), iy = Math.min(y + mh, b[3]) - Math.max(y, b[1]);
+        if (ix > 0 && iy > 0) a += ix * iy;
+      }
+      return a / (mw * mh);
+    };
     const near = gap * 0.6;
     const onLine = (x, y) => !(x + mw < sb[0] - near || x > sb[2] + near || y + mh < sb[1] - near || y > sb[3] + near);
     const cx = (sb[0] + sb[2]) / 2, cy = (sb[1] + sb[3]) / 2;
     const dist = (x, y) => Math.hypot(x + mw / 2 - cx, y + mh / 2 - cy);
-    if (fl.x != null && !onLine(fl.x, fl.y) && cover(fl.x, fl.y) < 0.02 &&
-        dist(fl.x, fl.y) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12)) return;   // clear and close: it stays
+    if (at && at[0] != null && !onLine(at[0], at[1]) && cover(at[0], at[1]) < 0.02 && clash(at[0], at[1]) < 0.01 &&
+        dist(at[0], at[1]) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12)) return null;   // clear and close: it stays
     const C = [];
     for (const k of [1, 2.2, 3.6]) {
       const g = gap * k;
@@ -4591,28 +4752,40 @@
     let best = null, bs = Infinity;
     for (const c of C) {
       const x = clamp(c[0], m0, Math.max(m0, W - mw - m0)), y = clamp(c[1], m0, Math.max(m0, H - mh - m0));
-      let s = c[2] + cover(x, y) * 60 + dist(x, y) / uPx;
+      let s = c[2] + cover(x, y) * 60 + clash(x, y) * 300 + dist(x, y) / uPx;
       if (onLine(x, y)) s += 500;
       if (s < bs) { bs = s; best = [x, y]; }
     }
-    flMove(best[0], best[1]);
+    return best;
+  }
+  function flFollow(sb) {                                   // sb: the box of the line just finished
+    if (!fl.on || flMenu.hidden || !sb) return;
+    const sp = followSpot(sb, flMenu.offsetWidth, flMenu.offsetHeight, [fl.x, fl.y], null);
+    if (sp) flMove(sp[0], sp[1]);
+  }
+  function flPlace() {                                      // where the menu starts: beside the last line, or top right
+    const ink = P().items.filter((it) => it.k === 'ink');
+    if (ink.length) { fl.x = null; flMove(rect.width * 0.7, rect.height * 0.2, true); flFollow(bbox(ink[ink.length - 1])); flMove(fl.x, fl.y, true); }
+    else flMove(rect.width * 0.72, rect.height * 0.12, true);
   }
   function flSet(on) {
     on = !!on && mode === 'ar';
-    if (on && duo.on) duoSet(false);
     if (on === fl.on) return;
     fl.on = on;
     flMenu.hidden = !on;
-    flBtn.setAttribute('aria-pressed', String(on));
-    if (on) {
-      const ink = P().items.filter((it) => it.k === 'ink');
-      if (ink.length) { fl.x = null; flMove(rect.width * 0.7, rect.height * 0.2, true); flFollow(bbox(ink[ink.length - 1])); flMove(fl.x, fl.y, true); }
-      else flMove(rect.width * 0.72, rect.height * 0.12, true);
-    }
+    syncFlBtn();
+    if (on && !duo.on) flPlace();
     flSync();
     try { if (on) sessionStorage.setItem(FL_KEY, '1'); else sessionStorage.removeItem(FL_KEY); } catch (_) {}
   }
-  flBtn.addEventListener('click', () => flSet(!fl.on));
+  flBtn.addEventListener('click', () => {
+    if (duo.on) {                                           // two people: the corner switch turns both menus' following on / off
+      const v = !(duo.fol[0] || duo.fol[1]);
+      duo.fol = [v, v]; flSet(v); syncDuo(); syncFlBtn();
+      return;
+    }
+    flSet(!fl.on);
+  });
   flMenu.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -4625,6 +4798,30 @@
   });
   window.addEventListener('resize', () => { if (fl.on && fl.x != null) flMove(fl.x, fl.y, true); });
   setTimeout(() => { try { if (sessionStorage.getItem(FL_KEY) === '1') flSet(true); } catch (_) {} }, 0);   // a reload in the same tab keeps it
+
+  // ----- Arabic board: ؟ (2026-12-16) -----
+  // Every Arabic word on the board, fully vowelled, with its meaning (for the people who are curious and want to learn
+  // them), and the numbers 1 to 10: ours on the left, the Arabic ones on the right (no 0: they are for the pages).
+  const HELP_WORDS = [
+    ['مَسْحُ السَّبُّورَةِ', 'Clear the board'], ['تَرَاجُعٌ', 'Undo'], ['إِعَادَةٌ', 'Redo'], ['مِمْحَاةٌ', 'Eraser'],
+    ['صَغِيرَةٌ', 'Small'], ['مُتَوَسِّطَةٌ', 'Medium'], ['كَبِيرَةٌ', 'Large'], ['قَلَمٌ', 'Pen'],
+    ['أَسْوَدُ', 'Black'], ['أَخْضَرُ', 'Green'], ['أَحْمَرُ', 'Red'], ['جَدْوَلٌ', 'Table'],
+    ['بِدُونِ جَدْوَلٍ', 'No table'], ['شَخْصَانِ يَكْتُبَانِ مَعًا', 'Two people write together'], ['قَلَمٌ يَتْبَعُكَ', 'A pen that follows you'], ['صَفْحَةٌ', 'Page'],
+    ['مِنْ', 'of  (page 1 of 3)'], ['صَفْحَةٌ جَدِيدَةٌ', 'New page'], ['مِلْءُ الشَّاشَةِ', 'Full screen'], ['إِنْهَاءُ مِلْءِ الشَّاشَةِ', 'Exit full screen'],
+  ];
+  const helpBtn = $('helpBtn'), helpEl = $('help');
+  helpEl.innerHTML = '<div class="hbox">' +
+    '<button type="button" class="hclose" aria-label="إغلاق" title="إغلاق">✕</button>' +
+    '<h2 id="helpTitle" lang="ar">كَلِمَاتُ السَّبُّورَةِ</h2><div class="hsub" lang="en" dir="ltr">The words on this board</div>' +
+    '<div class="hwords">' + HELP_WORDS.map((w) => '<div class="hw"><span class="a' + (w[0].length > 18 ? ' long' : '') + '" lang="ar">' + w[0] + '</span><span class="e" lang="en">' + w[1] + '</span></div>').join('') + '</div>' +
+    '<h3><span lang="ar">الأَرْقَامُ</span><small lang="en">Numbers</small></h3>' +
+    '<div class="hnums">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => '<div class="hn"><span class="l">' + n + '</span><span class="r" lang="ar">' + arNum(n) + '</span></div>').join('') + '</div>' +
+    '</div>';
+  function openHelp() { if (mode !== 'ar') return; helpEl.hidden = false; helpBtn.setAttribute('aria-expanded', 'true'); }
+  function closeHelp() { const h = $('help'); if (h.hidden) return; h.hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); }
+  helpBtn.addEventListener('click', () => { if (helpEl.hidden) openHelp(); else closeHelp(); });
+  helpEl.addEventListener('click', (e) => { if (e.target === helpEl || (e.target.closest && e.target.closest('.hclose'))) closeHelp(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !helpEl.hidden) { closeHelp(); e.stopPropagation(); } }, true);
 
   // A press anywhere else closes the page circles / the table pictures; a tap on the board that closes them draws nothing.
   document.addEventListener('pointerdown', (e) => {
@@ -4680,7 +4877,7 @@
   }
   function setMode(m) {
     if (m !== 'ar' && duo.on) duoSet(false);
-    if (m !== 'ar') { flSet(false); closeApgPop(); closeTblPop(); }
+    if (m !== 'ar') { flSet(false); closeApgPop(); closeTblPop(); closeHelp(); }
     mode = m;
     document.body.classList.toggle('ar', m === 'ar');
     document.body.classList.toggle('math', m === 'math');
@@ -4767,7 +4964,7 @@
     } else {
       if (grid !== 'off') setGrid('off');            // the professor's board: plain white, black pen
       color = '#16181d'; setTool('pen');
-      if (pages.length > 1) toast('صفحة ' + (cur + 1) + ' من ' + pages.length, 2500, 'ar');
+      if (pages.length > 1) toast('صفحة ' + arNum(cur + 1) + ' من ' + arNum(pages.length), 2500, 'ar');
     }
   }
   window.addEventListener('hashchange', () => {      // typing #math after the address
@@ -6237,7 +6434,8 @@
       undo: P().past.length, redo: P().future.length, sel: Array.from(sel),
       editing: !!editing, dialog: dlg ? dlg.kind : null, tray: !tray.hidden, duo: duo.on ? duo.p.map((q) => Object.assign({}, q)) : null,
       cpen: cpen.c, cmine: cpen.u, cpal: !cpal.hidden, cmore: !cmore.hidden,
-      eraserSize, fl: fl.on ? { x: fl.x, y: fl.y } : null, live: live.size,
+      eraserSize, fl: fl.on ? { x: fl.x, y: fl.y } : null, live: live.size, help: !$('help').hidden,
+      duoFol: duo.fol.slice(), duoHist: [0, 1].map((i) => { const h = duoHist.get(P()); return h ? [h[i].past.length, h[i].future.length] : [0, 0]; }),
       items: P().items.map((it) => Object.assign({}, it, it.p ? { p: undefined, n: it.p.length / 2 } : null, it.svg ? { svg: it.svg.length } : null, { box: bbox(it).map(r1) })),
     }),
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
