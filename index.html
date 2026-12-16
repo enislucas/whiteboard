@@ -313,6 +313,7 @@
   #apg .row { gap: calc(var(--u) * 0.1); }
   #apg button { width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); border-radius: 50%; font-size: calc(var(--u) * 1.75); line-height: 1; color: var(--ink); padding-bottom: calc(var(--u) * 0.15); }
   #apg button:disabled { opacity: 0.25; }
+  #apg button svg { width: 62%; height: 62%; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   #apg button.add { color: var(--bronze); font-weight: 700; box-shadow: inset 0 0 0 2px var(--gold-l); font-size: calc(var(--u) * 1.6); }
   #apg #apgLbl { width: auto; border-radius: 999px; padding: 0 calc(var(--u) * 0.3); gap: calc(var(--u) * 0.35); white-space: nowrap; color: var(--muted);
     font-family: "Amiri", var(--font); font-size: calc(var(--u) * 1.3); font-weight: normal; }
@@ -406,7 +407,25 @@
   #flMenu svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
   #flMenu button.on { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   #flMenu .dsz { position: absolute; left: calc(var(--u) * 0.45); bottom: calc(var(--u) * 0.45); width: calc(var(--u) * 0.4); height: calc(var(--u) * 0.4); border-radius: 50%; background: var(--accent); }
-  body.math #tblSep, body.math #tblGroup, body.math #flGroup, body.math #flMenu, body.math #tblPop, body.math #apgPop, body.duo-on #flMenu,
+  #flMenu .dsz.m { width: calc(var(--u) * 0.62); height: calc(var(--u) * 0.62); left: calc(var(--u) * 0.34); bottom: calc(var(--u) * 0.34); }
+  #flMenu .dsz.l { width: calc(var(--u) * 0.86); height: calc(var(--u) * 0.86); left: calc(var(--u) * 0.22); bottom: calc(var(--u) * 0.22); }
+  /* the handle: drag it to move the menu yourself (2026-12-16 evening) */
+  #flMenu button.fmove { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); align-self: center; opacity: 0.55; cursor: move; }
+  #flMenu button.fmove svg { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); fill: none; stroke: var(--bronze, #8A7356); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #flMenu.drag { box-shadow: 0 12px 32px rgba(70, 52, 25, 0.3); }
+  /* hold the pen: 3 colours; hold the eraser: 3 sizes. They wiggle a little so they are seen. */
+  #flOpts {
+    position: fixed; z-index: 17; display: flex; gap: calc(var(--u) * 0.35); padding: calc(var(--u) * 0.35);
+    background: rgba(251, 249, 245, 0.98); border: 1px solid var(--bar-line); border-radius: 999px; box-shadow: 0 10px 28px rgba(70, 52, 25, 0.25); touch-action: none;
+  }
+  #flOpts button { position: relative; width: calc(var(--u) * 3.3); height: calc(var(--u) * 3.3); border-radius: 50%; touch-action: none; animation: flWig 0.8s ease-in-out infinite; }
+  #flOpts button:nth-child(2) { animation-delay: -0.27s; }
+  #flOpts button:nth-child(3) { animation-delay: -0.54s; }
+  #flOpts button.on { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  #flOpts svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
+  #flOpts i { display: block; margin: auto; border-radius: 50%; background: var(--ink, #26272A); }
+  @keyframes flWig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  body.math #tblSep, body.math #tblGroup, body.math #flGroup, body.math #flMenu, body.math #tblPop, body.math #apgPop, body.duo-on #flMenu, body.math #flOpts, body.duo-on #flOpts,
   body.math #helpGroup, body.math #help, body.math #apgSep, body.math #apg { display: none !important; }
   /* two people: each menu has its own undo / redo and its own follow-me switch */
   .duo .drow { display: flex; gap: calc(var(--u) * 0.15); }
@@ -648,7 +667,7 @@
   <div class="sep" id="apgSep"></div>
   <div class="group" id="apg" dir="rtl" hidden>
     <div class="label" lang="ar">صفحة</div>
-    <div class="row"><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><button type="button" id="apgLbl" lang="ar" aria-haspopup="true" aria-expanded="false" aria-label="اختر صفحة"></button><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
+    <div class="row"><button type="button" id="apgPrev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="apgLbl" lang="ar" aria-haspopup="true" aria-expanded="false" aria-label="اختر صفحة"></button><button type="button" id="apgNext" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   </div>
   <!-- 7. the follow-me menu, in the top-right corner (small and faint on purpose: a helper's tool) -->
   <div class="group" id="flGroup">
@@ -939,6 +958,7 @@
   const fsBtn = $('fs'), fsIcon = $('fsIcon'), fsLabel = $('fsLabel');
   const moreBtn = $('more'), tray = $('tray'), bar2 = $('bar2');
   const apg = $('apg'), apgLbl = $('apgLbl'), apgPrev = $('apgPrev'), apgNext = $('apgNext');
+  const APG_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   const askEl = $('ask'), askAr = $('askAr'), askAr2 = $('askAr2'), askEn = $('askEn'), askYes = $('askYes'), askNo = $('askNo'), askMore = $('askMore');
   const favicon = $('favicon');
   const all = (q) => Array.from(document.querySelectorAll(q));
@@ -2539,7 +2559,10 @@
       if (apgLbl.innerHTML !== lbl) apgLbl.innerHTML = lbl;
       apgPrev.disabled = cur === 0;
       apgNext.disabled = false;                              // on the last page it makes a new page
-      apgNext.textContent = last ? '+' : '‹';
+      // Arabic goes right to left: › on the right = back to page ١, ‹ on the left = on to the next page. Drawn, not
+      // typed: the characters ‹ › are mirrored in right-to-left text, so they pointed inwards (2026-12-16 evening).
+      const nx = last ? '+' : APG_LEFT;
+      if (apgNext.innerHTML !== nx) apgNext.innerHTML = nx;
       apgNext.classList.toggle('add', last);
       apgNext.setAttribute('aria-label', last ? 'صفحة جديدة' : 'الصفحة التالية');
       placeApg();
@@ -4723,17 +4746,107 @@
   // the writing comes near it or moves away, it moves to the clearest spot around the last line: preferably above it or
   // to its right (behind Arabic writing), never to its left (where the next word goes) and never onto writing.
   const FL_KEY = 'arabic-board-follow', flBtn = $('flBtn');
-  const fl = { on: false, x: null, y: null };              // the menu's top-left, in board coordinates
+  // fl.pen / fl.esz: the menu's own pen colour and eraser size. Black and small until changed in this menu (hold the
+  // pen or the eraser); the pens and sizes in the top bar don't change them. fl.parked: moved by hand with the handle,
+  // so it stays there until writing comes onto it.
+  const FL_TOOLS = 'arabic-board-follow-tools';
+  const FL_PENS = [['#16181d', 'قلم أسود'], ['#16a34a', 'قلم أخضر'], ['#dc2626', 'قلم أحمر']];
+  const FL_SIZES = [['s', 'ممحاة صغيرة'], ['m', 'ممحاة متوسطة'], ['l', 'ممحاة كبيرة']];
+  const fl = { on: false, x: null, y: null, pen: '#16181d', esz: 's', parked: false };   // x, y: the menu's top-left, in board coordinates
+  try {
+    const q = JSON.parse(sessionStorage.getItem(FL_TOOLS) || 'null');
+    if (q && FL_PENS.some((c) => c[0] === q.pen)) fl.pen = q.pen;
+    if (q && FL_SIZES.some((c) => c[0] === q.esz)) fl.esz = q.esz;
+  } catch (_) {}
+  const MOVE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
   flMenu = document.createElement('div');
   flMenu.id = 'flMenu'; flMenu.hidden = true; flMenu.setAttribute('role', 'toolbar'); flMenu.setAttribute('aria-label', 'قلم يتبعك');
-  flMenu.innerHTML = '<button type="button" class="fpen" aria-label="قلم أسود" style="color:#16181d">' + PEN_SVG + '</button>' +
-    '<button type="button" class="fera" aria-label="ممحاة صغيرة">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>';
+  flMenu.innerHTML = '<button type="button" class="fpen">' + PEN_SVG + '</button>' +
+    '<button type="button" class="fera">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>' +
+    '<button type="button" class="fmove" aria-label="تحريك" title="تحريك">' + MOVE_SVG + '</button>';
   document.body.appendChild(flMenu);
+  const flOpts = document.createElement('div');
+  flOpts.id = 'flOpts'; flOpts.hidden = true; flOpts.setAttribute('role', 'menu');
+  document.body.appendChild(flOpts);
+  function flLook() {                                       // the menu shows its own colour and size
+    const pb = flMenu.querySelector('.fpen'), eb = flMenu.querySelector('.fera');
+    pb.style.color = fl.pen; pb.setAttribute('aria-label', FL_PENS.find((c) => c[0] === fl.pen)[1]);
+    eb.querySelector('.dsz').className = 'dsz ' + fl.esz; eb.setAttribute('aria-label', FL_SIZES.find((c) => c[0] === fl.esz)[1]);
+  }
   function flSync() {
     if (!flMenu) return;
-    flMenu.querySelector('.fpen').classList.toggle('on', tool === 'pen' && color === '#16181d');
-    flMenu.querySelector('.fera').classList.toggle('on', tool === 'eraser' && eraserSize === 's');
+    flMenu.querySelector('.fpen').classList.toggle('on', tool === 'pen' && color === fl.pen);
+    flMenu.querySelector('.fera').classList.toggle('on', tool === 'eraser' && eraserSize === fl.esz);
   }
+  function flPen() { color = fl.pen; setTool('pen'); }
+  function flEraser() {
+    eraserSize = fl.esz;
+    sizeBtns.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.size === fl.esz)));
+    setTool('eraser');
+  }
+  function closeFlOpts() { if (!flOpts.hidden) flOpts.hidden = true; }
+  function openFlOpts(kind, btn) {
+    const dot = { s: 0.55, m: 0.95, l: 1.5 };
+    flOpts.dataset.kind = kind;
+    flOpts.innerHTML = kind === 'pen'
+      ? FL_PENS.map((c) => '<button type="button" data-v="' + c[0] + '" aria-label="' + c[1] + '" style="color:' + c[0] + '"' + (c[0] === fl.pen ? ' class="on"' : '') + '>' + PEN_SVG + '</button>').join('')
+      : FL_SIZES.map((c) => '<button type="button" data-v="' + c[0] + '" aria-label="' + c[1] + '"' + (c[0] === fl.esz ? ' class="on"' : '') + '><i style="width:calc(var(--u) * ' + dot[c[0]] + ');height:calc(var(--u) * ' + dot[c[0]] + ')"></i></button>').join('');
+    flOpts.hidden = false;
+    const r = btn.getBoundingClientRect(), w = flOpts.offsetWidth, h = flOpts.offsetHeight, m = uPx * 0.5;
+    let top = r.top - m - h;                                // above the menu; below it when there is no room
+    if (top < rect.top + 4) top = flMenu.getBoundingClientRect().bottom + m;
+    flOpts.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 4, window.innerWidth - w - 4)) + 'px';
+    flOpts.style.top = Math.round(clamp(top, 4, window.innerHeight - h - 4)) + 'px';
+  }
+  flOpts.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (flOpts.dataset.kind === 'pen') { fl.pen = b.dataset.v; flPen(); }
+    else { fl.esz = b.dataset.v; flEraser(); }
+    try { sessionStorage.setItem(FL_TOOLS, JSON.stringify({ pen: fl.pen, esz: fl.esz })); } catch (_) {}
+    closeFlOpts(); flLook(); flSync();
+  });
+  // Hold the pen or the eraser (0.5 s): its 3 choices. A short press just picks it, as before.
+  const flHold = { timer: 0, id: null, x: 0, y: 0, swallow: false };
+  flMenu.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('button');
+    flHold.swallow = false;
+    clearTimeout(flHold.timer);
+    if (!b || b.classList.contains('fmove')) return;
+    flHold.id = e.pointerId; flHold.x = e.clientX; flHold.y = e.clientY;
+    flHold.timer = setTimeout(() => {
+      openFlOpts(b.classList.contains('fpen') ? 'pen' : 'eraser', b);
+      flHold.swallow = true;                                // the click that ends this press must not pick anything
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+    }, 500);
+  });
+  flMenu.addEventListener('pointermove', (e) => {
+    if (e.pointerId === flHold.id && Math.hypot(e.clientX - flHold.x, e.clientY - flHold.y) > uPx * 0.8) clearTimeout(flHold.timer);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => flMenu.addEventListener(t, (e) => { if (e.pointerId === flHold.id) clearTimeout(flHold.timer); }));
+  // The handle (four arrows): drag the menu anywhere on the board.
+  const flDrag = { id: null, dx: 0, dy: 0 };
+  const moveBtn = flMenu.querySelector('.fmove');
+  moveBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    closeFlOpts();
+    const m = flMenu.getBoundingClientRect();
+    flDrag.id = e.pointerId; flDrag.dx = e.clientX - m.left; flDrag.dy = e.clientY - m.top;
+    try { moveBtn.setPointerCapture(e.pointerId); } catch (_) {}
+    flMenu.classList.add('drag');
+  });
+  moveBtn.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== flDrag.id) return;
+    flMove(e.clientX - flDrag.dx - rect.left, e.clientY - flDrag.dy - rect.top, true);
+  });
+  const flDrop = (e) => {
+    if (e.pointerId !== flDrag.id) return;
+    flDrag.id = null; fl.parked = true;
+    flMenu.classList.remove('drag');
+  };
+  moveBtn.addEventListener('pointerup', flDrop);
+  moveBtn.addEventListener('pointercancel', flDrop);
+  flLook();
   function flMove(x, y, still) {
     const W = rect.width, H = rect.height, mw = flMenu.offsetWidth, mh = flMenu.offsetHeight, m0 = uPx * 0.4;
     fl.x = clamp(x, m0, Math.max(m0, W - mw - m0)); fl.y = clamp(y, m0, Math.max(m0, H - mh - m0));
@@ -4750,7 +4863,7 @@
   }
   // Where a menu of mw x mh goes after a line (box sb) is finished; at = where it is now (board coordinates), avoid =
   // boxes it must keep clear of (the other person's menu). null: it can stay where it is.
-  function followSpot(sb, mw, mh, at, avoid) {
+  function followSpot(sb, mw, mh, at, avoid, parked) {
     const W = rect.width, H = rect.height, m0 = uPx * 0.4;
     const gap = clamp((sb[3] - sb[1]) * 0.6, uPx * 1.6, uPx * 5);
     const boxes = P().items.filter((it) => !it.ln).slice(-400).map(bbox);
@@ -4776,7 +4889,7 @@
     const cx = (sb[0] + sb[2]) / 2, cy = (sb[1] + sb[3]) / 2;
     const dist = (x, y) => Math.hypot(x + mw / 2 - cx, y + mh / 2 - cy);
     if (at && at[0] != null && !onLine(at[0], at[1]) && cover(at[0], at[1]) < 0.02 && clash(at[0], at[1]) < 0.01 &&
-        dist(at[0], at[1]) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12)) return null;   // clear and close: it stays
+        (parked || dist(at[0], at[1]) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12))) return null;   // clear and close (or put there by hand): it stays
     const C = [];
     for (const k of [1, 2.2, 3.6]) {
       const g = gap * k;
@@ -4795,8 +4908,8 @@
   }
   function flFollow(sb) {                                   // sb: the box of the line just finished
     if (!fl.on || flMenu.hidden || !sb) return;
-    const sp = followSpot(sb, flMenu.offsetWidth, flMenu.offsetHeight, [fl.x, fl.y], null);
-    if (sp) flMove(sp[0], sp[1]);
+    const sp = followSpot(sb, flMenu.offsetWidth, flMenu.offsetHeight, [fl.x, fl.y], null, fl.parked);
+    if (sp) { fl.parked = false; closeFlOpts(); flMove(sp[0], sp[1]); }
   }
   function flPlace() {                                      // where the menu starts: beside the last line, or top right
     const ink = P().items.filter((it) => it.k === 'ink');
@@ -4808,6 +4921,8 @@
     if (on === fl.on) return;
     fl.on = on;
     flMenu.hidden = !on;
+    fl.parked = false;
+    if (!on) closeFlOpts();
     syncFlBtn();
     if (on && !duo.on) flPlace();
     flSync();
@@ -4823,13 +4938,11 @@
   });
   flMenu.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
-    if (b.classList.contains('fpen')) { color = '#16181d'; setTool('pen'); }
-    else {
-      eraserSize = 's';
-      sizeBtns.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.size === 's')));
-      setTool('eraser');
-    }
+    if (flHold.swallow) { flHold.swallow = false; return; }
+    if (!b || b.classList.contains('fmove')) return;
+    closeFlOpts();
+    if (b.classList.contains('fpen')) flPen();
+    else flEraser();
   });
   window.addEventListener('resize', () => { if (fl.on && fl.x != null) flMove(fl.x, fl.y, true); });
   setTimeout(() => { try { if (sessionStorage.getItem(FL_KEY) === '1') flSet(true); } catch (_) {} }, 0);   // a reload in the same tab keeps it
@@ -4864,6 +4977,7 @@
     let closed = false;
     if (!apgPop.hidden && !apgPop.contains(t) && t !== apgLbl && !apgLbl.contains(t)) { closeApgPop(); closed = true; }
     if (!tblPop.hidden && !tblPop.contains(t) && !tblBtn.contains(t)) { closeTblPop(); closed = true; }
+    if (!flOpts.hidden && !flOpts.contains(t) && !flMenu.contains(t)) { closeFlOpts(); closed = true; }
     if (closed && t === canvas) closeTapId = e.pointerId;
   }, true);
   moreBtn.addEventListener('click', () => {
