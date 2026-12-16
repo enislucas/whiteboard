@@ -6577,7 +6577,7 @@
   }
 
   // Tue + Wed at 19:30 (class time), when the board is open and not in full screen: a reminder in the
-  // middle of the screen with an arrow to the full-screen button. It goes away with ×, at 19:31,
+  // middle of the screen with an arrow to the full-screen button. It goes away with ×, at 19:37,
   // or as soon as full screen is on. Once per day.
   const nag = $('fsNag'), nagArrow = $('fsNagArrow'), nagLine = $('fsNagLine');
   let nagDay = '';
@@ -6591,7 +6591,7 @@
   function hideNag() { nag.hidden = true; nagArrow.setAttribute('hidden', ''); fsBtn.classList.remove('nag'); }
   function checkNag() {
     const now = new Date(), d = now.getDay();
-    const due = (d === 2 || d === 3) && now.getHours() === 19 && now.getMinutes() === 30;
+    const due = (d === 2 || d === 3) && now.getHours() === 19 && now.getMinutes() >= 30 && now.getMinutes() < 37;   // 19:30-19:37 (prayer may come first)
     if (!nag.hidden) { if (!due || isFs()) hideNag(); return; }
     if (!due || isFs() || fsBtn.hidden || nagDay === now.toDateString()) return;
     nagDay = now.toDateString();
