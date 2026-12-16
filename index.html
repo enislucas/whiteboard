@@ -4897,7 +4897,7 @@
   // it is that close (a dot or another small mark, up to 1.5u, moves it only from 12u away), so it doesn't hop.
   function followSpot(sb, mw, mh, at, avoid) {
     const W = rect.width, H = rect.height, m0 = uPx * 0.4;
-    const gap = clamp((sb[3] - sb[1]) * 0.4, uPx, uPx * 3);
+    const gap = clamp((sb[3] - sb[1]) * 0.45, uPx * 1.4, uPx * 3.2);   // a little air from the line (was 1u-3u)
     const items = P().items.filter((it) => !it.ln).slice(-400), boxes = items.map(bbox);
     const cover = (x, y) => {                               // writing under the menu: a small cost, only a tie-breaker
       const m = uPx * 0.35, x0 = x - m, y0 = y - m, x1 = x + mw + m, y1 = y + mh + m;
@@ -4920,13 +4920,13 @@
       }
       return a / (mw * mh);
     };
-    const near = gap * 0.6;
+    const near = gap * 0.7;
     const onLine = (x, y) => !(x + mw < sb[0] - near || x > sb[2] + near || y + mh < sb[1] - near || y > sb[3] + near);
     const edge = (x, y) => Math.hypot(Math.max(0, sb[0] - (x + mw), x - sb[2]), Math.max(0, sb[1] - (y + mh), y - sb[3]));
     const ahead = (x, y) => x + mw <= sb[0] && y < sb[3] + gap && y + mh > sb[1] - gap;   // left of it, same height
     const small = Math.max(sb[2] - sb[0], sb[3] - sb[1]) <= uPx * 1.5;
     if (at && at[0] != null && !onLine(at[0], at[1]) && !ahead(at[0], at[1]) && clash(at[0], at[1]) < 0.01 &&
-        edge(at[0], at[1]) <= (small ? uPx * 12 : gap * 2 + uPx * 0.5)) return null;   // right beside it: it stays
+        edge(at[0], at[1]) <= (small ? uPx * 12 : gap * 1.5 + uPx * 0.4)) return null;   // right beside it: it stays
     const cx = (sb[0] + sb[2]) / 2, cy = (sb[1] + sb[3]) / 2;
     const C = [];
     for (const k of [1, 2]) {
