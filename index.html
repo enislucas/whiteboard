@@ -282,6 +282,24 @@
   #fs svg { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); }
   #fs span { font-size: calc(var(--u) * 0.85); font-weight: 600; line-height: 1; white-space: nowrap; }
 
+  /* Tue + Wed 19:30 (class time): a reminder in the middle of the screen to use full screen, with an arrow to the button */
+  #fsNag {
+    position: fixed; z-index: 45; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: calc(var(--u) * 1.2); direction: rtl;
+    padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6);
+    background: #fffdf6; color: #1b2230; border: 3px solid #d4a017; border-radius: calc(var(--u) * 1);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.2);
+    font-size: calc(var(--u) * 2.1); font-weight: 700; line-height: 1.4; white-space: nowrap;
+  }
+  #fsNagX {
+    width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); flex: none; padding: 0;
+    border: 1px solid var(--bar-line); border-radius: 50%; background: #f1eee6; color: #5f6878;
+    font-size: calc(var(--u) * 1.8); line-height: 1; display: flex; align-items: center; justify-content: center;
+  }
+  #fsNagArrow { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 44; pointer-events: none; overflow: visible; }
+  #fs.nag { color: #1b2230; border-color: #d4a017; animation: fsNagPulse 1.1s ease-in-out infinite; }
+  @keyframes fsNagPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.55); } 50% { box-shadow: 0 0 0 calc(var(--u) * 0.7) rgba(212, 160, 23, 0); } }
+
   /* full screen hides the computer's clock: a small one next to the full-screen button (it takes no clicks) */
   #clock {
     position: fixed; z-index: 1; pointer-events: none;
@@ -752,6 +770,12 @@
   </svg>
   <span id="fsLabel" lang="ar">ملء الشاشة</span>
 </button>
+
+<div id="fsNag" hidden lang="ar" role="alert"><span>لا تنسَ استخدام ملء الشاشة</span><button id="fsNagX" type="button" aria-label="إغلاق">×</button></div>
+<svg id="fsNagArrow" hidden aria-hidden="true">
+  <defs><marker id="fsNagHead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d4a017"/></marker></defs>
+  <path id="fsNagLine" fill="none" stroke="#d4a017" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 10" marker-end="url(#fsNagHead)"/>
+</svg>
 
 <!-- Arabic board: this small π button opens the maths tools. Math board: it shows ع and goes back to Arabic. -->
 <button id="more" type="button" aria-label="Math tools" aria-expanded="false" aria-controls="tray"></button>
@@ -6551,6 +6575,34 @@
     document.addEventListener('fullscreenchange', syncFs);
     document.addEventListener('webkitfullscreenchange', syncFs);
   }
+
+  // Tue + Wed at 19:30 (class time), when the board is open and not in full screen: a reminder in the
+  // middle of the screen with an arrow to the full-screen button. It goes away with ×, at 19:31,
+  // or as soon as full screen is on. Once per day.
+  const nag = $('fsNag'), nagArrow = $('fsNagArrow'), nagLine = $('fsNagLine');
+  let nagDay = '';
+  function placeNag() {
+    if (nag.hidden) return;
+    const c = nag.getBoundingClientRect(), b = fsBtn.getBoundingClientRect();
+    const ex = b.left + b.width / 2, ey = b.top - uPx * 0.6;
+    const sx = ex > c.left + c.width / 2 ? c.right - uPx * 1.5 : c.left + uPx * 1.5, sy = c.bottom + uPx * 0.5;
+    nagLine.setAttribute('d', `M${sx} ${sy} Q${ex} ${sy} ${ex} ${ey}`);
+  }
+  function hideNag() { nag.hidden = true; nagArrow.setAttribute('hidden', ''); fsBtn.classList.remove('nag'); }
+  function checkNag() {
+    const now = new Date(), d = now.getDay();
+    const due = (d === 2 || d === 3) && now.getHours() === 19 && now.getMinutes() === 30;
+    if (!nag.hidden) { if (!due || isFs()) hideNag(); return; }
+    if (!due || isFs() || fsBtn.hidden || nagDay === now.toDateString()) return;
+    nagDay = now.toDateString();
+    nag.hidden = false; nagArrow.removeAttribute('hidden'); fsBtn.classList.add('nag'); placeNag();   // (an <svg> has no .hidden)
+  }
+  $('fsNagX').addEventListener('click', hideNag);
+  window.addEventListener('resize', placeNag);
+  document.addEventListener('fullscreenchange', () => { if (isFs()) hideNag(); });
+  document.addEventListener('webkitfullscreenchange', () => { if (isFs()) hideNag(); });
+  setInterval(checkNag, 3000);
+  checkNag();
 
   // ======================================================================
   //  stop the browser from zooming, scrolling or opening menus on touch
