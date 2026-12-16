@@ -99,7 +99,7 @@
   #duoBtn[aria-pressed="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
   body.math #duoSep, body.math #duoGroup, body.math .duo, body.math #duoSz { display: none !important; }
   body.duo-on #eraserGroup, body.duo-on #penGroup { opacity: 0.35; }
-  @media (max-width: 760px) { body.ar { --u: 2.05vw; } body.ar #bar { gap: calc(var(--u) * 0.8); } #duoBtn { width: calc(var(--u) * 3.6); } }   /* the extra button still fits on a phone */
+  @media (max-width: 760px) { body.ar { --u: 1.75vw; } body.ar #bar { gap: calc(var(--u) * 0.8); } #duoBtn { width: calc(var(--u) * 3.6); } #flGroup { display: none !important; } }   /* the extra buttons still fit on a phone (the follow-me switch is for big screens) */
   .duo {
     position: fixed; z-index: 16; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.2);
     padding: calc(var(--u) * 0.35); background: #fff; border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 1);
@@ -276,20 +276,74 @@
   @media (hover: hover) { #more:hover { opacity: 1; } }   /* not on touch screens: π stays faint after a tap */
   #more.on { opacity: 1; color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 
-  /* the Arabic board's pages: only shown when there is more than one */
+  /* the Arabic board's pages (since 2026-12-16 always shown, at the left end of the top bar when there is room):
+     ‹ صفحة 1 من 3 ›. A press on the number opens gold page circles; › on the last page is + (a new page). */
   #apg {
-    position: fixed; z-index: 21; display: flex; align-items: center; gap: calc(var(--u) * 0.15);
+    position: fixed; z-index: 21; display: flex; align-items: center; gap: calc(var(--u) * 0.2);
     left: calc(var(--u) * 3.9 + env(safe-area-inset-left));
     bottom: calc(var(--u) * 0.9 + env(safe-area-inset-bottom));
-    height: calc(var(--u) * 2.4); padding: 0 calc(var(--u) * 0.25);
+    height: calc(var(--u) * 3.4); padding: 0 calc(var(--u) * 0.3);
     color: var(--ink); background: rgba(245, 244, 240, 0.94); border: 1px solid var(--bar-line); border-radius: 999px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
   }
   #apg[hidden] { display: none; }
-  #apg button { width: calc(var(--u) * 1.9); height: calc(var(--u) * 1.9); border-radius: 50%; font-size: calc(var(--u) * 1.5); line-height: 1; color: var(--ink); background: transparent; }
+  #apg button { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border-radius: 50%; font-size: calc(var(--u) * 2); line-height: 1; color: var(--ink); background: transparent; }
   #apg button:disabled { opacity: 0.25; }
-  #apg span { font-size: calc(var(--u) * 0.95); font-weight: 700; white-space: nowrap; padding: 0 calc(var(--u) * 0.15); }
+  #apg button.add { color: #a87b14; font-weight: 700; box-shadow: inset 0 0 0 2px #dcb54e; font-size: calc(var(--u) * 1.8); }
+  #apg #apgLbl { width: auto; border-radius: 999px; padding: 0 calc(var(--u) * 0.55); gap: calc(var(--u) * 0.35); font-size: calc(var(--u) * 1.2); font-weight: 700; white-space: nowrap; }
+  #apgLbl b {
+    display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); padding: 0 calc(var(--u) * 0.3);
+    border-radius: 999px; color: #8a5f06; background: linear-gradient(160deg, #fff8e4, #f7e3a6); box-shadow: inset 0 0 0 2px #d7ac3c; font-size: calc(var(--u) * 1.3);
+  }
+  #apgPop {
+    position: fixed; z-index: 22; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 0.6);
+    max-width: calc(var(--u) * 24); padding: calc(var(--u) * 0.8);
+    background: #fffdf6; border: 1px solid #ecdba8; border-radius: calc(var(--u) * 1.3); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+    font-family: "Cairo", "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; touch-action: none;
+  }
+  #apgPop button {
+    width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); border-radius: 50%; font-size: calc(var(--u) * 1.75); font-weight: 700; line-height: 1;
+    color: #8a5f06; background: radial-gradient(circle at 35% 28%, #fffbef, #f6e2a8); box-shadow: inset 0 0 0 2px #d7ac3c, 0 2px 6px rgba(160, 120, 20, 0.15);
+  }
+  #apgPop button.cur { color: #fff; background: linear-gradient(150deg, #e6bd52, #b07d0c); box-shadow: 0 3px 10px rgba(176, 125, 12, 0.4); }
+  #apgPop button.add { color: #b07d0c; background: #fff; box-shadow: inset 0 0 0 2px #d7ac3c; }
+
+  /* the Arabic board's table: one button; it opens small pictures of the board split in 2, 3 or 4 columns, 1 to 3 rows */
+  #tblGroup { justify-content: center; }
+  #tblBtn { flex-direction: column; gap: calc(var(--u) * 0.2); height: calc(var(--u) * 4.9); padding: 0 calc(var(--u) * 0.7); }
+  #tblBtn svg { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); }
+  #tblBtn span { font-size: calc(var(--u) * 1.05); font-weight: 700; line-height: 1; white-space: nowrap; }
+  #tblBtn[aria-expanded="true"] { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  #tblPop {
+    position: fixed; z-index: 22; display: flex; flex-direction: column; gap: calc(var(--u) * 0.5); padding: calc(var(--u) * 0.7);
+    background: #fff; border: 1px solid var(--bar-line); border-radius: calc(var(--u) * 1.1); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18); touch-action: none;
+  }
+  #tblPop .trw { display: flex; gap: calc(var(--u) * 0.5); }
+  #tblPop button { width: calc(var(--u) * 6); height: calc(var(--u) * 4); padding: calc(var(--u) * 0.3); border-radius: calc(var(--u) * 0.6); background: #f3f4f6; }
+  #tblPop button svg { width: 100%; height: 100%; }
+  #tblPop button.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+  #tblPop .tnone { width: 100%; height: calc(var(--u) * 3); gap: calc(var(--u) * 0.6); color: var(--muted); }
+  #tblPop .tnone svg { width: calc(var(--u) * 3.4); height: calc(var(--u) * 2.2); }
+  #tblPop .tnone span { font-size: calc(var(--u) * 1.05); font-weight: 700; }
+
+  /* the follow-me menu (for the helper, not the teacher; a small faint switch at the end of the top bar): a black pen and the small
+     eraser that move next to the writing after each line, never onto it */
+  #flGroup { justify-content: center; }
+  #flBtn { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border-radius: 50%; opacity: 0.5; }
+  #flBtn svg { width: calc(var(--u) * 2.1); height: calc(var(--u) * 2.1); }
+  #flBtn[aria-pressed="true"] { opacity: 1; background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  #flMenu {
+    position: fixed; z-index: 16; display: flex; gap: calc(var(--u) * 0.2); padding: calc(var(--u) * 0.3);
+    background: rgba(255, 255, 255, 0.97); border: 1px solid var(--bar-line); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    transition: left .3s ease, top .3s ease; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #flMenu.still { transition: none; }
+  #flMenu button { position: relative; width: calc(var(--u) * 3.3); height: calc(var(--u) * 3.3); border-radius: 50%; touch-action: none; }
+  #flMenu svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
+  #flMenu button.on { background-color: var(--accent-soft) !important; box-shadow: inset 0 0 0 2px var(--accent); }
+  #flMenu .dsz { position: absolute; left: calc(var(--u) * 0.45); bottom: calc(var(--u) * 0.45); width: calc(var(--u) * 0.4); height: calc(var(--u) * 0.4); border-radius: 50%; background: var(--accent); }
+  body.math #tblSep, body.math #tblGroup, body.math #flGroup, body.math #flMenu, body.math #tblPop, body.math #apgPop, body.duo-on #flMenu { display: none !important; }
   #tray {
     position: fixed; z-index: 20;
     left: calc(var(--u) * 0.9 + env(safe-area-inset-left));
@@ -488,7 +542,20 @@
     </div>
   </div>
 
-  <!-- 4. Arabic board: two people write at the same time (two pen menus) -->
+  <!-- 4. Arabic board: a table (the board split into columns / rows), picked from small pictures -->
+  <div class="sep" id="tblSep"></div>
+  <div class="group" id="tblGroup">
+    <button id="tblBtn" type="button" aria-label="جدول" title="جدول" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="11" width="52" height="42" rx="6" fill="#fff" stroke="#6b7689" stroke-width="3.2"/>
+        <path d="M7.6 24h48.8" stroke="#6b7689" stroke-width="3"/>
+        <path d="M23.5 12.6v38.8M40.5 12.6v38.8" stroke="#3b7ddd" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+      <span lang="ar">جدول</span>
+    </button>
+  </div>
+
+  <!-- 5. Arabic board: two people write at the same time (two pen menus) -->
   <div class="sep" id="duoSep"></div>
   <div class="group" id="duoGroup">
     <button id="duoBtn" type="button" aria-label="شخصان يكتبان معاً" title="شخصان يكتبان معاً" aria-pressed="false">
@@ -497,6 +564,19 @@
         <path d="M25.5 49c0-9.6 6.9-16.5 15.5-16.5S56.5 39.4 56.5 49v2.5h-31z" fill="#9aa4b4"/>
         <circle cx="23.5" cy="23.5" r="10" fill="#4b5565" stroke="#f5f4f0" stroke-width="2.5"/>
         <path d="M5.5 56.5c0-11 8-19 18-19s18 8 18 19v2.5h-36z" fill="#4b5565" stroke="#f5f4f0" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+  <!-- 6. the follow-me menu (small and faint on purpose: a helper's tool) -->
+  <div class="group" id="flGroup">
+    <button id="flBtn" type="button" aria-label="قلم يتبعك" title="قلم يتبعك" aria-pressed="false">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M8 54c6-1 10-5 13-10s7-10 13-12" fill="none" stroke="#8a94a6" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0.5 7.5"/>
+        <g transform="rotate(-45 44 22)">
+          <rect x="34" y="16" width="27" height="12" rx="2.5" fill="#3f4856"/>
+          <path d="M34 16.5 25 22l9 5.5z" fill="#e3b98a"/>
+          <path d="M28.2 20.2 25 22l3.2 1.8z" fill="#16181d"/>
+        </g>
       </svg>
     </button>
   </div>
@@ -573,7 +653,7 @@
 
 <!-- Arabic board: this small π button opens the maths tools. Math board: it shows ع and goes back to Arabic. -->
 <button id="more" type="button" aria-label="Math tools" aria-expanded="false" aria-controls="tray"></button>
-<div id="apg" dir="rtl" hidden><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><span id="apgLbl" lang="ar"></span><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
+<div id="apg" dir="rtl" hidden><button type="button" id="apgPrev" aria-label="الصفحة السابقة">›</button><button type="button" id="apgLbl" lang="ar" aria-haspopup="true" aria-label="اختر صفحة"></button><button type="button" id="apgNext" aria-label="الصفحة التالية">‹</button></div>
 <div id="tray" role="dialog" aria-label="Math tools" hidden>
   <div class="thead only-tray">Board</div>
   <div class="trow only-tray">
@@ -887,6 +967,7 @@
   // curWho = whose press is being handled (undefined when it's one person)
   const duo = { on: false, p: [{ tool: 'pen', c: '#16181d', size: 'm' }, { tool: 'pen', c: '#16181d', size: 'm' }], pos: [null, null] };
   let curWho, penWho;
+  let flMenu = null;                     // the follow-me menu (made further down)
   let textSizeKey = 'm';
   let grid = 'off';
   const newPage = () => ({ items: [], past: [], future: [] });
@@ -998,6 +1079,7 @@
   // ----- bounding boxes -----
   const bbCache = new WeakMap();
   function bbox(it) {
+    if (it.ln) return [0, 0, rect.width, rect.height];      // the Arabic board's table always fills the board
     let b = bbCache.get(it);
     if (!b) { b = computeBox(it); bbCache.set(it, b); }
     return b;
@@ -1051,6 +1133,15 @@
   }
   // A table: R rows x C columns of equal size; t holds the cells row by row; hd = shaded bold first row.
   function drawTable(g, it) {
+    if (it.ln) {                     // the Arabic board's table: lines only, always across the whole board
+      const BW = rect.width, BH = rect.height;
+      g.save(); g.strokeStyle = it.c; g.lineWidth = Math.max(2, penWidth() * 0.9); g.lineCap = 'butt';
+      g.beginPath();
+      for (let i = 1; i < it.C; i++) { const px = Math.round(i * BW / it.C); g.moveTo(px, 0); g.lineTo(px, BH); }
+      for (let j = 1; j < it.R; j++) { const py = Math.round(j * BH / it.R); g.moveTo(0, py); g.lineTo(BW, py); }
+      g.stroke(); g.restore();
+      return;
+    }
     const x = it.x, y = it.y, W = it.W, H = it.H, R = it.R, C = it.C, cw = W / C, rh = H / R;
     if (!(W > 2 && H > 2)) return;
     g.save();
@@ -2364,10 +2455,15 @@
   function updateButtons() {
     undoBtn.disabled = P().past.length === 0 && !pageTrash && !(pageAdded && pages[cur] === pageAdded.page) && !boardTrash &&
       !(gridChange && gridChange.page === P() && gridChange.items === P().items);
-    apg.hidden = !(mode === 'ar' && pages.length > 1);       // the Arabic board shows its pages only when there are several
+    apg.hidden = mode !== 'ar';                              // the Arabic board always shows its pages (2026-12-16)
     if (!apg.hidden) {
-      apgLbl.textContent = 'صفحة ' + (cur + 1) + ' من ' + pages.length;
-      apgPrev.disabled = cur === 0; apgNext.disabled = cur === pages.length - 1;
+      const lbl = 'صفحة <b>' + (cur + 1) + '</b> من ' + pages.length, last = cur === pages.length - 1;
+      if (apgLbl.innerHTML !== lbl) apgLbl.innerHTML = lbl;
+      apgPrev.disabled = cur === 0;
+      apgNext.disabled = false;                              // on the last page it makes a new page
+      apgNext.textContent = last ? '+' : '‹';
+      apgNext.classList.toggle('add', last);
+      apgNext.setAttribute('aria-label', last ? 'صفحة جديدة' : 'الصفحة التالية');
       placeApg();
     }
     redoBtn.disabled = P().future.length === 0;
@@ -2513,6 +2609,7 @@
   //  hit testing and selection
   // ======================================================================
   function hitItem(it, x, y, tol) {
+    if (it.ln) return false;                 // the Arabic board's table lines can't be picked up
     const b = bbox(it);
     if (x < b[0] - tol || x > b[2] + tol || y < b[1] - tol || y > b[3] + tol) return false;
     switch (it.k) {
@@ -2848,9 +2945,17 @@
   // nothing (until it lifts); a hand that lands wrist first gives way as soon as the finger starts to write.
   const waitTouch = new Map();           // touches that came while another one was writing: id -> where they went
   const farOf = (p) => { let f = 0; for (let i = 2; i < p.length; i += 2) f = Math.max(f, Math.hypot(p[i] - p[0], p[i + 1] - p[1])); return f; };
+  // (2026-12-16) Some touch boards report a light fingertip as a "pen", so on the Arabic board a pen press counts as a
+  // finger too: while someone writes, it waits instead of writing a second line. And a line that really writes (moved
+  // 10 px or more) never gives way to another touch, whatever its size: only a still touch (a resting wrist) does.
+  const writer = (st) => st.touch || st.pen;   // a finger's or a pen's stroke (not the mouse)
   function touchWaits(e, pt, who) {      // true: this touch doesn't write (another finger is writing; with two people: the same person's)
     let busy = false;
-    live.forEach((st) => { if (st.touch && st.who === who) busy = true; });
+    live.forEach((st) => {
+      if (!writer(st) || st.who !== who) return;
+      if (e.pointerType === 'pen' && st.touch && !st.erase && farOf(st.p) < 10) return;   // a pen next to a resting hand: the pen writes
+      busy = true;
+    });
     if (!busy) return false;
     if (tool === 'pen' || tool === 'hl') {
       waitTouch.set(e.pointerId, { p: [pt.x, pt.y], size: (e.width || 0) * (e.height || 0), who });
@@ -2863,11 +2968,11 @@
     w.p.push(pt.x, pt.y);
     if (farOf(w.p) < 15) return;
     let wid = null, ws = null;
-    live.forEach((st, id) => { if (st.touch && !st.erase && st.who === w.who) { wid = id; ws = st; } });
+    live.forEach((st, id) => { if (writer(st) && !st.erase && st.who === w.who) { wid = id; ws = st; } });
     if (!ws) return;                     // the finger has lifted: this one is a resting hand, it stays out
     const sized = w.size > 1 && ws.size > 1;
     if (sized && w.size > ws.size * 1.5) return;                          // the bigger touch is the palm
-    if (farOf(ws.p) >= 10 && !(sized && w.size * 1.5 < ws.size)) return;  // the other one really writes
+    if (farOf(ws.p) >= 10) return;       // the other one really writes: it is never thrown away (also when it is the bigger touch)
     live.delete(wid);                    // the other one was a resting wrist: it gives way
     waitTouch.delete(e.pointerId);
     if (w.who !== undefined) usePerson(w.who);
@@ -2879,8 +2984,9 @@
   function waitTap(e, w) {               // a waiting touch lifted where it landed: the finger's dot, if the one
     if (e.type !== 'pointerup' || farOf(w.p) >= 15) return false;          // drawing is a resting wrist
     let wid = null, ws = null;
-    live.forEach((st, id) => { if (st.touch && !st.erase && st.who === w.who) { wid = id; ws = st; } });
+    live.forEach((st, id) => { if (writer(st) && !st.erase && st.who === w.who) { wid = id; ws = st; } });
     if (!ws || farOf(ws.p) >= 10) return false;
+    if (performance.now() - (ws.t0 || 0) < 250) return false;               // a finger that has only just landed is starting to write, not resting
     if (w.size > 1 && ws.size > 1 && w.size > ws.size * 1.5) return false;  // the tap is the bigger touch: the palm
     live.delete(wid);
     if (w.who !== undefined) usePerson(w.who);
@@ -2891,19 +2997,24 @@
   }
   function dropTouches(who) {             // a pen landed: the hand's touches go (with two people: only that person's)
     let n = 0;
-    live.forEach((st, id) => { if (st.touch && !st.erase && (who === undefined || st.who === who)) { live.delete(id); n++; } });
+    live.forEach((st, id) => { if (st.touch && !st.erase && (who === undefined || st.who === who) && (mode !== 'ar' || farOf(st.p) < 10)) { live.delete(id); n++; } });   // (Arabic board: never a line that really writes)
     if (n) renderLive();
     if (who === undefined) waitTouch.clear(); else waitTouch.forEach((w, id) => { if (w.who === who) waitTouch.delete(id); });
     if (gesture && gesture.touch) cancelGesture();
   }
-  const penGone = (e) => { if (e.pointerType === 'pen') { penIds.delete(e.pointerId); lastPenAt = performance.now(); } };
+  // (a pen press that waits because someone is writing is not a pen for the palm rule: it may well be a fingertip)
+  const penGone = (e) => { if (e.pointerType === 'pen') { penIds.delete(e.pointerId); if (!waitTouch.has(e.pointerId)) lastPenAt = performance.now(); } };
   document.addEventListener('pointerup', penGone, true);
   document.addEventListener('pointercancel', penGone, true);
-  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'pen') { lastPenAt = performance.now(); penWho = duoWho(e); } }, true);
+  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'pen' && !waitTouch.has(e.pointerId)) { lastPenAt = performance.now(); penWho = duoWho(e); } }, true);
   function boardDown(e) {
     const who = duoWho(e);                       // two people: this press uses the menu nearest to it
     if (who !== undefined) usePerson(who);
     if (e.pointerType === 'touch' && (penIds.size || performance.now() - lastPenAt < 800) && who === penWho) { e.preventDefault(); return; }
+    if (e.pointerType === 'pen' && mode === 'ar' && e.button !== 5 && (e.buttons & 32) !== 32) {   // the Arabic board: one writer at a time, pens too
+      rect = board.getBoundingClientRect();
+      if (touchWaits(e, pos(e), who)) { e.preventDefault(); return; }
+    }
     if (e.pointerType === 'pen') { penIds.add(e.pointerId); lastPenAt = performance.now(); penWho = who; dropTouches(who); }
     if (closeTapId !== null && closeTapId !== e.pointerId && !live.has(closeTapId)) closeTapId = null;   // (left over from a stroke that was dropped)
     let closing = false;                         // this press closes something: if it is only a tap, it draws nothing (a stroke still writes)
@@ -3013,7 +3124,7 @@
   // ----- pen, highlighter, eraser (several fingers at once) -----
   function startInk(e, pt, erasing) {
     if (erasing) {
-      const s = { erase: true, w: r1(eraserWidth()), last: pt, x0: pt.x, y0: pt.y, far: 0, mode: null, touch: e.pointerType === 'touch', who: curWho };
+      const s = { erase: true, w: r1(eraserWidth()), last: pt, x0: pt.x, y0: pt.y, far: 0, mode: null, touch: e.pointerType === 'touch', pen: e.pointerType === 'pen', who: curWho, bx: [pt.x, pt.y, pt.x, pt.y] };
       live.set(e.pointerId, s);
       beginErase();
       eraseAt(pt, pt, s);
@@ -3021,7 +3132,7 @@
       flushArea();
     } else {
       const hl = tool === 'hl';
-      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y], touch: e.pointerType === 'touch', who: curWho });
+      live.set(e.pointerId, { c: hl ? HL : color, w: r1(hl ? hlWidth() : penWidth()), hl, p: [pt.x, pt.y], touch: e.pointerType === 'touch', pen: e.pointerType === 'pen', who: curWho, t0: performance.now() });
       requestRender(false);
     }
   }
@@ -3036,6 +3147,7 @@
     if (dx * dx + dy * dy < 0.64) return;
     eraseAt(s.last, pt, s);
     s.last = pt;
+    if (s.bx) { s.bx[0] = Math.min(s.bx[0], pt.x); s.bx[1] = Math.min(s.bx[1], pt.y); s.bx[2] = Math.max(s.bx[2], pt.x); s.bx[3] = Math.max(s.bx[3], pt.y); }
     s.far = Math.max(s.far, Math.hypot(pt.x - s.x0, pt.y - s.y0));
   }
   function endInk(e, s) {
@@ -3046,6 +3158,7 @@
       endErase();
       if (e.pointerType === 'touch' || tool !== 'eraser') hideRing();   // also after a stylus's eraser end
       flushArea();
+      if (fl.on && !s.guarded && s.bx) { const r = s.w / 2, b = s.bx; setTimeout(() => { if (!live.size) flFollow([b[0] - r, b[1] - r, b[2] + r, b[3] + r]); }, 0); }
       if (s.guarded) guardEnd(s, null);
       return;
     }
@@ -3056,6 +3169,7 @@
       if (far < 10) { renderLive(); return; }
     }
     if (!s.guarded) lastInkEnd = performance.now();
+    if (fl.on && !s.guarded) setTimeout(() => { if (!live.size) flFollow(inkBox(s.p, s.w)); }, 0);   // the follow-me menu moves beside it
     if (dotEdit(e, s)) return;
     const it = { id: nid++, k: 'ink', c: s.c, w: s.w, p: densify(s.p) };
     if (s.hl) it.hl = 1;
@@ -3929,8 +4043,15 @@
     all('.cpick').forEach((b) => b.classList.toggle('on', b.dataset.pick === color));
     // Arabic board: the π button turns blue while one of its tools is on (the math board shows tools in its own bar)
     moreBtn.classList.toggle('on', mode === 'ar' && (EXTRA.has(tool) || grid !== 'off'));
+    flSync();
   }
 
+  // Arabic board: a hand that brushes Clear / Undo / Redo while a finger is writing on the board does nothing
+  // (a press there while a line is being written can only be a stray touch).
+  [clearBtn, undoBtn, redoBtn].forEach((b) => {
+    b.addEventListener('pointerdown', (e) => { b._busy = mode === 'ar' && e.pointerType !== 'mouse' && [...live.values()].some(writer); }, true);
+    b.addEventListener('click', (e) => { if (b._busy && e.detail > 0) { b._busy = false; e.stopImmediatePropagation(); } }, true);
+  });
   clearBtn.addEventListener('click', clearBoard);
   undoBtn.addEventListener('click', undo);
   redoBtn.addEventListener('click', redo);
@@ -3981,6 +4102,19 @@
   let duoSzWho = null, solo = null;
   function duoWho(e) {                                           // whose press this is: the nearest menu (undefined: one person)
     if (!duo.on || mode !== 'ar') return undefined;
+    // A press within a hand's reach of a line someone is writing is that person's (another finger, or their wrist,
+    // near the middle of the board), so it waits instead of writing a second line for the other person.
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      const r = board.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      let near, nd = 0.14 * Math.max(r.width, r.height);   // (about 23 cm on a 75" board: fingertip to wrist)
+      live.forEach((st, id) => {
+        if (st.who === undefined || !writer(st) || id === e.pointerId) return;
+        const q = st.erase ? st.last : { x: st.p[st.p.length - 2], y: st.p[st.p.length - 1] };
+        const d = Math.hypot(x - q.x, y - q.y);
+        if (d < nd) { nd = d; near = st.who; }
+      });
+      if (near !== undefined) return near;
+    }
     let best = 0, bd = Infinity;
     duoEls.forEach((el, i) => {
       const q = el.getBoundingClientRect(), d = Math.hypot(e.clientX - (q.left + q.right) / 2, e.clientY - (q.top + q.bottom) / 2);
@@ -4015,6 +4149,7 @@
     closeDuoSz();
     if (on) {
       finishText(); closeTray();
+      if (fl.on) flSet(false);                                   // two people: no follow-me menu
       if (EXTRA.has(tool)) setTool('pen');
       solo = { tool, color, eraserSize };
       duo.on = true;
@@ -4300,8 +4435,205 @@
   apg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b === apgLbl) { if (apgPop.hidden) openApgPop(); else closeApgPop(); return; }
+    closeApgPop();
+    if (b === apgNext && cur === pages.length - 1) { newPageAfter(); return; }   // + on the last page: a new page
     goPage(cur + (b === apgNext ? 1 : -1));
   });
+  // A press on "صفحة 1 من 3": gold circles with every page number, and + for a new page at the end.
+  const apgPop = document.createElement('div');
+  apgPop.id = 'apgPop'; apgPop.hidden = true; apgPop.dir = 'rtl'; apgPop.setAttribute('role', 'menu');
+  document.body.appendChild(apgPop);
+  function openApgPop() {
+    apgPop.innerHTML = pages.map((_, i) => '<button type="button" data-pg="' + i + '"' + (i === cur ? ' class="cur" aria-current="page"' : '') +
+      ' aria-label="صفحة ' + (i + 1) + '">' + (i + 1) + '</button>').join('') +
+      '<button type="button" class="add" data-pg="new" aria-label="صفحة جديدة" title="صفحة جديدة">+</button>';
+    apgPop.hidden = false;
+    apgLbl.setAttribute('aria-expanded', 'true');
+    const r = apgLbl.getBoundingClientRect(), w = apgPop.offsetWidth, h = apgPop.offsetHeight, m = uPx * 0.6;
+    let top = r.bottom + m;
+    if (top + h > window.innerHeight - 4) top = r.top - m - h;          // (pages at the bottom of the screen: above them)
+    apgPop.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 4, window.innerWidth - w - 4)) + 'px';
+    apgPop.style.top = Math.round(clamp(top, 4, window.innerHeight - h - 4)) + 'px';
+  }
+  function closeApgPop() { if (apgPop.hidden) return; apgPop.hidden = true; apgLbl.setAttribute('aria-expanded', 'false'); }
+  apgPop.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    closeApgPop();
+    if (b.dataset.pg === 'new') { if (cur !== pages.length - 1) goPage(pages.length - 1); newPageAfter(); }
+    else if (+b.dataset.pg !== cur) goPage(+b.dataset.pg);
+  });
+
+  // ----- Arabic board: a table (2026-12-16) -----
+  // One button, "جدول". The first press splits the board the way it was split last time (3 columns at first) and
+  // shows small pictures of the board in 2, 3 or 4 columns and 1, 2 or 3 rows, and "no table". A picture changes it.
+  // The lines always fill the whole board (also after full screen), lie under the writing, and the eraser leaves
+  // them alone. Clear board removes them with everything else (Undo brings them back).
+  const TBL_KEY = 'arabic-board-table', tblBtn = $('tblBtn'), SPLIT_C = '#8e98a8';
+  let tblLast = { R: 1, C: 3 };
+  try {
+    const q = JSON.parse(localStorage.getItem(TBL_KEY) || 'null');
+    if (q && q.R >= 1 && q.R <= 3 && q.C >= 2 && q.C <= 4) tblLast = { R: q.R | 0, C: q.C | 0 };
+  } catch (_) {}
+  const thumb = (R, C) => {
+    let s = '<svg viewBox="0 0 60 38" aria-hidden="true"><rect x="1" y="1" width="58" height="36" rx="3.5" fill="#fff" stroke="#c3c9d2" stroke-width="1.6"/>';
+    for (let i = 1; i < C; i++) s += '<path d="M' + (1 + 58 * i / C).toFixed(1) + ' 2v34" stroke="#4b5565" stroke-width="2.2"/>';
+    for (let j = 1; j < R; j++) s += '<path d="M2 ' + (1 + 36 * j / R).toFixed(1) + 'h56" stroke="#4b5565" stroke-width="2.2"/>';
+    return s + '</svg>';
+  };
+  const tblPop = document.createElement('div');
+  tblPop.id = 'tblPop'; tblPop.hidden = true; tblPop.dir = 'rtl'; tblPop.setAttribute('role', 'menu');
+  tblPop.innerHTML = [1, 2, 3].map((R) => '<div class="trw">' + [2, 3, 4].map((C) =>
+    '<button type="button" data-r="' + R + '" data-c="' + C + '" aria-label="جدول: ' + C + ' أعمدة، ' + R + (R === 1 ? ' صف' : ' صفوف') + '">' + thumb(R, C) + '</button>').join('') + '</div>').join('') +
+    '<button type="button" class="tnone" data-r="0" data-c="0" aria-label="بدون جدول">' + thumb(1, 1) + '<span lang="ar">بدون جدول</span></button>';
+  document.body.appendChild(tblPop);
+  const splitOf = (pg) => (pg || P()).items.find((it) => it.k === 'table' && it.ln);
+  function setSplit(R, C) {
+    finishText(); cancelGesture(); abortErase();
+    const old = splitOf();
+    if (!R && !old) return;
+    if (R && old && old.R === R && old.C === C) return;
+    let next = P().items.filter((it) => !(it.k === 'table' && it.ln));
+    if (R) {
+      next = [{ id: nid++, k: 'table', ln: 1, pin: 1, R, C, t: [], hd: 0, s: 16, c: SPLIT_C, x: 0, y: 0, W: r1(rect.width), H: r1(rect.height) }].concat(next);
+      tblLast = { R, C };
+      try { localStorage.setItem(TBL_KEY, JSON.stringify(tblLast)); } catch (_) {}
+    }
+    sel.clear();
+    commit(next);
+  }
+  function markTblPop() {
+    const s = splitOf();
+    tblPop.querySelectorAll('button').forEach((b) => b.classList.toggle('on', s ? +b.dataset.r === s.R && +b.dataset.c === s.C : b.classList.contains('tnone')));
+  }
+  function openTblPop() {
+    markTblPop();
+    tblPop.hidden = false;
+    tblBtn.setAttribute('aria-expanded', 'true');
+    const r = tblBtn.getBoundingClientRect(), w = tblPop.offsetWidth, h = tblPop.offsetHeight;
+    tblPop.style.left = Math.round(clamp(r.left + r.width / 2 - w / 2, 4, window.innerWidth - w - 4)) + 'px';
+    tblPop.style.top = Math.round(clamp(r.bottom + uPx * 0.5, 4, window.innerHeight - h - 4)) + 'px';
+  }
+  function closeTblPop() { if (tblPop.hidden) return; tblPop.hidden = true; tblBtn.setAttribute('aria-expanded', 'false'); }
+  tblBtn.addEventListener('click', () => {
+    if (!tblPop.hidden) { closeTblPop(); return; }
+    if (mode !== 'ar') return;
+    if (EXTRA.has(tool)) setTool('pen');
+    if (!splitOf()) setSplit(tblLast.R, tblLast.C);       // one press: the lines are there
+    openTblPop();                                          // ... and the pictures to change them
+  });
+  tblPop.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    setSplit(+b.dataset.r, +b.dataset.c);
+    closeTblPop();
+  });
+
+  // ----- the follow-me menu (2026-12-16: "it should follow you as you write, but it should not go where you write") -----
+  // A small switch at the end of the top bar. While on: a black pen and the small eraser in a little menu that moves
+  // next to the writing when a line is finished. It stays put while it is clear of the writing and still close; when
+  // the writing comes near it or moves away, it moves to the clearest spot around the last line: preferably above it or
+  // to its right (behind Arabic writing), never to its left (where the next word goes) and never onto writing.
+  const FL_KEY = 'arabic-board-follow', flBtn = $('flBtn');
+  const fl = { on: false, x: null, y: null };              // the menu's top-left, in board coordinates
+  flMenu = document.createElement('div');
+  flMenu.id = 'flMenu'; flMenu.hidden = true; flMenu.setAttribute('role', 'toolbar'); flMenu.setAttribute('aria-label', 'قلم يتبعك');
+  flMenu.innerHTML = '<button type="button" class="fpen" aria-label="قلم أسود" style="color:#16181d">' + PEN_SVG + '</button>' +
+    '<button type="button" class="fera" aria-label="ممحاة صغيرة">' + eraserBtn.querySelector('svg').outerHTML + '<i class="dsz"></i></button>';
+  document.body.appendChild(flMenu);
+  function flSync() {
+    if (!flMenu) return;
+    flMenu.querySelector('.fpen').classList.toggle('on', tool === 'pen' && color === '#16181d');
+    flMenu.querySelector('.fera').classList.toggle('on', tool === 'eraser' && eraserSize === 's');
+  }
+  function flMove(x, y, still) {
+    const W = rect.width, H = rect.height, mw = flMenu.offsetWidth, mh = flMenu.offsetHeight, m0 = uPx * 0.4;
+    fl.x = clamp(x, m0, Math.max(m0, W - mw - m0)); fl.y = clamp(y, m0, Math.max(m0, H - mh - m0));
+    flMenu.classList.toggle('still', !!still);
+    flMenu.style.left = Math.round(rect.left + fl.x) + 'px';
+    flMenu.style.top = Math.round(rect.top + fl.y) + 'px';
+    if (still) void flMenu.offsetWidth;
+  }
+  function inkBox(p, w) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+    const r = (w || 0) / 2;
+    return [x0 - r, y0 - r, x1 + r, y1 + r];
+  }
+  function flFollow(sb) {                                   // sb: the box of the line just finished
+    if (!fl.on || flMenu.hidden || !sb) return;
+    const W = rect.width, H = rect.height, mw = flMenu.offsetWidth, mh = flMenu.offsetHeight, m0 = uPx * 0.4;
+    const gap = clamp((sb[3] - sb[1]) * 0.6, uPx * 1.6, uPx * 5);
+    const boxes = P().items.filter((it) => !it.ln).slice(-400).map(bbox);
+    const cover = (x, y) => {                               // writing under the menu (and a small margin), in menu areas
+      const m = uPx * 0.7, x0 = x - m, y0 = y - m, x1 = x + mw + m, y1 = y + mh + m;
+      let a = 0;
+      for (const b of boxes) {
+        const ix = Math.min(x1, b[2]) - Math.max(x0, b[0]), iy = Math.min(y1, b[3]) - Math.max(y0, b[1]);
+        if (ix > 0 && iy > 0) a += ix * iy;
+      }
+      return a / (mw * mh);
+    };
+    const near = gap * 0.6;
+    const onLine = (x, y) => !(x + mw < sb[0] - near || x > sb[2] + near || y + mh < sb[1] - near || y > sb[3] + near);
+    const cx = (sb[0] + sb[2]) / 2, cy = (sb[1] + sb[3]) / 2;
+    const dist = (x, y) => Math.hypot(x + mw / 2 - cx, y + mh / 2 - cy);
+    if (fl.x != null && !onLine(fl.x, fl.y) && cover(fl.x, fl.y) < 0.02 &&
+        dist(fl.x, fl.y) < Math.max(uPx * 20, (sb[2] - sb[0]) / 2 + uPx * 12)) return;   // clear and close: it stays
+    const C = [];
+    for (const k of [1, 2.2, 3.6]) {
+      const g = gap * k;
+      C.push([sb[2] + g, sb[1] - g - mh, 0], [cx - mw / 2, sb[1] - g - mh, 3], [sb[2] + g, cy - mh / 2, 4],
+        [sb[2] + g, sb[3] + g, 10], [cx - mw / 2, sb[3] + g, 16], [sb[0] - g - mw, sb[1] - g - mh, 14],
+        [sb[0] - g - mw, sb[3] + g, 26], [sb[0] - g - mw, cy - mh / 2, 45]);
+    }
+    let best = null, bs = Infinity;
+    for (const c of C) {
+      const x = clamp(c[0], m0, Math.max(m0, W - mw - m0)), y = clamp(c[1], m0, Math.max(m0, H - mh - m0));
+      let s = c[2] + cover(x, y) * 60 + dist(x, y) / uPx;
+      if (onLine(x, y)) s += 500;
+      if (s < bs) { bs = s; best = [x, y]; }
+    }
+    flMove(best[0], best[1]);
+  }
+  function flSet(on) {
+    on = !!on && mode === 'ar';
+    if (on && duo.on) duoSet(false);
+    if (on === fl.on) return;
+    fl.on = on;
+    flMenu.hidden = !on;
+    flBtn.setAttribute('aria-pressed', String(on));
+    if (on) {
+      const ink = P().items.filter((it) => it.k === 'ink');
+      if (ink.length) { fl.x = null; flMove(rect.width * 0.7, rect.height * 0.2, true); flFollow(bbox(ink[ink.length - 1])); flMove(fl.x, fl.y, true); }
+      else flMove(rect.width * 0.72, rect.height * 0.12, true);
+    }
+    flSync();
+    try { if (on) sessionStorage.setItem(FL_KEY, '1'); else sessionStorage.removeItem(FL_KEY); } catch (_) {}
+  }
+  flBtn.addEventListener('click', () => flSet(!fl.on));
+  flMenu.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('fpen')) { color = '#16181d'; setTool('pen'); }
+    else {
+      eraserSize = 's';
+      sizeBtns.forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.size === 's')));
+      setTool('eraser');
+    }
+  });
+  window.addEventListener('resize', () => { if (fl.on && fl.x != null) flMove(fl.x, fl.y, true); });
+  setTimeout(() => { try { if (sessionStorage.getItem(FL_KEY) === '1') flSet(true); } catch (_) {} }, 0);   // a reload in the same tab keeps it
+
+  // A press anywhere else closes the page circles / the table pictures; a tap on the board that closes them draws nothing.
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target;
+    let closed = false;
+    if (!apgPop.hidden && !apgPop.contains(t) && t !== apgLbl && !apgLbl.contains(t)) { closeApgPop(); closed = true; }
+    if (!tblPop.hidden && !tblPop.contains(t) && !tblBtn.contains(t)) { closeTblPop(); closed = true; }
+    if (closed && t === canvas) closeTapId = e.pointerId;
+  }, true);
   moreBtn.addEventListener('click', () => {
     if (mode === 'math') { askSwitch('ar'); return; }        // ع: back to the Arabic board
     if (tray.hidden) openTray(); else closeTray();            // π: the maths tools
@@ -4348,6 +4680,7 @@
   }
   function setMode(m) {
     if (m !== 'ar' && duo.on) duoSet(false);
+    if (m !== 'ar') { flSet(false); closeApgPop(); closeTblPop(); }
     mode = m;
     document.body.classList.toggle('ar', m === 'ar');
     document.body.classList.toggle('math', m === 'math');
@@ -5904,6 +6237,7 @@
       undo: P().past.length, redo: P().future.length, sel: Array.from(sel),
       editing: !!editing, dialog: dlg ? dlg.kind : null, tray: !tray.hidden, duo: duo.on ? duo.p.map((q) => Object.assign({}, q)) : null,
       cpen: cpen.c, cmine: cpen.u, cpal: !cpal.hidden, cmore: !cmore.hidden,
+      eraserSize, fl: fl.on ? { x: fl.x, y: fl.y } : null, live: live.size,
       items: P().items.map((it) => Object.assign({}, it, it.p ? { p: undefined, n: it.p.length / 2 } : null, it.svg ? { svg: it.svg.length } : null, { box: bbox(it).map(r1) })),
     }),
     // evaluate a graph expression the same way the Graph tool does: {value} or {error}
